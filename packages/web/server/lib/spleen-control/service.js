@@ -1370,7 +1370,7 @@ export const createSpleenControlService = (dependencies) => {
       if (action.startsWith('discord.')) {
         return await handleDiscordControlAction(action, input, await Promise.resolve(getDiscordClient()), { contextDirectory });
       }
-      if (action.startsWith('autonomy.') || action.startsWith('memfs.') || action.startsWith('research.')) {
+      if (action.startsWith('autonomy.') || action.startsWith('memfs.') || action.startsWith('research.') || action.startsWith('computer.')) {
         const platform = await Promise.resolve(getAutonomyPlatform());
         if (!platform) throw new SpleenControlError('Autonomy platform is unavailable', 503);
         return await platform.handleControlAction(action, input, { contextDirectory, contextSessionId: options.contextSessionId });

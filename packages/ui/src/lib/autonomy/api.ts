@@ -309,6 +309,34 @@ export const autonomyLabApi = {
   stopTeam: async (id: string): Promise<ObjectiveActionResult> => (
     readJson<ObjectiveActionResult>(await apiFetch(`/api/teams/${encodeURIComponent(id)}/stop`, { method: 'POST' }))
   ),
+  runControlCommand: async (payload: { command: string; argument?: string; sessionId?: string | null; directory?: string }): Promise<{ ok: boolean; message?: string; error?: string }> => (
+    readJson<{ ok: boolean; message?: string; error?: string }>(await apiFetch('/api/autonomy/command', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }))
+  ),
+  computerUseTakeOver: async (reason = 'User took control'): Promise<{ active: boolean }> => (
+    readJson<{ active: boolean }>(await apiFetch('/api/computer-use/takeover', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason }),
+    }))
+  ),
+  computerUseReturnControl: async (): Promise<{ ok: boolean }> => (
+    readJson<{ ok: boolean }>(await apiFetch('/api/computer-use/return-control', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    }))
+  ),
+  computerUseEmergencyStop: async (reason = 'Emergency stop via UI'): Promise<{ ok: boolean }> => (
+    readJson<{ ok: boolean }>(await apiFetch('/api/computer-use/emergency-stop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason }),
+    }))
+  ),
   emergencyStop: async (): Promise<EmergencyStopResult> => (
     readJson<EmergencyStopResult>(await apiFetch('/api/autonomy/emergency-stop', {
       method: 'POST',

@@ -122,6 +122,8 @@ pub struct SpawnOptions<'a> {
     pub password: &'a str,
     pub lan_access_active: bool,
     pub lan_access_blocked_reason: Option<&'a str>,
+    pub desktop_bridge_url: Option<&'a str>,
+    pub desktop_bridge_token: Option<&'a str>,
 }
 
 pub fn spawn(options: SpawnOptions<'_>) -> Result<ServerProcess, String> {
@@ -201,6 +203,10 @@ pub fn spawn(options: SpawnOptions<'_>) -> Result<ServerProcess, String> {
 
     if let Some(reason) = options.lan_access_blocked_reason {
         command.env("SPLEEN_DESKTOP_LAN_ACCESS_BLOCKED_REASON", reason);
+    }
+    if let (Some(url), Some(token)) = (options.desktop_bridge_url, options.desktop_bridge_token) {
+        command.env("SPLEEN_DESKTOP_BRIDGE_URL", url);
+        command.env("SPLEEN_DESKTOP_BRIDGE_TOKEN", token);
     }
 
     #[cfg(windows)]

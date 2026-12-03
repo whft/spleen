@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod bridge;
+mod computer_use;
 mod paths;
 mod settings;
 mod sidecar;
@@ -99,6 +100,10 @@ async fn boot(app: tauri::AppHandle) -> Result<(), String> {
     if lan_access_active {
         log::info!("desktop LAN access active (binding 0.0.0.0)");
     }
+    let desktop_bridge_token = sidecar::random_secret();
+    let desktop_bridge_url = computer_use::spawn_loopback_bridge(desktop_bridge_token.clone())
+        .await
+        .ok();
     let process = sidecar::spawn(sidecar::SpawnOptions {
         server_binary: &server_binary,
         opencode_dir: &opencode_dir,
@@ -108,6 +113,8 @@ async fn boot(app: tauri::AppHandle) -> Result<(), String> {
         password: &password,
         lan_access_active,
         lan_access_blocked_reason,
+        desktop_bridge_url: desktop_bridge_url.as_deref(),
+        desktop_bridge_token: Some(&desktop_bridge_token),
     })?;
     let origin = process.origin.clone();
     {

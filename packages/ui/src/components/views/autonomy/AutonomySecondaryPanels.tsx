@@ -234,6 +234,43 @@ export const AutonomySecondaryPanels: React.FC<SecondaryPanelsProps> = ({
           </div>
         )}
 
+        <div className="rounded-xl border border-border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="typography-ui-label font-semibold">Computer Use Control</h3>
+              <p className="typography-micro text-muted-foreground">
+                Native Windows desktop observation, exclusive input lease, and user takeover controls.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                disabled={busyAction}
+                onClick={() => void autonomyLabApi.computerUseTakeOver()}
+                className="rounded-md border border-border bg-background px-2.5 py-1 typography-micro font-medium hover:bg-interactive-hover/50"
+              >
+                Take Over
+              </button>
+              <button
+                type="button"
+                disabled={busyAction}
+                onClick={() => void autonomyLabApi.computerUseReturnControl()}
+                className="rounded-md border border-border bg-background px-2.5 py-1 typography-micro font-medium hover:bg-interactive-hover/50"
+              >
+                Return Control
+              </button>
+              <button
+                type="button"
+                disabled={busyAction}
+                onClick={() => void autonomyLabApi.computerUseEmergencyStop()}
+                className="rounded-md border border-destructive/40 bg-destructive/10 px-2.5 py-1 typography-micro font-medium text-destructive hover:bg-destructive/20"
+              >
+                Emergency Stop Input
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="space-y-2 rounded-xl border border-border bg-card p-4">
             <div className="flex items-center justify-between">

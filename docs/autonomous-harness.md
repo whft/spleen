@@ -107,11 +107,22 @@ Stored in `memfs.sqlite3` (SQLite FTS5):
 ## 7. Configuration & Troubleshooting
 
 ### Key API Endpoints
+- `POST /api/autonomy/command` — execute persistent control-plane commands (`/goal`, `/loop`, `/autonomous`, `/status`, `/pause`, `/resume`, `/stop`, `/swarm`, `/redirect`).
+- `GET /api/autonomy/objectives/:id/status-report` — non-interrupting durable progress report (`tasks`, `verifications`, `providerWaits`, `computerUse`, `nextIntendedAction`).
+- `POST /api/autonomy/objectives/:id/redirect` — operator steering (`mode: "checkpoint"` queues next-safe-checkpoint priority task without cancelling active work; `mode: "replan"` interrupts and replans).
+- `GET /api/computer-use/status` / `POST /api/computer-use/observe` / `POST /api/computer-use/act` / `POST /api/computer-use/takeover` / `POST /api/computer-use/return-control` / `POST /api/computer-use/emergency-stop` — typed Computer Use control plane backed by SQLite action checkpoints, exclusive physical-desktop input leases, scoped permissions, and the authenticated native Windows Win32 loopback bridge (`127.0.0.1` + per-process Bearer token).
 - `GET /api/autonomy/objectives` / `POST /api/autonomy/objectives` — list or create finite/ongoing objectives (`mode`, `maxParallel`, `useWorktrees`, `verificationCommands`, `budget`).
 - `GET /api/autonomy/coordinator` — inspect lane concurrency, active session owners, `$0` free Zen model pool, active failovers, and provider cooldowns.
 - `POST /api/autonomy/cooldowns/clear` — manually clear provider cooldown timers.
-- `POST /api/autonomy/emergency-stop` — bump all active objective epochs, abort in-flight workers, and interrupt active OpenCode sessions + descendant subagents.
+- `POST /api/autonomy/emergency-stop` — bump all active objective epochs, abort in-flight workers, revoke all Computer Use input leases, and interrupt active OpenCode sessions + descendant subagents.
 - `POST /api/memory-v2/consolidate` — run 2-gate episodic -> semantic consolidation.
+
+### Computer Use Security & Surface Boundaries
+- **Semantic-first hierarchy**: Agents prefer typed `spleen` tools for Spleen itself, DOM/CDP `browser.*` for browser tabs, and native Win32 `computer.*` only when genuine desktop GUI interaction is needed.
+- **Exclusive input lease & user takeover**: Only one agent holds physical desktop input at a time. Calling **Take Over** suspends synthetic input immediately without cancelling the objective; **Return Control** clears stale observations and requires a fresh capture before acting.
+- **Locked screen & UAC**: `OpenInputDesktop` detects locked screens and UAC secure desktops honestly (`DESKTOP_LOCKED` / `SECURE_DESKTOP`) without attempting any OS bypass.
+- **Crash recovery**: Dispatched actions interrupted by a crash/restart are reconciled to `uncertain` (`UNCERTAIN_SIDE_EFFECT`) on startup — never blindly replayed. Consequential actions (`submit`, `delete`, `purchase`, `clipboard_write`, `file_upload`) require explicit permission grants.
+- **Runtime boundaries**: Local Windows desktop Computer Use runs only when the Windows desktop host (`spleen.exe`) is awake and unlocked; objectives persist across sleep/shutdown and resume once the server and environment become available again.
 
 ### Troubleshooting
 - **Objective shows `waiting quota` (`waiting_provider`)**: All candidate models in the session's failover chain are currently inside a provider rate-limit window. Inspect exact reset timestamps in **Autonomy Lab -> Coordinator & Diagnostics -> Provider Cooldowns**, or enable **Free Zen Failover** in settings so Spleen can rotate across `$0` OpenCode Zen models.

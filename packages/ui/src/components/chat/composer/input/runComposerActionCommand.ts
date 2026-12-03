@@ -15,7 +15,8 @@ import * as sessionActions from '@/sync/session-actions';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { createChatDraftIdentity, type ChatDraftIdentity } from '@/lib/chatDraftPersistence';
 import { toast } from '@/components/ui';
-import { planLocalSlashCommand } from '../../composer/submit/slashCommands';
+import { planLocalSlashCommand, RUNTIME_CONTROL_COMMANDS } from '../../composer/submit/slashCommands';
+import { autonomyLabApi } from '@/lib/autonomy/api';
 import { runForkCommand } from '../../composer/submit/forkCommand';
 import type { ChatInputProps } from './chatInputProps';
 import type { createComposerSubmitErrorMessage } from './createComposerSubmitErrorMessage';
@@ -55,6 +56,20 @@ export async function runComposerActionCommand({
         if (!isBtwActive) setExpandedInput(false);
         if (isMobile) composerRef.current?.blur();
         try {
+            if (RUNTIME_CONTROL_COMMANDS.has(actionName)) {
+                const res = await autonomyLabApi.runControlCommand({
+                    command: actionName,
+                    argument: commandPlan.command.argument,
+                    sessionId: currentSessionId || null,
+                    directory: currentDirectory || undefined,
+                });
+                if (res.ok) {
+                    toast.success(res.message || `/${actionName} executed`);
+                } else {
+                    toast.error(res.error || `/${actionName} failed`);
+                }
+                return;
+            }
             if (actionName === 'undo') {
                 await useSessionUIStore.getState().handleSlashUndo(currentSessionId);
                 scrollToBottom?.();

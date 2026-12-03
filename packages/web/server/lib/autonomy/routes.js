@@ -1,11 +1,16 @@
 import express from 'express';
 import { asNonEmptyString } from '../shared/guards.js';
+import { applyOperatorRedirection, buildStatusReport, executeControlCommand } from './control-commands.js';
 
 export const registerAutonomyRoutes = (app, {
+  store = null,
   supervisor,
   executionCoordinator = null,
   listSessions = null,
   requireAuthorized = null,
+  computerUse = null,
+  getScheduledTasksService = null,
+  getTeamsService = null,
 }) => {
   const wrap = (handler) => async (req, res) => {
     if (requireAuthorized) {
@@ -132,6 +137,40 @@ export const registerAutonomyRoutes = (app, {
   }));
 
   app.post('/api/autonomy/emergency-stop', express.json({ limit: '32kb' }), wrap(async (req, res) => {
-    res.json(supervisor.emergencyStopAll(asNonEmptyString(req.body?.reason) || 'Emergency stop triggered'));
+    const reason = asNonEmptyString(req.body?.reason) || 'Emergency stop triggered';
+    computerUse?.emergencyStop?.(reason);
+    res.json(supervisor.emergencyStopAll(reason));
+  }));
+
+  app.get('/api/autonomy/objectives/:id/status-report', wrap(async (req, res) => {
+    if (!store) return res.status(503).json({ error: 'Autonomy store unavailable' });
+    res.json(buildStatusReport({ store, computerUse, objectiveId: req.params.id }));
+  }));
+
+  app.post('/api/autonomy/objectives/:id/redirect', express.json({ limit: '64kb' }), wrap(async (req, res) => {
+    if (!store) return res.status(503).json({ error: 'Autonomy store unavailable' });
+    res.json(applyOperatorRedirection({
+      store,
+      supervisor,
+      objectiveId: req.params.id,
+      instruction: req.body?.instruction,
+      mode: req.body?.mode,
+    }));
+  }));
+
+  app.post('/api/autonomy/command', express.json({ limit: '64kb' }), wrap(async (req, res) => {
+    if (!store) return res.status(503).json({ error: 'Autonomy store unavailable' });
+    const result = await executeControlCommand({
+      command: req.body?.command,
+      argument: req.body?.argument,
+      sessionId: asNonEmptyString(req.body?.sessionId),
+      directory: asNonEmptyString(req.body?.directory) || process.cwd(),
+      store,
+      supervisor,
+      scheduledTasksService: getScheduledTasksService?.() ?? null,
+      teamsService: getTeamsService?.() ?? null,
+      computerUse,
+    });
+    res.status(result.ok ? 200 : 400).json(result);
   }));
 };

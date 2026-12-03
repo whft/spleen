@@ -12,6 +12,8 @@ import { registerMemFsRoutes } from '../agent-memory/memfs-routes.js';
 import { createResearchStore } from '../research/store.js';
 import { createResearchIngestor } from '../research/ingest.js';
 import { registerResearchRoutes } from '../research/routes.js';
+import { createComputerUseStore, createComputerUseRuntime, registerComputerUseRoutes } from '../computer-use/index.js';
+import { applyOperatorRedirection, buildStatusReport } from './control-commands.js';
 
 export const bootstrapAutonomyPlatform = (app, {
   dataDir,
@@ -33,6 +35,14 @@ export const bootstrapAutonomyPlatform = (app, {
   const memoryCurator = createMemoryCurator({ memfsStore });
   const researchStore = createResearchStore({ dbPath: path.join(dataDir, 'research.sqlite3') });
   const researchIngestor = createResearchIngestor({ store: researchStore });
+  const computerUseStore = createComputerUseStore({ dbPath: path.join(dataDir, 'computer-use.sqlite3') });
+  const computerUse = createComputerUseRuntime({
+    store: computerUseStore,
+    onEvent: (event) => {
+      if (broadcastEvent) broadcastEvent(event.type, event);
+    },
+  });
+  computerUse.reconcileOnStartup();
   const verifier = createEvidenceVerifier();
   const openCodeAdapter = createOpenCodeSessionAdapter({ readOpenCodeJson, activityProbe });
   const compactionBridge = createCompactionBridge({
@@ -76,11 +86,15 @@ export const bootstrapAutonomyPlatform = (app, {
     supervisor.start();
   }
   registerAutonomyRoutes(app, {
+    store: autonomyStore,
     supervisor,
     executionCoordinator,
     listSessions: openCodeAdapter.listSessions,
     requireAuthorized,
+    computerUse,
+    getScheduledTasksService: getScheduledTasksRuntime,
   });
+  registerComputerUseRoutes(app, { computerUse, requireAuthorized });
   registerMemFsRoutes(app, { memfsStore, curator: memoryCurator, requireAuthorized });
   registerResearchRoutes(app, { store: researchStore, ingestor: researchIngestor, requireAuthorized });
 
@@ -97,6 +111,7 @@ export const bootstrapAutonomyPlatform = (app, {
       uptimeSec: Math.round(process.uptime()),
       memoryMb: Math.round(process.memoryUsage().rss / (1024 * 1024)),
       autonomy: supervisor.getStatus(),
+      computerUse: computerUse.getStatus(),
       coordinator: executionCoordinator ? executionCoordinator.getStatus() : null,
       research: {
         sources: researchStore.listSources().length,
@@ -150,6 +165,38 @@ export const bootstrapAutonomyPlatform = (app, {
         return resumed;
       }
       case 'autonomy.cancel': return supervisor.cancelObjective(asNonEmptyString(input.objectiveId) || asNonEmptyString(input.id), asNonEmptyString(input.reason) || 'Cancelled');
+      case 'autonomy.continue': return await supervisor.continueObjective(asNonEmptyString(input.objectiveId) || asNonEmptyString(input.id), { prompt: asNonEmptyString(input.prompt) || '' });
+      case 'autonomy.emergencyStop': {
+        const reason = asNonEmptyString(input.reason) || 'Emergency stop via agent control';
+        computerUse.emergencyStop(reason);
+        return await supervisor.emergencyStopAll(reason);
+      }
+      case 'autonomy.statusReport': return buildStatusReport({
+        store: autonomyStore,
+        computerUse,
+        objectiveId: asNonEmptyString(input.objectiveId) || asNonEmptyString(input.id),
+        sessionId: asNonEmptyString(input.sessionId) || callerSessionId,
+        directory: dir,
+      });
+      case 'autonomy.redirect': return applyOperatorRedirection({
+        store: autonomyStore,
+        supervisor,
+        objectiveId: asNonEmptyString(input.objectiveId) || asNonEmptyString(input.id),
+        sessionId: asNonEmptyString(input.sessionId) || callerSessionId,
+        directory: dir,
+        instruction: input.instruction || input.prompt || input.message,
+        mode: input.mode,
+      });
+      case 'computer.capabilities': return computerUse.getCapabilities(input);
+      case 'computer.status': return computerUse.getStatus();
+      case 'computer.windows': return await computerUse.listWindows();
+      case 'computer.observe': return await computerUse.observe({ ...input, sessionId: callerSessionId });
+      case 'computer.act': return await computerUse.act({ ...input, action: input.action || input, sessionId: callerSessionId });
+      case 'computer.takeover': return computerUse.takeOver(input);
+      case 'computer.returnControl': return await computerUse.returnControl();
+      case 'computer.emergencyStop': return computerUse.emergencyStop(asNonEmptyString(input.reason) || 'Emergency stop via agent control');
+      case 'computer.clipboardRead': return await computerUse.clipboardRead({ sessionId: callerSessionId });
+      case 'computer.clipboardWrite': return await computerUse.clipboardWrite(input.text, { sessionId: callerSessionId });
       case 'autonomy.verify': return await supervisor.verifyObjective(asNonEmptyString(input.objectiveId) || asNonEmptyString(input.id), { autoDetect: input.autoDetect === true });
       case 'memfs.save': return memfsStore.saveMemory({
         ...input,
@@ -185,6 +232,7 @@ export const bootstrapAutonomyPlatform = (app, {
     try { autonomyStore.close(); } catch {}
     try { memfsStore.close(); } catch {}
     try { researchStore.close(); } catch {}
+    try { computerUseStore.close(); } catch {}
   };
 
   return {
@@ -196,6 +244,8 @@ export const bootstrapAutonomyPlatform = (app, {
     memoryCurator,
     researchStore,
     researchIngestor,
+    computerUseStore,
+    computerUse,
     handleControlAction,
     stop,
   };
