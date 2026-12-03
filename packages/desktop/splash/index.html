@@ -9,9 +9,9 @@
       html, body {
         margin: 0;
         height: 100%;
-        background: radial-gradient(circle at 50% 32%, #111416 0%, #08090A 74%);
-        color: #F1F2EF;
-        font-family: "Geist Variable", "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif;
+        background: radial-gradient(circle at 50% 24%, #0c1426 0%, #05080f 76%);
+        color: #d6d6db;
+        font-family: "Noto Sans Variable", "Noto Sans", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
         user-select: none;
         -webkit-user-select: none;
       }
@@ -19,23 +19,23 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 1px solid #282D30;
-        border-radius: 12px;
+        border: 1px solid rgba(77, 77, 87, 0.36);
+        border-radius: 10px;
         overflow: hidden;
       }
-      .wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; perspective: 640px; }
+      .wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; perspective: 640px; }
       .mark {
-        width: 72px;
-        height: 72px;
-        color: #F1F2EF;
-        filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.72));
+        width: 64px;
+        height: 64px;
+        color: #f2f2f2;
+        filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.72));
         animation: monolithFloat 3.6s ease-in-out infinite;
         transform-style: preserve-3d;
       }
-      .name { font-size: 14px; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; color: #F1F2EF; }
-      .bar { width: 128px; height: 2px; background: #171B1D; overflow: hidden; border-radius: 2px; }
-      .bar span { display: block; width: 42%; height: 100%; background: linear-gradient(90deg, #E5E8E3 0%, #C8FA62 100%); animation: slide 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
-      .state { font-size: 11px; color: #959D9C; letter-spacing: 0.03em; }
+      .name { font-size: 13px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; color: #f2f2f2; }
+      .bar { width: 120px; height: 2px; background: rgba(77, 77, 87, 0.28); overflow: hidden; border-radius: 2px; }
+      .bar span { display: block; width: 42%; height: 100%; background: linear-gradient(90deg, rgba(79, 125, 255, 0.35) 0%, #4f7dff 100%); animation: slide 1.1s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .state { font-size: 11px; color: #a3a3a8; letter-spacing: 0.02em; }
       @keyframes slide {
         0% { transform: translateX(-110%); }
         100% { transform: translateX(340%); }

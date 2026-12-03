@@ -5,7 +5,7 @@
   "description": "Spleen Windows desktop host (Rust + Tauri 2)",
   "type": "module",
   "opencodeCli": {
-    "version": "2.3.0"
+    "version": "2.4.4"
   },
   "scripts": {
     "tauri": "tauri",

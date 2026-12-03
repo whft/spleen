@@ -3,130 +3,130 @@
     "id": "spleen-light",
     "name": "Spleen Light",
     "variant": "light",
-    "description": "Paper workbench with soft neutral panels and a muted green interaction accent.",
-    "version": "2.1.0",
+    "description": "Frosted alabaster glass workbench with crisp borders and azure interaction accents.",
+    "version": "3.0.0",
     "author": "Spleen",
     "tags": [
       "light",
       "brand",
-      "studio",
-      "monochrome",
+      "glass",
+      "azure",
       "minimal",
-      "paper"
+      "frosted"
     ]
   },
   "colors": {
     "primary": {
-      "base": "#212521",
-      "hover": "#313731",
-      "active": "#000000",
+      "base": "#03a8f5",
+      "hover": "#24b5f7",
+      "active": "#028ecc",
       "foreground": "#ffffff",
-      "muted": "#545e5480"
+      "muted": "#03a8f580"
     },
     "surface": {
-      "background": "#fafaf6",
-      "foreground": "#212521",
-      "muted": "#efefe9",
-      "mutedForeground": "#535b52",
-      "elevated": "#ffffff",
-      "elevatedForeground": "#212521",
+      "background": "#f5f5f5",
+      "foreground": "#262626",
+      "muted": "#ededf0",
+      "mutedForeground": "#63666f",
+      "elevated": "#f7f7f7",
+      "elevatedForeground": "#141418",
       "overlay": "#ffffff",
-      "subtle": "#e9ebe3"
+      "subtle": "#e6e6ea"
     },
     "interactive": {
-      "border": "#d9ddd1",
-      "borderHover": "#b7beb1",
-      "borderFocus": "#63775f",
-      "selection": "#e1e8da",
-      "selectionForeground": "#212521",
-      "focus": "#324d33",
-      "focusRing": "#324d3366",
-      "cursor": "#212521",
-      "hover": "#0000000a",
-      "active": "#00000014"
+      "border": "#d4d4da",
+      "borderHover": "#b2b2bc",
+      "borderFocus": "#03a8f5",
+      "selection": "#d9ecfd",
+      "selectionForeground": "#101824",
+      "focus": "#03a8f5",
+      "focusRing": "#03a8f555",
+      "cursor": "#141418",
+      "hover": "#0000000c",
+      "active": "#00000016"
     },
     "status": {
-      "error": "#b54444",
+      "error": "#c8464e",
       "errorForeground": "#ffffff",
-      "errorBackground": "#fdf2f2",
-      "errorBorder": "#ebc8c8",
-      "warning": "#946c1f",
+      "errorBackground": "#fdf2f3",
+      "errorBorder": "#efc8cb",
+      "warning": "#a8761d",
       "warningForeground": "#ffffff",
-      "warningBackground": "#fbf6ea",
-      "warningBorder": "#e5d5ad",
-      "success": "#486b2b",
+      "warningBackground": "#fcf6e8",
+      "warningBorder": "#e7d4a8",
+      "success": "#2e8555",
       "successForeground": "#ffffff",
-      "successBackground": "#f1f6ec",
-      "successBorder": "#cbdcba",
-      "info": "#4b525c",
+      "successBackground": "#eef8f2",
+      "successBorder": "#bfe0cc",
+      "info": "#03a8f5",
       "infoForeground": "#ffffff",
-      "infoBackground": "#f3f4f6",
-      "infoBorder": "#d5d8de"
+      "infoBackground": "#eef8fe",
+      "infoBorder": "#bae2f9"
     },
     "syntax": {
       "base": {
-        "background": "#f8f8fa",
-        "foreground": "#09090b",
+        "background": "#fafafa",
+        "foreground": "#18181b",
         "comment": "#71717a",
-        "keyword": "#18181b",
-        "string": "#486b2b",
-        "number": "#735822",
-        "function": "#09090b",
-        "variable": "#3f3f46",
-        "type": "#38524b",
+        "keyword": "#0274b3",
+        "string": "#267349",
+        "number": "#8c5f14",
+        "function": "#1d4ed8",
+        "variable": "#27272a",
+        "type": "#0f766e",
         "operator": "#52525b"
       },
       "tokens": {
-        "stringEscape": "#09090b",
+        "stringEscape": "#18181b",
         "variableProperty": "#3f3f46",
-        "className": "#18181b",
+        "className": "#0369a1",
         "punctuation": "#71717a",
-        "url": "#27272a"
+        "url": "#0284c7"
       },
       "highlights": {
-        "diffAdded": "#486b2b",
-        "diffRemoved": "#b54444",
-        "diffModified": "#52525b",
-        "diffModifiedBackground": "#52525b20"
+        "diffAdded": "#2e8555",
+        "diffRemoved": "#c8464e",
+        "diffModified": "#03a8f5",
+        "diffModifiedBackground": "#03a8f520"
       }
     },
     "pr": {
-      "open": "#486b2b",
-      "blocked": "#b54444",
-      "merged": "#52525b"
+      "open": "#2e8555",
+      "blocked": "#c8464e",
+      "merged": "#03a8f5"
     },
     "chat": {
-      "userMessageBackground": "#eeede1",
-      "divider": "#e0e2d7",
-      "background": "#fafaf6"
+      "userMessageBackground": "#e8f2fc",
+      "divider": "#dcdce2",
+      "background": "#f5f5f5"
     },
     "markdown": {
-      "link": "#18181b",
-      "linkHover": "#000000",
+      "link": "#0369a1",
+      "linkHover": "#075985",
       "inlineCode": "#18181b",
-      "inlineCodeBackground": "#f4f4f6",
+      "inlineCodeBackground": "#eceef2",
       "blockquote": "#52525b",
-      "blockquoteBorder": "#d4d4d8",
-      "listMarker": "#71717a99",
-      "italic": "#09090b"
+      "blockquoteBorder": "#cbd5e1",
+      "listMarker": "#71717a",
+      "italic": "#141418"
     },
     "tools": {
-      "border": "#e4e4e7",
+      "border": "#d8d8de",
       "icon": "#52525b",
-      "title": "#09090b",
+      "title": "#141418",
       "description": "#52525b",
       "edit": {
-        "addedBackground": "#486b2b20",
-        "removedBackground": "#b5444420",
+        "addedBackground": "#2e85551e",
+        "removedBackground": "#c8464e1e",
         "lineNumber": "#71717a"
       }
     }
   },
   "config": {
     "transitions": {
-      "fast": "120ms ease-out",
-      "normal": "180ms cubic-bezier(0.22, 1, 0.36, 1)",
-      "slow": "240ms cubic-bezier(0.22, 1, 0.36, 1)"
+      "fast": "110ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "normal": "150ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "slow": "200ms cubic-bezier(0.22, 1, 0.36, 1)"
     }
   }
 }

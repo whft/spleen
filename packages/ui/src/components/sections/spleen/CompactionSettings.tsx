@@ -22,11 +22,23 @@ type CompactionBuffer = string | number;
 
 type CompactionValues = { auto: boolean; buffer: CompactionBuffer | null; keepTokens: number | null; background: boolean };
 
+const readBackgroundCompaction = (config: Config): boolean => {
+  const compaction = config.compaction;
+  if (compaction && 'background' in compaction) {
+    return compaction.background === true;
+  }
+  const experimental = config.experimental;
+  if (experimental && 'background_compaction' in experimental) {
+    return experimental.background_compaction === true;
+  }
+  return false;
+};
+
 const readCompaction = (config: Config): CompactionValues => ({
   auto: config.compaction?.auto !== false,
   buffer: config.compaction?.buffer ?? null,
   keepTokens: config.compaction?.keep?.tokens ?? null,
-  background: config.experimental?.background_compaction === true,
+  background: readBackgroundCompaction(config),
 });
 
 const TokenCountSelect: React.FC<{

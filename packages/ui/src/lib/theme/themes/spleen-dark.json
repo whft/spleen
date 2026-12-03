@@ -3,129 +3,129 @@
     "id": "spleen-dark",
     "name": "Spleen",
     "variant": "dark",
-    "description": "Graphite workbench with warm text and a muted green interaction accent.",
-    "version": "2.1.0",
+    "description": "Deep midnight-obsidian glass workbench with crisp hairline borders and cobalt-blue interaction accents.",
+    "version": "3.0.0",
     "author": "Spleen",
     "tags": [
       "dark",
       "brand",
-      "studio",
+      "glass",
       "obsidian",
-      "monochrome",
+      "cobalt",
       "minimal"
     ]
   },
   "colors": {
     "primary": {
-      "base": "#f3f2ec",
-      "hover": "#ffffff",
-      "active": "#e4e3dc",
-      "foreground": "#0e100f",
-      "muted": "#a5a8a280"
+      "base": "#4f7dff",
+      "hover": "#6b93ff",
+      "active": "#3b68eb",
+      "foreground": "#ffffff",
+      "muted": "#4f7dff80"
     },
     "surface": {
-      "background": "#131514",
-      "foreground": "#f3f2ec",
-      "muted": "#0c0e0d",
-      "mutedForeground": "#a5a8a2",
-      "elevated": "#1e211f",
-      "elevatedForeground": "#f3f2ec",
-      "overlay": "#252825",
-      "subtle": "#272b28"
+      "background": "#070b14",
+      "foreground": "#d6d6db",
+      "muted": "#05080f",
+      "mutedForeground": "#a3a3a8",
+      "elevated": "#12121a",
+      "elevatedForeground": "#f2f2f2",
+      "overlay": "#0d0d14",
+      "subtle": "#14141c"
     },
     "interactive": {
-      "border": "#353b35",
-      "borderHover": "#535d54",
-      "borderFocus": "#7e8e7e",
-      "selection": "#303831",
-      "selectionForeground": "#f3f2ec",
-      "focus": "#dbebce",
-      "focusRing": "#dbebce66",
-      "cursor": "#f3f2ec",
-      "hover": "#ffffff0d",
-      "active": "#ffffff18"
+      "border": "#2a2b36",
+      "borderHover": "#434656",
+      "borderFocus": "#4f7dff",
+      "selection": "#152647",
+      "selectionForeground": "#f2f2f2",
+      "focus": "#4f7dff",
+      "focusRing": "#4f7dff66",
+      "cursor": "#f2f2f2",
+      "hover": "#2132463d",
+      "active": "#37465e66"
     },
     "status": {
-      "error": "#d47070",
-      "errorForeground": "#fafafa",
-      "errorBackground": "#211415",
-      "errorBorder": "#522a2c",
-      "warning": "#d4a85b",
-      "warningForeground": "#09090b",
-      "warningBackground": "#201a11",
-      "warningBorder": "#4f3e22",
-      "success": "#7ba85e",
-      "successForeground": "#09090b",
-      "successBackground": "#141d12",
-      "successBorder": "#2f4727",
-      "info": "#a8b0ba",
-      "infoForeground": "#09090b",
-      "infoBackground": "#17181c",
-      "infoBorder": "#32353d"
+      "error": "#e06c75",
+      "errorForeground": "#ffffff",
+      "errorBackground": "#241318",
+      "errorBorder": "#592831",
+      "warning": "#e0b05c",
+      "warningForeground": "#05080f",
+      "warningBackground": "#211a10",
+      "warningBorder": "#523f1f",
+      "success": "#63c18c",
+      "successForeground": "#05080f",
+      "successBackground": "#0f2119",
+      "successBorder": "#24523c",
+      "info": "#4f7dff",
+      "infoForeground": "#ffffff",
+      "infoBackground": "#0f1c36",
+      "infoBorder": "#254073"
     },
     "syntax": {
       "base": {
-        "background": "#0b0b0d",
-        "foreground": "#f4f4f5",
-        "comment": "#71717a",
-        "keyword": "#d4d4d8",
-        "string": "#a4c08c",
-        "number": "#dfc48c",
-        "function": "#fafafa",
-        "variable": "#c4c8cf",
-        "type": "#9fb8b0",
-        "operator": "#a1a1aa"
+        "background": "#080b12",
+        "foreground": "#e4e4ea",
+        "comment": "#6b6e7b",
+        "keyword": "#7da2ff",
+        "string": "#82cfa0",
+        "number": "#e5be75",
+        "function": "#a3c0ff",
+        "variable": "#d6d6db",
+        "type": "#6ec2d4",
+        "operator": "#9aa0b2"
       },
       "tokens": {
-        "commentDoc": "#7f7f89",
-        "stringEscape": "#fafafa",
-        "variableProperty": "#d8dce2",
-        "className": "#f4f4f5",
-        "punctuation": "#8b8b96"
+        "commentDoc": "#787c8c",
+        "stringEscape": "#f2f2f2",
+        "variableProperty": "#cdd2df",
+        "className": "#8fb3ff",
+        "punctuation": "#848899"
       },
       "highlights": {
-        "diffAdded": "#7ba85e",
-        "diffRemoved": "#d47070",
-        "diffModified": "#a1a1aa"
+        "diffAdded": "#63c18c",
+        "diffRemoved": "#e06c75",
+        "diffModified": "#4f7dff"
       }
     },
     "pr": {
-      "open": "#7ba85e",
-      "blocked": "#d47070",
-      "merged": "#a8b0ba"
+      "open": "#63c18c",
+      "blocked": "#e06c75",
+      "merged": "#7da2ff"
     },
     "chat": {
-      "userMessageBackground": "#292922",
-      "divider": "#333731",
-      "background": "#131514"
+      "userMessageBackground": "#141a2b",
+      "divider": "#1d2230",
+      "background": "#070b14"
     },
     "markdown": {
-      "link": "#e4e4e7",
-      "linkHover": "#ffffff",
-      "inlineCode": "#f4f4f5",
-      "inlineCodeBackground": "#1b1b1f",
-      "blockquote": "#a1a1aa",
-      "blockquoteBorder": "#32323a",
-      "listMarker": "#a1a1aa99",
-      "italic": "#fafafa"
+      "link": "#7da2ff",
+      "linkHover": "#a3c0ff",
+      "inlineCode": "#e8ecf7",
+      "inlineCodeBackground": "#121622",
+      "blockquote": "#a3a3a8",
+      "blockquoteBorder": "#2a3247",
+      "listMarker": "#7d859c",
+      "italic": "#f2f2f2"
     },
     "tools": {
-      "border": "#2a2a3088",
-      "icon": "#a1a1aa",
-      "title": "#fafafa",
-      "description": "#a1a1aa",
+      "border": "#2a2b3699",
+      "icon": "#9ca2b2",
+      "title": "#f2f2f2",
+      "description": "#a3a3a8",
       "edit": {
-        "addedBackground": "#7ba85e26",
-        "removedBackground": "#d4707026",
-        "lineNumber": "#71717a"
+        "addedBackground": "#63c18c22",
+        "removedBackground": "#e06c7522",
+        "lineNumber": "#636775"
       }
     }
   },
   "config": {
     "transitions": {
-      "fast": "120ms ease-out",
-      "normal": "180ms cubic-bezier(0.22, 1, 0.36, 1)",
-      "slow": "240ms cubic-bezier(0.22, 1, 0.36, 1)"
+      "fast": "110ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "normal": "150ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "slow": "200ms cubic-bezier(0.22, 1, 0.36, 1)"
     }
   }
 }

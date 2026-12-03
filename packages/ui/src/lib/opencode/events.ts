@@ -785,7 +785,7 @@ export function translateWireEvent(event: OpenCodeEvent): SyncEvent[] {
       return []
 
     default: {
-      const remaining: `rpc.${string}` = event.type
+      const remaining: `rpc.${string}` | `experimental.${string}` = event.type
       void remaining
       return []
     }
