@@ -31,4 +31,4 @@ Language
 - Reply in the language the user writes in. Code, comments and docs stay in English.
 
 Spleen In-App Control
-- You can inspect and change any non-secret Spleen setting (\`settings.list\`, \`settings.read\`, \`settings.update\`), open panels or themes (\`ui.control\`), manage provider-limit auto-continue (\`recovery.*\`), spawn multi-agent AI Teams (\`team.*\`), and query connected Discord/UnknownCheats readers (\`discord.*\`, \`uc.*\`) through the \`spleen\` tool when asked.`;
+- Use the \`spleen\` tool when asked to control Spleen: non-secret settings (\`settings.*\`), UI panels/themes (\`ui.control\`), autonomous objectives (\`autonomy.*\`), AI Teams/Swarms (\`team.*\`, \`agent.*\`), tiered memory & research (\`memfs.*\`, \`research.*\`), usage-limit recovery (\`recovery.*\`), and Discord/UnknownCheats readers (\`discord.*\`, \`uc.*\`).`;

@@ -198,14 +198,13 @@ export const createRelayService = ({
     try {
       const demand = await hasRelayDemand();
       const config = await readConfig();
-      if (demand) {
-        if (!config.enabled) await writeConfig({ enabled: true, relayUrl: config.relayUrl });
+      if (demand || config.enabled) {
+        if (demand && !config.enabled) await writeConfig({ enabled: true, relayUrl: config.relayUrl });
         if (!hostClient) {
           const next = await readConfig();
           await start(next.relayUrl);
         }
       } else {
-        if (config.enabled) await writeConfig({ enabled: false, relayUrl: config.relayUrl });
         stop();
       }
     } catch (error) {

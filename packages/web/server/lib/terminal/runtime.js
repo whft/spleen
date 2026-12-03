@@ -15,6 +15,7 @@ import { stripAppImageArgv0Leak, stripAppImageLauncherEnv, resolvePosixPtyLaunch
 import { shutdownTerminalProcesses } from './shutdown.js';
 import { bunVersionRunsBunPty } from './bun-pty-support.js';
 import { isOpaqueOriginRequest, isPasswordlessSocketOriginAllowed } from '../security/request-security.js';
+import { asNonEmptyString } from '../shared/guards.js';
 
 const MAX_SESSIONS = 20;
 const MAX_HISTORY_BYTES = 512 * 1024;
@@ -498,30 +499,28 @@ export function createTerminalRuntime({
     const connection = { socket, attachments: new Map() };
     connections.add(connection);
     send(socket, { t: 'hello', v: 3 });
-    const heartbeat = setInterval(() => { try { socket.ping(); } catch { /* closed */ } }, TERMINAL_INPUT_WS_HEARTBEAT_INTERVAL_MS);
-    socket.on('message', (raw, isBinary) => {
+    let alive = true; socket.on('pong', () => { alive = true; });
+    const heartbeat = setInterval(() => { if (!alive) { try { socket.terminate(); } catch {} return; } alive = false; try { socket.ping(); } catch {} }, TERMINAL_INPUT_WS_HEARTBEAT_INTERVAL_MS);
+    socket.on('message', async (raw, isBinary) => {
       if (!isBinary) { send(socket, { t: 'error', v: 3, code: 'BAD_FRAME', message: 'Binary control frame required', fatal: false }); return; }
       const message = readTerminalWsControlFrame(raw);
-      if (!message || message.v !== 3 || typeof message.t !== 'string') { send(socket, { t: 'error', v: 3, code: 'BAD_FRAME', message: 'Invalid terminal frame', fatal: false }); return; }
-      if (message.t === 'ping') { send(socket, { t: 'pong', v: 3 }); return; }
+      if (!message || message.v !== 3 || !asNonEmptyString(message.t)) { send(socket, { t: 'error', v: 3, code: 'BAD_FRAME', message: 'Invalid terminal frame', fatal: false }); return; }
+      if (message.t === 'ping') { alive = true; send(socket, { t: 'pong', v: 3 }); return; }
       if (message.t === 'hello') return;
-      const id = typeof message.s === 'string' ? message.s : '';
+      const id = asNonEmptyString(message.s) || '';
       if (!id) { send(socket, { t: 'error', v: 3, code: 'BAD_FRAME', message: 'Session id required', fatal: false }); return; }
       if (message.t === 'detach') { connection.attachments.delete(id); return; }
+      if (!sessions.has(id) && pendingSessionCreates.has(id)) { try { await pendingSessionCreates.get(id).promise; } catch {} }
       const session = sessions.get(id);
       if (!session) { send(socket, { t: 'error', v: 3, s: id, code: 'SESSION_NOT_FOUND', message: 'Terminal session not found', fatal: true }); return; }
       if (message.t === 'attach') {
-        const attachment = { initializing: true, pending: [] };
-        connection.attachments.set(id, attachment);
-        flushOutput(session);
-        const initial = snapshot(session);
-        send(socket, initial, { gzip: message.z === 1 });
+        const attachment = { initializing: true, pending: [] }; connection.attachments.set(id, attachment); flushOutput(session);
+        const initial = snapshot(session); send(socket, initial, { gzip: message.z === 1 });
         for (const event of attachment.pending) if (event.q > initial.q) send(socket, event);
-        attachment.pending.length = 0; attachment.initializing = false;
-        return;
+        attachment.pending.length = 0; attachment.initializing = false; return;
       }
       if (message.t === 'write') {
-        if (typeof message.d !== 'string' || !message.d || message.d.length > MAX_INPUT_CHARS) { send(socket, { t: 'error', v: 3, s: id, code: 'BAD_INPUT', message: 'Invalid terminal input', fatal: false }); return; }
+        if (!asNonEmptyString(message.d) || message.d.length > MAX_INPUT_CHARS) { send(socket, { t: 'error', v: 3, s: id, code: 'BAD_INPUT', message: 'Invalid terminal input', fatal: false }); return; }
         if (session.status !== 'running' || !session.process) { send(socket, { t: 'error', v: 3, s: id, code: 'NOT_RUNNING', message: 'Terminal is not running', fatal: false }); return; }
         try { session.process.write(message.d); session.lastActivity = Date.now(); } catch { send(socket, { t: 'error', v: 3, s: id, code: 'WRITE_FAILED', message: 'Failed to write to terminal', fatal: false }); }
       }

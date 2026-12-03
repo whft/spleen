@@ -101,10 +101,14 @@ export function registerQuotaRoutes(app, { getQuotaProviders, onQuotaRefreshed =
       if (!providerId) return res.status(400).json({ error: 'Provider ID is required' });
       const { fetchQuotaForProvider } = await getQuotaProviders();
       const result = await fetchQuotaForProvider(providerId);
+      const rawUsageWindows = result?.usage?.windows;
+      const usageWindows = rawUsageWindows && !Array.isArray(rawUsageWindows)
+        ? Object.values(rawUsageWindows)
+        : (Array.isArray(result?.windows) ? result.windows : []);
       if (req.query?.refresh === '1' && result && (
         Number(result.remaining) > 0
         || result.available === true
-        || (Array.isArray(result.windows) && result.windows.some((w) => Number(w?.remainingPercent) > 0 || Number(w?.remaining) > 0))
+        || usageWindows.some((w) => Number(w?.remainingPercent) > 0 || Number(w?.remaining) > 0)
       )) {
         Promise.resolve(onQuotaRefreshed({ providerId, reason: 'refresh' })).catch(() => {});
       }

@@ -49,13 +49,11 @@ export const createZenSessionDiscoverer = ({
 
       const existing = store.get(sessionID);
       if (existing) {
-        if (existing.last_error === 'dismissed' && updatedAt <= Number(existing.updated_at || 0)) continue;
-        if (
-          existing.state === 'completed'
-          && existing.last_error === 'no unfinished turn'
-          && updatedAt <= Number(existing.updated_at || 0)
-        ) {
-          continue;
+        const existingUpdatedAt = Number(existing.updated_at || 0);
+        if (updatedAt <= existingUpdatedAt) {
+          if (existing.last_error === 'dismissed') continue;
+          if (existing.state === 'needs_review' || existing.state === 'failed') continue;
+          if (existing.state === 'completed' && existing.last_error === 'no unfinished turn') continue;
         }
       }
 

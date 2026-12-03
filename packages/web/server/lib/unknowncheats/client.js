@@ -124,8 +124,10 @@ export const createUnknownCheatsClient = ({ store, fetchImpl = fetch } = {}) => 
     }
 
     const detectedUser = parseLoggedInUser(html);
-    if (detectedUser?.username && detectedUser.username !== meta.username && typeof store?.setUsername === 'function') {
+    if (detectedUser?.username && detectedUser.username !== meta.username && store?.setUsername) {
       await store.setUsername(detectedUser.username);
+    } else if (!detectedUser?.username && meta.username && store?.setUsername) {
+      await store.setUsername('');
     }
 
     return { gated: false, html, url: finalUrl, currentUser: detectedUser };

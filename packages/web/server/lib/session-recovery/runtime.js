@@ -479,10 +479,11 @@ export const createSessionRecoveryRuntime = ({
           at,
         });
       } else {
+        const nextAttempt = Math.max(Number(row.attempts) || 0, Number(decision.attempt) || 0) + 1;
         store.schedule(sessionID, {
-          state: 'recovering',
-          attempts: decision.attempt,
-          nextWakeAt: at + backoffFor(decision.attempt),
+          state: nextAttempt >= maxAttempts ? 'needs_review' : 'recovering',
+          attempts: nextAttempt,
+          nextWakeAt: nextAttempt >= maxAttempts ? null : at + backoffFor(nextAttempt),
           error: asText(error?.message) || 'resume failed',
           at,
         });
@@ -594,8 +595,15 @@ export const createSessionRecoveryRuntime = ({
           deferToParent(liveParent);
           break;
         }
+        const gate = executionCoordinator?.providerGate ?? null;
+        const activeCooldown = (!manualConsumed && decision.afterLimit && decision.providerID && gate?.getCooldown) ? gate.getCooldown(decision.providerID, '', '', now()) : null;
+        if (activeCooldown && Number(activeCooldown.resetAt) > now()) {
+          store.schedule(sessionID, { state: 'waiting_provider', attempts: Number(row.attempts) || 0, nextWakeAt: Number(activeCooldown.resetAt), at: now(), error: 'provider cooldown active' });
+          break;
+        }
         recentLimitParks.delete(sessionID);
-        await sendResume({ ...row, directory }, decision);
+        if (executionCoordinator?.runExclusive) await executionCoordinator.runExclusive(sessionID, { owner: 'recovery', lane: 'recovery', directory }, async () => sendResume({ ...row, directory }, decision));
+        else await sendResume({ ...row, directory }, decision);
         break;
       }
       default:

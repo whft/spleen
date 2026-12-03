@@ -82,7 +82,7 @@ export const createTeamsService = ({
       ...rosterLines,
       '',
       '### Orchestration Protocol',
-      `1. Decompose the goal into clear, well-scoped DAG tasks using \`spleen_control\` action \`team.addTask\` (\`teamId: "${team.id}"\`, \`title\`, \`prompt\`, \`assignee\` by role or member id, optional \`dependsOn\` task IDs, and \`acceptance\`). Run independent tasks in parallel (up to \`maxParallel: ${team.maxParallel}\`).`,
+      `1. Decompose the goal into clear, well-scoped DAG tasks using the \`spleen\` tool action \`team.addTask\` (\`teamId: "${team.id}"\`, \`title\`, \`prompt\`, \`assignee\` by role or member id, optional \`dependsOn\` task IDs, and \`acceptance\`). Run independent tasks in parallel (up to \`maxParallel: ${team.maxParallel}\`).`,
       `2. If a specialized role is missing, you can create a reusable project-scoped agent with \`agent.create\` (\`agentScope: "project"\`) and recruit new members with \`team.addMember\`.`,
       `3. Post brief coordination updates and milestones on the shared board with \`team.post\` (\`teamId: "${team.id}"\`, using \`@role\` or \`@all\` to notify teammates).`,
       `4. Monitor execution with \`team.get\` (\`teamId: "${team.id}"\`), review outputs, resolve blockers, and deliver a concise final report once all acceptance criteria pass.`,

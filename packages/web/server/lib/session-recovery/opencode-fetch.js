@@ -28,13 +28,18 @@ export const createRecoveryOpenCodeFetch = ({
   });
   if (!response.ok) {
     const text = await response.text().catch(() => '');
-    const retryAfterSeconds = Number(response.headers?.get?.('retry-after'));
+    const rawRetryAfter = response.headers?.get?.('retry-after');
+    const retryAfterSeconds = Number(rawRetryAfter);
+    const parsedRetryDate = rawRetryAfter && !Number.isFinite(retryAfterSeconds) ? Date.parse(rawRetryAfter) : Number.NaN;
+    const retryAfterMs = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+      ? retryAfterSeconds * 1000
+      : (Number.isFinite(parsedRetryDate) && parsedRetryDate > Date.now() ? parsedRetryDate - Date.now() : undefined);
     throw Object.assign(
       new Error(`OpenCode ${method} ${fetchPath} failed with ${response.status}${text ? `: ${text.slice(0, 500)}` : ''}`),
       {
         status: response.status,
         body: text,
-        retryAfterMs: Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0 ? retryAfterSeconds * 1000 : undefined,
+        retryAfterMs,
       },
     );
   }

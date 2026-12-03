@@ -472,7 +472,7 @@ export const registerSleepingBrowserTab = (tab: SleepingBrowserTab): (() => void
 
 export const setShownBrowserTab = (directory: string, tabId: string | null): void => {
   shownDirectory = directory;
-  if (tabId) shownTabId = tabId;
+  shownTabId = tabId;
 };
 
 export const registerBrowserTabActivity = (listener: (directory: string, tabId: string) => void): (() => void) => {

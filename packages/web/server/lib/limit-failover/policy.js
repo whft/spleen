@@ -294,7 +294,11 @@ const reportSchema = z.object({
     status: z.number().int().optional().catch(undefined),
     statusCode: z.number().int().optional().catch(undefined),
     message: z.string().catch(''),
-    body: z.string().nullable().catch(null).default(null),
+    body: z
+      .union([z.string(), z.record(z.string(), z.unknown()).transform((value) => JSON.stringify(value))])
+      .nullable()
+      .catch(null)
+      .default(null),
     data: z.record(z.string(), z.unknown()).optional().catch(undefined),
     retryAfterMs: z.number().finite().nonnegative().optional().catch(undefined),
   }),

@@ -38,12 +38,19 @@ const PRESET_TEMPLATES: Record<string, PresetMemberTemplate[]> = {
     { name: 'Performance', role: 'performance', description: 'Finds bottlenecks, leaks, and unnecessary I/O.', agent: '', model: '' },
     { name: 'Correctness', role: 'correctness', description: 'Checks edge cases, error handling, and reliability.', agent: '', model: '' },
   ],
+  'autonomous-lab': [
+    { name: 'Swarm Lead', role: 'lead', description: 'Decomposes objectives, manages parallel DAG tasks, and aggregates verified results.', agent: '', model: '' },
+    { name: 'Researcher', role: 'researcher', description: 'Investigates codebases, APIs, and constraints with evidence.', agent: '', model: '' },
+    { name: 'Engineer', role: 'engineer', description: 'Implements targeted changes in isolated worktrees.', agent: '', model: '' },
+    { name: 'Verifier', role: 'verifier', description: 'Runs tests, checks regressions, and validates acceptance criteria.', agent: '', model: '' },
+  ],
   custom: [
     { name: 'Lead', role: 'lead', description: 'Orchestrates custom team members and shared DAG tasks.', agent: '', model: '' },
   ],
 };
 
 const PRESET_OPTIONS = [
+  { id: 'autonomous-lab', label: 'Autonomous Swarm (Lead · Researcher · Engineer · Verifier)' },
   { id: 'full-stack', label: 'Full-Stack (Lead · Backend · Frontend · QA)' },
   { id: 'research-build', label: 'Research & Build (Lead · Researcher · Builder · Verifier)' },
   { id: 'bug-hunt', label: 'Bug Hunt (Lead · Investigator · Fixer · Reviewer)' },

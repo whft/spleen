@@ -172,7 +172,8 @@ export const summarizeTail = (rawMessages) => {
   const errorAt = isRecord(lastAssistant?.error) || contentError || error?.fromText
     ? (Number(lastAssistant?.time?.completed) || Number(lastAssistant?.time?.created) || null)
     : (Number(idle?.time?.created) || Number(errorMsg?.time?.created) || null);
-  const lastAssistantCompletedAt = Number(lastAssistant?.time?.completed) || 0;
+  const lastAssistantCompletedAt = Number(lastAssistant?.time?.completed)
+    || (assistantCompleted(lastAssistant) ? (Number(lastAssistant?.time?.created) || 0) : 0);
   const lastAssistantFailed = Boolean(isRecord(lastAssistant?.error) || contentError || error?.fromText || lastAssistant?.finish === 'error');
   const providerID = extractProviderIdFromError(error)
     || providerIdOfMessage(lastAssistant)
@@ -260,22 +261,11 @@ export const decideRecovery = ({
         providerID,
       };
     }
+    if (!manualResume && waits >= 16) {
+      return { action: 'needs_review', state: 'needs_review', reason: 'provider limit retries exhausted' };
+    }
     if (Number(row.next_wake_at) > now) {
       return { action: 'wait', state: 'waiting_provider', reason: 'provider limit', nextWakeAt: Number(row.next_wake_at) };
-    }
-    if (limitResetAt !== null) {
-      if (!manualResume && limitResetAt > now) {
-        return { action: 'wait', state: 'waiting_provider', reason: 'provider limit', nextWakeAt: limitResetAt };
-      }
-      return {
-        action: 'resume',
-        state: 'recovering',
-        reason: 'provider limit reset',
-        attempt: attempts,
-        afterLimit: true,
-        providerID,
-        tail,
-      };
     }
     if (
       tail
@@ -289,6 +279,20 @@ export const decideRecovery = ({
         action: 'complete',
         state: 'completed',
         reason: 'no unfinished turn',
+      };
+    }
+    if (limitResetAt !== null) {
+      if (!manualResume && limitResetAt > now) {
+        return { action: 'wait', state: 'waiting_provider', reason: 'provider limit', nextWakeAt: limitResetAt };
+      }
+      return {
+        action: 'resume',
+        state: 'recovering',
+        reason: 'provider limit reset',
+        attempt: attempts,
+        afterLimit: true,
+        providerID,
+        tail,
       };
     }
     return {

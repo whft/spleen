@@ -213,10 +213,13 @@ export const registerNotificationRoutes = (app, dependencies) => {
     return res.json({ ok: true });
   });
 
-  app.get('/api/push/visibility', (req, res) => {
-    const uiToken = getUiSessionTokenFromRequest(req);
+  app.get('/api/push/visibility', async (req, res) => {
+    const uiToken = uiAuthController?.ensureSessionToken
+      ? await uiAuthController.ensureSessionToken(req, res)
+      : getUiSessionTokenFromRequest(req);
     if (!uiToken) {
-      return res.status(401).json({ error: 'UI session missing' });
+      if (!res.headersSent) res.status(401).json({ error: 'UI session missing' });
+      return;
     }
 
     return res.json({
@@ -232,6 +235,7 @@ export const registerNotificationRoutes = (app, dependencies) => {
       ? await uiAuthController.ensureSessionToken(req, res)
       : getUiSessionTokenFromRequest(req);
     if (!uiToken) {
+      if (!res.headersSent) res.status(401).json({ error: 'UI session missing' });
       return;
     }
 

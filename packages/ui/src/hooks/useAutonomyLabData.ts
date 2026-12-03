@@ -83,6 +83,8 @@ export function useAutonomyLabData(activeTab: AutonomyLabTab, isOpen = true) {
       if (
         event.type.startsWith('autonomy:')
         || event.type.startsWith('team:')
+        || event.type === 'teams-updated'
+        || event.type === 'limit-failover'
         || event.type.startsWith('spleen:recovery')
         || event.type.startsWith('spleen:provider-cooldown')
         || event.type === 'recovery'

@@ -59,7 +59,22 @@ export const detectCodeLanguage = (code) => {
 
 export const detectGate = ({ status = 200, headers = {}, html = '', targetUrl = `${UC_BASE_URL}/forum/` } = {}) => {
   const lower = String(html || '').toLowerCase();
-  const cfMitigated = String(headers['cf-mitigated'] ?? headers['CF-Mitigated'] ?? '').toLowerCase();
+  const normalizedHeaders = Object.fromEntries(
+    Object.entries(headers || {}).map(([k, v]) => [String(k).toLowerCase(), String(v ?? '').toLowerCase()]),
+  );
+  const cfMitigated = normalizedHeaders['cf-mitigated'] || '';
+  const serverHeader = normalizedHeaders.server || '';
+  const isOpenWaf = serverHeader.includes('openwaf')
+    || Boolean(normalizedHeaders['x-openwaf'])
+    || lower.includes('openwaf')
+    || ((status === 403 || status === 429 || status === 503) && (
+      lower.includes('verify you are human')
+      || lower.includes('bot protection')
+      || lower.includes('security check')
+      || lower.includes('checking your browser')
+      || lower.includes('access denied')
+      || !lower.includes('vbulletin')
+    ));
   if (
     cfMitigated.includes('challenge')
     || ((status === 403 || status === 503) && (lower.includes('just a moment') || lower.includes('challenge-platform') || lower.includes('__cf_chl')))
@@ -69,7 +84,15 @@ export const detectGate = ({ status = 200, headers = {}, html = '', targetUrl = 
       gated: true,
       reason: 'cloudflare',
       targetUrl,
-      message: 'Cloudflare human verification is required by unknowncheats.me. Open the verification window inside Spleen to verify cleanly.',
+      message: 'Verification is required by unknowncheats.me. Open the browser window inside Spleen to complete verification.',
+    };
+  }
+  if (isOpenWaf) {
+    return {
+      gated: true,
+      reason: 'openwaf',
+      targetUrl,
+      message: 'OpenWAF verification is required by unknowncheats.me. Open the verification window inside Spleen to complete the check manually.',
     };
   }
   if (

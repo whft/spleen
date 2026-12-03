@@ -271,14 +271,16 @@ export const createDiscordSafetyGuard = ({ store, maxAuditEntries = 500 } = {}) 
   const evaluateAction = async (action, input = {}) => {
     const policy = await getPolicy();
     const isRawGet = action === 'discord.api' && (asNonEmptyString(input.method) || 'GET').toUpperCase() === 'GET';
-    const isRead = READ_ONLY_DISCORD_ACTIONS.has(action) || isRawGet;
+    const isPolicyMutation = action === 'discord.policy' && Boolean(input?.patch && Object.keys(input.patch).length > 0);
+    const isPrunePreview = action === 'discord.guildPrune' && input?.execute !== true;
+    const isRead = (READ_ONLY_DISCORD_ACTIONS.has(action) && !isPolicyMutation) || isRawGet || isPrunePreview;
 
     if (policy.policyMode === 'read-only' && !isRead) {
       recordAudit({ action, status: 'blocked', reason: 'read-only policy mode' });
       throw new DiscordApiError(`Action ${action} is blocked because Discord policyMode is set to read-only`, 403, 'POLICY_READ_ONLY');
     }
 
-    if (policy.policyMode === 'limited-write' && (MODERATION_OR_ADMIN_ACTIONS.has(action) || (action === 'discord.api' && !isRawGet))) {
+    if (policy.policyMode === 'limited-write' && (isPolicyMutation || (MODERATION_OR_ADMIN_ACTIONS.has(action) && !isPrunePreview) || (action === 'discord.api' && !isRawGet))) {
       recordAudit({ action, status: 'blocked', reason: 'limited-write policy mode' });
       throw new DiscordApiError(`Action ${action} is blocked because Discord policyMode is set to limited-write`, 403, 'POLICY_LIMITED_WRITE');
     }
@@ -295,7 +297,7 @@ export const createDiscordSafetyGuard = ({ store, maxAuditEntries = 500 } = {}) 
       throw new DiscordApiError(`Channel ${channelId} is not in allowedChannelIds`, 403, 'CHANNEL_NOT_ALLOWED');
     }
 
-    const isDestructive = DESTRUCTIVE_DISCORD_ACTIONS.has(action)
+    const isDestructive = (DESTRUCTIVE_DISCORD_ACTIONS.has(action) && !isPrunePreview)
       || (action === 'discord.api' && (asNonEmptyString(input.method) || 'GET').toUpperCase() === 'DELETE');
     const isDryRun = input.dryRun === true;
     const isConfirmed = input.confirm === true;

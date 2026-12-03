@@ -319,10 +319,10 @@ export const UnknownCheatsPanel: React.FC<{ visible?: boolean }> = ({ visible = 
   React.useEffect(() => {
     if (!visible) return;
     void refreshStatusAndLists();
-    if (forums.length === 0 && !loading && !gate) {
+    if (forums.length === 0 && !loading && !gate && !error) {
       void loadHome();
     }
-  }, [forums.length, gate, loadHome, loading, refreshStatusAndLists, visible]);
+  }, [error, forums.length, gate, loadHome, loading, refreshStatusAndLists, visible]);
 
   // Automatic background sync while the visible Tauri verification/login window is open
   React.useEffect(() => {
@@ -343,7 +343,7 @@ export const UnknownCheatsPanel: React.FC<{ visible?: boolean }> = ({ visible = 
         return;
       }
       const header = res.cookieHeader.trim();
-      const hasAuthOrClearance = /\b(cf_clearance|bb_userid|bb_password|bb_sessionhash)=/i.test(header);
+      const hasAuthOrClearance = /\b(cf_clearance|openwaf|waf_|bb_userid|bb_password)=/i.test(header);
       if (hasAuthOrClearance && header !== lastSyncedCookieRef.current) {
         lastSyncedCookieRef.current = header;
         try {
