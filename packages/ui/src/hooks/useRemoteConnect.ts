@@ -128,14 +128,23 @@ export function useRemoteConnect() {
       if (!response.ok || !data) {
         throw new Error(data?.error || 'Could not create pairing session');
       }
-      const pairingUrl = String(data.pairingUrl || data.url || data.deepLink || '');
+      const pairingObj = data.pairing || data.session || data;
+      const pairingUrl = String(
+        pairingObj.pairingUrl
+        || pairingObj.url
+        || pairingObj.deepLink
+        || data.pairingUrl
+        || data.url
+        || data.deepLink
+        || (pairingObj.secret ? `spleen://pair?id=${encodeURIComponent(String(pairingObj.id || ''))}&secret=${encodeURIComponent(String(pairingObj.secret))}` : '')
+      );
       const qrDataUrl = pairingUrl
         ? await QRCode.toDataURL(pairingUrl, { width: 220, margin: 1, color: { dark: '#0B1020', light: '#FFFFFF' } })
         : '';
       setActivePairing({
-        id: String(data.session?.id || data.id || ''),
-        fingerprint: String(data.session?.fingerprint || data.fingerprint || ''),
-        expiresAt: String(data.session?.expiresAt || data.expiresAt || ''),
+        id: String(pairingObj.id || data.id || ''),
+        fingerprint: String(pairingObj.fingerprint || data.fingerprint || ''),
+        expiresAt: String(pairingObj.expiresAt || data.expiresAt || ''),
         pairingUrl,
         qrDataUrl,
         mode: selectedMode,

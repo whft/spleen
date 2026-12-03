@@ -104,7 +104,7 @@ export const ConnectDevicePanel: React.FC = () => {
               Configure Your Private Relay Endpoint
             </div>
             <p className="typography-micro text-muted-foreground">
-              Spleen does not route your traffic through third-party OpenChamber relays. Enter your self-hosted Private Relay WebSocket URL (`wss://...`) or use a Tailscale / Cloudflare Tunnel URL below.
+              Spleen does not route your traffic through third-party relays. Enter your self-hosted Private Relay WebSocket URL (`wss://...`) or use a Tailscale / Cloudflare Tunnel URL below.
             </p>
             <div className="flex flex-wrap gap-2">
               <Input

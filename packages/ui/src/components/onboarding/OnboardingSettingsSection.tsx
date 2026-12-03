@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { SettingsSection } from '@/components/sections/shared/SettingsSection';
 import { useUIStore } from '@/stores/useUIStore';
 import { useOnboardingStore } from '@/hooks/useOnboardingController';
+import { useSessionImportStore } from '@/hooks/useSessionImportDialog';
 import { TOUR_TRACKS } from './tourTracks';
 
 export const OnboardingSettingsSection: React.FC = () => {
@@ -29,6 +30,9 @@ export const OnboardingSettingsSection: React.FC = () => {
         </Button>
         <Button size="sm" variant="outline" onClick={() => launch(openWelcome)}>
           Replay Welcome
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => launch(() => useSessionImportStore.getState().openDialog({ mode: 'import', provider: 'all' }))}>
+          Import External Session
         </Button>
       </div>
       <div className="grid gap-2 pt-1 sm:grid-cols-3">

@@ -3,7 +3,7 @@
 [![GitHub release](https://img.shields.io/github/v/release/whft/spleen?style=flat&labelColor=05080F&color=4F7DFF)](https://github.com/whft/spleen/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4F7DFF?style=flat&labelColor=05080F)](LICENSE)
 
-**Spleen is a native Tauri 2 persistent autonomous AI workspace built on [OpenCode](https://opencode.ai) — combining an OverlayMenu-inspired Midnight Glass interface, long-running goals & multi-agent Swarms, native Windows Computer Use (`IUIAutomation` + Win32), external AI session imports (Claude Code, Codex CLI, Copilot CLI, Gemini CLI), automatic usage-limit recovery, and encrypted remote phone pairing.**
+**Spleen is a native Tauri 2 persistent autonomous AI workspace built on [OpenCode](https://opencode.ai) — featuring long-running goals & multi-agent Swarms, native Windows Computer Use (`IUIAutomation` + Win32), external AI session imports (Claude Code, Codex CLI, Copilot CLI, Gemini CLI), automatic usage-limit recovery, and encrypted remote phone pairing.**
 
 No Electron runtime is shipped. The Windows desktop application bundles a native Rust host, compiled sidecar server, and pinned OpenCode CLI (`v2.4.4`) in a single installer.
 
