@@ -19,6 +19,7 @@ import { DesktopAppSettings, DesktopQuickAccessSettings } from './DesktopAppSett
 import { ChatSettings } from './ChatSettings';
 import { GeneralConnectionAndPrivacySettings, GeneralFilesAndTerminalSettings, GeneralInterfaceSettings } from './GeneralWorkspaceSettings';
 import { OnboardingSettingsSection } from '@/components/onboarding/OnboardingSettingsSection';
+import { ConnectDevicePanel } from '@/components/remote/ConnectDevicePanel';
 import { MobileAppSettings } from './MobileAppSettings';
 import { KeyboardShortcutsSettings } from './KeyboardShortcutsSettings';
 import { SettingsPageLayout } from '@/components/sections/shared/SettingsPageLayout';
@@ -187,5 +188,10 @@ const TunnelSectionContent: React.FC = () => {
     if (isVSCodeRuntime()) {
         return null;
     }
-    return <TunnelSettings />;
+    return (
+        <>
+            <ConnectDevicePanel />
+            <TunnelSettings />
+        </>
+    );
 };

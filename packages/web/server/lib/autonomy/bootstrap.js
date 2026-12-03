@@ -13,6 +13,7 @@ import { createResearchStore } from '../research/store.js';
 import { createResearchIngestor } from '../research/ingest.js';
 import { registerResearchRoutes } from '../research/routes.js';
 import { createComputerUseStore, createComputerUseRuntime, registerComputerUseRoutes } from '../computer-use/index.js';
+import { createSessionImportService, registerSessionImportRoutes } from '../session-import/index.js';
 import { applyOperatorRedirection, buildStatusReport } from './control-commands.js';
 
 export const bootstrapAutonomyPlatform = (app, {
@@ -95,6 +96,11 @@ export const bootstrapAutonomyPlatform = (app, {
     getScheduledTasksService: getScheduledTasksRuntime,
   });
   registerComputerUseRoutes(app, { computerUse, requireAuthorized });
+  const sessionImportService = createSessionImportService({
+    dbPath: path.join(dataDir, 'session-imports.sqlite3'),
+    sessionService,
+  });
+  registerSessionImportRoutes(app, { sessionImportService, requireAuthorized });
   registerMemFsRoutes(app, { memfsStore, curator: memoryCurator, requireAuthorized });
   registerResearchRoutes(app, { store: researchStore, ingestor: researchIngestor, requireAuthorized });
 

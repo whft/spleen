@@ -15,8 +15,9 @@ import * as sessionActions from '@/sync/session-actions';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { createChatDraftIdentity, type ChatDraftIdentity } from '@/lib/chatDraftPersistence';
 import { toast } from '@/components/ui';
-import { planLocalSlashCommand, RUNTIME_CONTROL_COMMANDS } from '../../composer/submit/slashCommands';
+import { planLocalSlashCommand, RUNTIME_CONTROL_COMMANDS, SESSION_IMPORT_COMMANDS } from '../../composer/submit/slashCommands';
 import { autonomyLabApi } from '@/lib/autonomy/api';
+import { useSessionImportStore, type ImportProvider } from '@/hooks/useSessionImportDialog';
 import { runForkCommand } from '../../composer/submit/forkCommand';
 import type { ChatInputProps } from './chatInputProps';
 import type { createComposerSubmitErrorMessage } from './createComposerSubmitErrorMessage';
@@ -56,6 +57,39 @@ export async function runComposerActionCommand({
         if (!isBtwActive) setExpandedInput(false);
         if (isMobile) composerRef.current?.blur();
         try {
+            const parseImportTarget = (cmdName: string, rawArg: string): { mode: 'import' | 'resume'; provider: ImportProvider; arg: string } | null => {
+                if (SESSION_IMPORT_COMMANDS.has(cmdName)) {
+                    const isResume = cmdName.startsWith('resume-');
+                    const suffix = cmdName.includes('-') ? cmdName.split('-')[1] : '';
+                    if (suffix === 'claude' || suffix === 'codex' || suffix === 'copilot' || suffix === 'gemini') {
+                        return { mode: isResume ? 'resume' : 'import', provider: suffix, arg: rawArg.trim() };
+                    }
+                    const parts = rawArg.trim().split(/\s+/);
+                    const first = (parts[0] || '').toLowerCase();
+                    if (first === 'claude' || first === 'codex' || first === 'copilot' || first === 'gemini') {
+                        return { mode: 'import', provider: first, arg: parts.slice(1).join(' ').trim() };
+                    }
+                    return { mode: 'import', provider: 'all', arg: rawArg.trim() };
+                }
+                if (cmdName === 'resume') {
+                    const parts = rawArg.trim().split(/\s+/);
+                    const first = (parts[0] || '').toLowerCase();
+                    if (first === 'claude' || first === 'codex' || first === 'copilot' || first === 'gemini') {
+                        return { mode: 'resume', provider: first, arg: parts.slice(1).join(' ').trim() };
+                    }
+                }
+                return null;
+            };
+            const importTarget = parseImportTarget(actionName, commandPlan.command.argument);
+            if (importTarget) {
+                useSessionImportStore.getState().openDialog({
+                    mode: importTarget.mode,
+                    provider: importTarget.provider,
+                    filePathOrId: importTarget.arg,
+                    directory: currentDirectory || '',
+                });
+                return;
+            }
             if (RUNTIME_CONTROL_COMMANDS.has(actionName)) {
                 const res = await autonomyLabApi.runControlCommand({
                     command: actionName,

@@ -3,61 +3,120 @@
 [![GitHub release](https://img.shields.io/github/v/release/whft/spleen?style=flat&labelColor=05080F&color=4F7DFF)](https://github.com/whft/spleen/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4F7DFF?style=flat&labelColor=05080F)](LICENSE)
 
-**Spleen is a native Tauri 2 autonomous AI workspace built on [OpenCode](https://opencode.ai) — designed for long-running agent execution, multi-agent Swarms & Teams, automatic quota recovery, and seamless remote control across Windows, Web/PWA, VS Code, and mobile.**
+**Spleen is a native Tauri 2 persistent autonomous AI workspace built on [OpenCode](https://opencode.ai) — combining an OverlayMenu-inspired Midnight Glass interface, long-running goals & multi-agent Swarms, native Windows Computer Use (`IUIAutomation` + Win32), external AI session imports (Claude Code, Codex CLI, Copilot CLI, Gemini CLI), automatic usage-limit recovery, and encrypted remote phone pairing.**
 
-No Electron runtime is shipped. The Windows desktop app bundles a native Rust host, compiled sidecar server, and pinned OpenCode CLI (`v2.4.4`) in a single signed installer.
+No Electron runtime is shipped. The Windows desktop application bundles a native Rust host, compiled sidecar server, and pinned OpenCode CLI (`v2.4.4`) in a single installer.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/references/desktop_dark.png"><img src="docs/references/desktop_light.png" alt="Spleen desktop workspace"></picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/references/desktop_dark.png">
+  <img src="docs/references/desktop_light.png" alt="Spleen desktop workspace">
+</picture>
 
-## Core Capabilities
+<details>
+<summary><strong>Screenshots Gallery — Computer Use, Guided Setup, Interactive Tour, Settings & Light Theme</strong></summary>
 
-### Autonomous Agent Harness & Swarms
-- **Finite & Ongoing Objectives**: Run self-directing work in **Autonomy & Research Lab** with parallel DAG execution (`maxParallel: 1..8`), optional isolated Git worktrees, independent verification commands, and unlimited turns (`∞`) for ongoing research loops.
-- **Authoritative Execution Coordinator**: Serializes prompt dispatch per session with deterministic priority (`user queue > recovery > active controller`), epoch-fenced cancellation (`session.interrupt` across parent + descendant subagents), and renewable activity-aware leases.
-- **AI Teams & Swarms**: Launch preset or custom multi-agent teams (**Autonomous Swarm**, **Full-Stack**, **Research & Build**, **Bug Hunt**, **Multi-Review**) with shared `@mention` boards, role specialization, and live DAG execution graphs.
-- **5-Tier MemFS & Compaction Continuity**: SQLite FTS5 memory (`working`, `episodic`, `semantic`, `procedural`, `archive`) with provenance tracking, `<spleen-recalled-context>` recall-loop protection, supersession, 2-gate consolidation, and durable pre-compaction checkpoints.
+<br />
 
-### Automatic Usage-Limit Recovery & Free OpenCode Zen Failover
-- **Zero Wasted Retries**: Provider rate limits (`429`), free-tier cooldowns, and transient outages never burn retry budgets or mark objectives/goals failed — sessions park cleanly and resume once provider capacity and backend readiness return.
-- **Verified `$0` Zen Model Pool**: Automatically discovers `$0`-cost OpenCode Zen models from your live catalog (excluding paid and subscription-only pools), rotates blocked turns silently, and restores your primary model once its cooldown expires.
+#### Autonomy & Research Lab — Computer Use Control Plane
+<img src="docs/references/computer_use.png" alt="Spleen Computer Use control plane inside Autonomy & Research Lab" />
 
-### Full In-App AI Control
-- Agents can inspect and manage authorized Spleen state through the typed, permission-aware `spleen` tool: projects, sessions, worktrees, autonomous objectives, AI Teams/Swarms, tiered MemFS, scheduled tasks, UI surfaces/themes, non-secret settings, browser automation, terminals, and connected readers.
+#### Live-Validated Guided Setup
+<img src="docs/references/guided_setup.png" alt="Spleen Live-Validated Guided Setup" />
 
-### Built-In Browser, Discord & UnknownCheats Readers
-- **Interactive Preview & Browser**: Inspect running apps or web pages beside your chat, capture DOM/visual context, and drive isolated agent browser tabs.
-- **Discord Integration**: Full REST/Gateway v10 workspace with guilds, forums, threads, attachments, drag-to-AI context, and configurable safety policy modes (`read-only`, `limited-write`, `full`).
-- **UnknownCheats Reader**: Built-in forum/thread/code-block reader with automatic detection of Cloudflare/OpenWAF verification gates and clean manual WebView2 handoff.
+#### Interactive Contextual Tour
+<img src="docs/references/interactive_tour.png" alt="Spleen Interactive Contextual Tour" />
 
-### Private Remote Access & Mobile
-- **End-to-End Encrypted Private Relay**: Pair phones or secondary devices with a one-time QR code — no open ports required. Reattach to live terminals, monitor autonomous runs, approve permissions, and receive push notifications from anywhere.
-- **Multi-Run, Fusion & Changes Walkthrough**: Compare up to five models side by side, fuse the strongest edits, and review diffs as an AI-guided walkthrough.
+#### Settings & Tutorial Launchers
+<img src="docs/references/settings_general.png" alt="Spleen Settings General" />
 
-## Surfaces
+#### Light Theme (`spleen-light`)
+<img src="docs/references/desktop_light.png" alt="Spleen Light Theme workspace" />
+
+</details>
+
+---
+
+## Why Spleen?
+
+### 1. Persistent Autonomous Execution & Swarms
+- **Control-Plane Slash Commands**: Drive durable background execution directly from the composer:
+  - `/goal <objective>` — start a finite objective with verification commands and completion gates
+  - `/loop 5m|30m|1h <task>` — schedule a durable recurring loop with overlap protection
+  - `/autonomous <objective>` — run an ongoing research/engineering loop with unlimited turns (`∞`) until paused or stopped
+  - `/status`, `/pause`, `/resume`, `/stop`, `/redirect`, `/swarm` — inspect live progress without interrupting active turns, steer priorities at safe checkpoints, or launch multi-agent AI Teams (**Autonomous Swarm**, **Full-Stack**, **Research & Build**, **Bug Hunt**, **Multi-Review**)
+- **Authoritative Execution Coordinator**: Deterministic per-session prompt arbitration (`user queue > recovery > active controller`), epoch-fenced cancellation (`session.interrupt` across parent and child subagents), and renewable activity-aware leases.
+- **5-Tier MemFS & Compaction Continuity**: SQLite FTS5 memory (`working`, `episodic`, `semantic`, `procedural`, `archive`) with provenance quarantine, `<spleen-recalled-context>` recall-loop guards, and durable pre-compaction checkpoints.
+
+### 2. First-Class Computer Use (Semantic-First)
+- **Layered Interaction Hierarchy**:
+  1. Typed in-app `spleen` tools for Spleen's own workspace
+  2. Browser DOM / Chrome DevTools Protocol (`browser.*`) for web apps
+  3. Native Windows **UI Automation (`IUIAutomation`)** (`computer.accessibility`, `computer.uiaAct`) for inspecting and invoking real buttons, inputs, menus, and dialogs
+  4. DPI-aware multi-monitor Win32 visual capture & input (`computer.observe`, `computer.act`) as fallback
+- **Safety & Human Control**: Exclusive physical-desktop input lease, scoped Allow/Deny permissions, **Take Over** / **Return Control** without losing active objectives, **Emergency Stop**, crash reconciliation (`UNCERTAIN_SIDE_EFFECT`), and honest `DESKTOP_LOCKED` / `SECURE_DESKTOP` reporting.
+
+### 3. Import & Resume External AI Sessions
+Bring existing conversations from other coding CLIs directly into Spleen with automatic secret redaction (`sk-ant-...`, `sk-...`, `ghp_...`, `AIza...`), dry-run previews, tool-call preservation, and SQLite deduplication:
+- `/import` — open the interactive multi-tool session importer & local auto-discovery picker
+- `/import-claude` & `/resume-claude` — Claude Code JSONL (`~/.claude/projects/<project>/*.jsonl`)
+- `/import-codex` & `/resume-codex` — OpenAI Codex CLI JSONL (`~/.codex/sessions/**/*.jsonl`)
+- `/import-copilot` & `/resume-copilot` — GitHub Copilot CLI sessions
+- `/import-gemini` & `/resume-gemini` — Google Gemini CLI sessions (`~/.gemini/tmp/<hash>/chats/*.json`)
+
+Historical shell commands and detected goals are imported read-only and never auto-executed.
+
+### 4. Automatic Usage-Limit Recovery & `$0` OpenCode Zen Pool
+- **Zero Wasted Retries**: Provider rate limits (`429`), free-tier cooldowns, and transient outages park sessions cleanly without burning retry budgets or failing objectives, resuming automatically once quota and backend readiness return.
+- **Verified `$0` Zen Failover**: Discovers `$0`-cost OpenCode Zen models from your live catalog (strictly excluding paid and subscription-gated pools), silently rotates blocked turns, and restores your primary model when its cooldown clears.
+
+### 5. Remote Access & Mobile Experience
+- **Connect a Device (`Settings -> Tunnel / Remote Access`)**:
+  - **Local Network (Same Wi-Fi)**: Works out of the box with zero cloud dependencies — generates a single-use, 10-minute expiring Pairing v2 QR code with an 8-character verification fingerprint for direct encrypted LAN sync.
+  - **Access from Anywhere (Self-Hosted Private Relay / Tunnel)**: Supports Spleen's independent end-to-end encrypted blind-courier Private Relay (`SPLEEN_RELAY_URL`) or a Tailscale / Cloudflare Tunnel. Spleen does **not** route traffic through third-party OpenChamber relays.
+  - **Shared Authoritative State**: Desktop, mobile (Android APK / Capacitor build or installable PWA), and browser operate on the exact same runtime state — monitor goals, approve actions, review diffs, or revoke any paired device in one click.
+  - *Note: Your host computer (or hosted Spleen server) must remain awake and running while agents execute remotely.*
+
+### 6. Interactive Onboarding & Contextual Tutorials
+- Optional First-Run Welcome (automatically suppressed for existing users), Live-Validated Guided Setup checking real runtime/provider/workspace state, and 5 modular contextual tours (**Essentials**, **Autonomous Agents & Swarms**, **Computer Use & Browser**, **Remote Access & Phone Pairing**, **Import External AI Sessions**) — all replayable anytime from **Settings -> General**.
+
+### 7. Built-In Browser, Discord & UnknownCheats Readers
+- **Interactive Preview & Browser**: Inspect running apps beside your chat and automate isolated agent browser tabs.
+- **Discord Integration**: REST/Gateway v10 workspace with guilds, forums, threads, attachments, and configurable safety modes (`read-only`, `limited-write`, `full`).
+- **UnknownCheats Reader**: Built-in forum/thread/code-block reader with automatic Cloudflare/OpenWAF detection and clean manual WebView2 handoff.
+
+---
+
+## Supported Surfaces
 
 | Surface | Role |
 | --- | --- |
-| **Windows Desktop** | Native Tauri 2 + WebView2 workspace with system tray persistence, automatic awake lock during autonomous runs, and signed auto-updates |
+| **Windows Desktop** | Native Tauri 2 + WebView2 workspace with system tray persistence, automatic awake lock during autonomous runs, native Win32 + `IUIAutomation` Computer Use, and signed auto-updates |
 | **Web / PWA** | Browser workspace with installable PWA support and background notifications |
 | **VS Code** | Inline sessions beside your editor, diff review, and parallel runs |
-| **iOS / Android** | Mobile companion for steering agents, reviewing diffs, and reattaching terminals |
+| **Android / iOS** | Capacitor mobile companion (`com.spleen.app`) and PWA for steering agents, monitoring goals, reviewing diffs, and reattaching terminals |
 | **CLI / Server** | Headless local or remote Spleen server (`spleen status`, `spleen connect-url --qr`, `spleen tunnel start`) |
+
+---
 
 ## Quick Start
 
 ### Windows Desktop (Recommended)
-Download the latest signed NSIS installer from [GitHub Releases](https://github.com/whft/spleen/releases/latest). The installer targets Windows 10/11 (WebView2) and bundles the matching OpenCode CLI (`v2.4.4`).
+Download the latest NSIS installer from [GitHub Releases](https://github.com/whft/spleen/releases/latest) (Windows 10/11, WebView2, bundled OpenCode CLI `v2.4.4`).
 
-To build locally from source (requires Bun 1.4.4+, Node.js 24.14+, and Rust stable):
+### Build Locally from Source
+Requires **Bun 1.4.4+**, **Node.js 24.14+**, and **Rust stable**:
 
 ```bash
+git clone https://github.com/whft/spleen.git
+cd spleen
 bun install
+bun run build:web
 bun run desktop:build:unsigned
 ```
 
 Installers are written under `packages/desktop/src-tauri/target/release/bundle/nsis/`.
 
-### CLI for Web & PWA
+### CLI & Local Server
 
 ```bash
 spleen status
@@ -67,7 +126,9 @@ spleen logs
 spleen stop
 ```
 
-Spleen binds to `127.0.0.1` by default. Use `--lan` only on a trusted network and protect remote access with `--ui-password` or Private Relay device pairing.
+Spleen binds to `127.0.0.1` by default. Protect remote connections with Pairing v2 QR credentials, `--ui-password`, or your self-hosted Private Relay (`SPLEEN_RELAY_URL`).
+
+---
 
 ## Documentation
 
@@ -75,18 +136,21 @@ Spleen binds to `127.0.0.1` by default. Use `--lan` only on a trusted network an
 - [Autonomous Harness Guide](packages/docs/content/docs/autonomous-harness.mdx)
 - [Session Goals](packages/docs/content/docs/session-goals.mdx)
 - [Private Relay & Remote Devices](packages/docs/content/docs/private-relay.mdx)
+- [Mobile Companion & Pairing](packages/docs/content/docs/mobile.mdx)
 - [Agent Control Tool](packages/docs/content/docs/agent-control-tool.mdx)
 - [Windows Development](docs/operations/WINDOWS-DEV.md)
 - [Security](packages/docs/content/docs/security.mdx)
 
-## Acknowledgments
+---
 
-- [OpenCode](https://opencode.ai) — the open-source agent engine and SDK Spleen builds on
+## Acknowledgments & Upstream Attribution
+
+- [OpenCode](https://opencode.ai) — the open-source AI agent engine and SDK Spleen builds on
 - [OpenChamber](https://github.com/openchamber/openchamber) — the MIT-licensed workspace foundation Spleen originally forked from
 - [Pierre](https://pierrejs-docs.vercel.app/) — diff viewer and syntax highlighting
 - [T3 Code](https://github.com/pingdotgg/t3code) & [Ghostty](https://github.com/ghostty-org/ghostty) — browser terminal adapter (`libghostty-vt`)
 
-Spleen is an independent project and is not affiliated with the OpenCode team.
+Spleen is an independent open-source project and is not affiliated with OpenCode or OpenChamber.
 
 ## License
 

@@ -131,6 +131,18 @@ export const RUNTIME_CONTROL_COMMANDS = new Set([
     'swarm',
 ]);
 
+export const SESSION_IMPORT_COMMANDS = new Set([
+    'import',
+    'import-claude',
+    'resume-claude',
+    'import-codex',
+    'resume-codex',
+    'import-copilot',
+    'resume-copilot',
+    'import-gemini',
+    'resume-gemini',
+]);
+
 export function parseSlashCommand(text: string): ParsedSlashCommand | null {
     const trimmed = text.trimStart();
     if (!trimmed.startsWith('/')) return null;
@@ -155,7 +167,7 @@ export function planLocalSlashCommand(
     const command = parseSlashCommand(text);
     if (!command) return null;
 
-    if (RUNTIME_CONTROL_COMMANDS.has(command.name)) {
+    if (RUNTIME_CONTROL_COMMANDS.has(command.name) || SESSION_IMPORT_COMMANDS.has(command.name)) {
         return {
             command,
             kind: 'action',

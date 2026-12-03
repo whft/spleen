@@ -38,6 +38,7 @@ import { setChatCovered } from './rightSlot';
 
 import { ChatView } from '@/components/views/ChatView';
 import { OnboardingExperience } from '@/components/onboarding/OnboardingExperience';
+import { SessionImportDialog } from '@/components/session/SessionImportDialog';
 import { DiagnosticDialogAvailableContext } from '@/lib/diagnostics/dialog-availability';
 import { registerCloseTabTarget } from '@/lib/closeTabTarget';
 
@@ -242,6 +243,7 @@ export const MainLayout: React.FC = () => {
                     />
                 ) : null}
                 <OnboardingExperience />
+                <SessionImportDialog />
                 {MotionTuningPanel ? (
                     <React.Suspense fallback={null}><MotionTuningPanel /></React.Suspense>
                 ) : null}

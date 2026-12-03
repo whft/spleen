@@ -1,4 +1,4 @@
-export type TourTrackId = 'essentials' | 'autonomy' | 'computer-use';
+export type TourTrackId = 'essentials' | 'autonomy' | 'computer-use' | 'remote-access' | 'session-import';
 
 export type TourStep = {
   id: string;
@@ -119,6 +119,45 @@ export const TOUR_TRACKS: readonly TourTrack[] = [
         id: 'cu-estop',
         title: 'Exclusive Input Lease & Emergency Stop',
         description: 'Only one agent can hold physical desktop input at a time. Emergency Stop immediately revokes all leases and halts input across every agent.',
+      },
+    ],
+  },
+  {
+    id: 'remote-access',
+    title: 'Remote Access & Phone Pairing',
+    subtitle: 'Connect your phone over Wi-Fi or a self-hosted Private Relay.',
+    steps: [
+      {
+        id: 'remote-modes',
+        title: 'Local Wi-Fi vs Access from Anywhere',
+        description: 'Open Settings → Tunnel / Remote Access. Same Wi-Fi works instantly over encrypted direct LAN. For cellular/anywhere access, configure your own Private Relay (SPLEEN_RELAY_URL) or Tailscale/Cloudflare Tunnel.',
+      },
+      {
+        id: 'remote-qr',
+        title: 'Single-Use QR Pairing',
+        description: 'Click Generate Pairing QR Code to mint a 10-minute single-use credential with an 8-character verification fingerprint. Scan it with Spleen Mobile or open the link in your phone browser.',
+      },
+      {
+        id: 'remote-revoke',
+        title: 'Live Device Management & Revocation',
+        description: 'Desktop and phone share the same authoritative runtime state. Monitor autonomous goals, approve actions, or revoke any paired device in one click.',
+      },
+    ],
+  },
+  {
+    id: 'session-import',
+    title: 'Import External AI Sessions',
+    subtitle: 'Bring Claude Code, Codex CLI, Copilot CLI, and Gemini CLI chats into Spleen.',
+    steps: [
+      {
+        id: 'import-commands',
+        title: 'Slash Commands & Auto-Discovery',
+        description: 'Type /import, /import-claude, /resume-codex, /import-copilot, or /import-gemini in the composer to discover local transcripts or pick a .json/.jsonl file.',
+      },
+      {
+        id: 'import-safety',
+        title: 'Dry-Run Preview & Secret Redaction',
+        description: 'Preview message counts, tool calls, detected goals, and duplicates before importing. API keys and tokens are redacted automatically and historical shell commands are never auto-executed.',
       },
     ],
   },

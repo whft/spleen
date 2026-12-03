@@ -1,3 +1,5 @@
+@import "./overlay-menu.css";
+
 @layer components {
   /* Semantic typography classes - font-size only */
   .typography-markdown {
