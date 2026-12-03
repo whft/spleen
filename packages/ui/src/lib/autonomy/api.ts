@@ -231,6 +231,51 @@ export type ResearchActionResult = {
   indexedDocuments?: number;
 };
 
+export type ComputerUseActionEntry = {
+  actionId: string;
+  actionKind: string;
+  intent?: string | null;
+  riskClass: string;
+  status: string;
+  errorCode?: string | null;
+  createdAt: number;
+};
+
+export type ComputerUseStatus = {
+  available: boolean;
+  generation: number;
+  emergencyStopped: boolean;
+  emergencyStopReason?: string | null;
+  takeover: { active: boolean; by?: string | null; since?: number | null; reason?: string | null };
+  lease: { ownerSessionId: string; objectiveId?: string | null; leaseUntil: number; generation: number } | null;
+  permissions: Array<{ scopeKey: string; permission: string; decision: string; updatedAt: number }>;
+  recentActions: ComputerUseActionEntry[];
+  environments: Array<{ id: string; available: boolean; semanticLayer: string }>;
+};
+
+export type ComputerObservation = {
+  observationId: string;
+  environmentId: string;
+  capturedAt: number;
+  originalSize: { width: number; height: number };
+  transmittedSize: { width: number; height: number };
+  scaleMapping: { scaleX: number; scaleY: number; dpi?: number; dpiScale?: number };
+  foregroundWindow?: { hwnd?: number; title?: string } | null;
+  imageBase64?: string | null;
+  mimeType?: string;
+};
+
+export type ComputerUiaNode = {
+  ref: string;
+  depth: number;
+  name: string;
+  automationId: string;
+  controlType: string;
+  enabled: boolean;
+  patterns: string[];
+  value?: string | null;
+};
+
 export type ConsolidateMemoriesResult = {
   promoted: string[];
 };
@@ -335,6 +380,30 @@ export const autonomyLabApi = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reason }),
+    }))
+  ),
+  getComputerUseStatus: async (): Promise<ComputerUseStatus> => (
+    readJson<ComputerUseStatus>(await apiFetch('/api/computer-use/status'))
+  ),
+  observeComputer: async (payload: { includeImage?: boolean; maxWidth?: number } = {}): Promise<ComputerObservation> => (
+    readJson<ComputerObservation>(await apiFetch('/api/computer-use/observe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }))
+  ),
+  inspectComputerAccessibility: async (payload: { hwnd?: number; maxDepth?: number; maxNodes?: number } = {}): Promise<{ ok: boolean; nodeCount: number; nodes: ComputerUiaNode[] }> => (
+    readJson<{ ok: boolean; nodeCount: number; nodes: ComputerUiaNode[] }>(await apiFetch('/api/computer-use/accessibility', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }))
+  ),
+  setComputerUsePermission: async (permission: string, decision: 'allow' | 'deny', scopeKey = 'global'): Promise<{ scopeKey: string; permission: string; decision: string }> => (
+    readJson<{ scopeKey: string; permission: string; decision: string }>(await apiFetch('/api/computer-use/permissions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scopeKey, permission, decision }),
     }))
   ),
   emergencyStop: async (): Promise<EmergencyStopResult> => (

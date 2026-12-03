@@ -222,6 +222,69 @@ describe('Computer Use runtime, leases, permissions, and recovery', () => {
     expect(pauseRes.ok).toBe(true);
     expect(pauseRes.objective.status).toBe('paused');
 
+    const stopRes = await executeControlCommand({ command: 'stop', sessionId: 'ses_auto', directory: dir, store, supervisor });
+    expect(stopRes.ok).toBe(true);
+    expect(stopRes.objective.status).toBe('cancelled');
+    store.close();
+
+    const storeAfterRestart = createAutonomyStore({ dbPath: path.join(dir, 'autonomy.sqlite3') });
+    const reloaded = storeAfterRestart.getObjective(autoRes.objective.id);
+    expect(reloaded.status).toBe('cancelled');
+    const activeAfterRestart = storeAfterRestart.listObjectives({ status: 'active' });
+    expect(activeAfterRestart.find((o) => o.id === autoRes.objective.id)).toBeUndefined();
+    storeAfterRestart.close();
+  });
+
+  it('supports native UIA tree inspection and semantic uiaAct while respecting takeover and emergency stop', async () => {
+    const dir = makeTempDir();
+    const store = createComputerUseStore({ dbPath: path.join(dir, 'cu-uia.sqlite3') });
+    const calls = [];
+    const mockFetch = async (url, opts) => {
+      calls.push({ url: String(url), body: opts?.body ? JSON.parse(opts.body) : null });
+      if (String(url).endsWith('/accessibility')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            nodes: [
+              { id: 'n1', name: 'Save', automationId: 'btnSave', controlType: 'Button', patterns: ['invoke'], enabled: true },
+            ],
+          }),
+        };
+      }
+      if (String(url).endsWith('/uia-act')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true, operation: 'invoke', matchedName: 'Save' }) };
+      }
+      return { ok: true, status: 200, json: async () => ({ ok: true }) };
+    };
+
+    const cu = createComputerUseRuntime({
+      store,
+      desktopBridgeUrl: 'http://127.0.0.1:49999',
+      desktopBridgeToken: 'tok-uia',
+      fetchImpl: mockFetch,
+    });
+
+    const tree = await cu.inspectAccessibility({ maxDepth: 3, maxNodes: 50 });
+    expect(tree.ok).toBe(true);
+    expect(tree.nodes[0].automationId).toBe('btnSave');
+
+    const acted = await cu.uiaAct({
+      sessionId: 'ses_uia',
+      automationId: 'btnSave',
+      operation: 'invoke',
+    });
+    expect(acted.ok).toBe(true);
+    expect(calls.some((c) => c.url.endsWith('/uia-act') && c.body?.automationId === 'btnSave')).toBe(true);
+
+    cu.takeOver({ by: 'user', reason: 'Manual edit' });
+    await expect(cu.uiaAct({
+      sessionId: 'ses_uia',
+      automationId: 'btnSave',
+      operation: 'invoke',
+    })).rejects.toMatchObject({ code: COMPUTER_ERROR_CODES.USER_TAKEOVER_ACTIVE });
+
     store.close();
   });
 });

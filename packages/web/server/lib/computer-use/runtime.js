@@ -382,6 +382,42 @@ export const createComputerUseRuntime = ({
     observe,
     act,
     listWindows: () => callDesktopBridge('/windows'),
+    inspectAccessibility: async (input = {}, ctx = {}) => {
+      checkPermission('read_accessibility', ctx);
+      const result = await callDesktopBridge('/accessibility', {
+        hwnd: Number(input.hwnd) || 0,
+        maxDepth: Number(input.maxDepth) || 4,
+        maxNodes: Number(input.maxNodes) || 80,
+      });
+      const sampleText = (result.nodes || []).map((n) => `${n.name || ''} ${n.value || ''}`).join('\n');
+      const injection = detectSuspiciousScreenText(sampleText);
+      return { ...result, suspiciousPromptInjection: injection.suspicious };
+    },
+    uiaAct: async (input = {}, ctx = {}) => {
+      const riskClass = classifyActionRisk({ kind: input.operation || 'invoke', intent: `${input.operation || 'invoke'} ${input.name || input.automationId || ''} ${input.value || ''}` });
+      checkPermission(riskClass === 'consequential' ? 'external_side_effect' : 'control_input', { ...ctx, riskClass });
+      acquireInputLease({ sessionId: ctx.sessionId, objectiveId: ctx.objectiveId });
+      const actionId = store.recordActionDispatched({
+        objectiveId: ctx.objectiveId ?? null,
+        sessionId: ctx.sessionId ?? null,
+        environmentId: COMPUTER_ENVIRONMENTS.LOCAL_WINDOWS_DESKTOP,
+        generation,
+        actionKind: `uia:${input.operation || 'invoke'}`,
+        intent: `${input.operation || 'invoke'} ${input.name || input.automationId || ''}`.trim(),
+        target: { hwnd: Number(input.hwnd) || 0, name: input.name || '', automationId: input.automationId || '' },
+        riskClass,
+        permissionDecision: 'allow',
+      });
+      try {
+        const result = await callDesktopBridge('/uia-act', input);
+        store.settleAction(actionId, { status: 'completed', result });
+        emit('computer:acted', { actionId, actionKind: `uia:${input.operation || 'invoke'}`, riskClass, verified: true });
+        return { ...result, actionId };
+      } catch (error) {
+        store.settleAction(actionId, { status: 'failed', errorCode: asNonEmptyString(error?.code) || 'FAILED' });
+        throw error;
+      }
+    },
     clipboardRead: async (ctx = {}) => {
       checkPermission('clipboard_read', ctx);
       return callDesktopBridge('/clipboard', { operation: 'read' });

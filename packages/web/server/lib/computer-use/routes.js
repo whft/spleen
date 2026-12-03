@@ -32,6 +32,8 @@ export const registerComputerUseRoutes = (app, { computerUse, requireAuthorized 
     id: asNonEmptyString(req.query?.modelID),
   })));
   app.get('/api/computer-use/windows', handle(async () => computerUse.listWindows()));
+  app.post('/api/computer-use/accessibility', json, handle(async (req) => computerUse.inspectAccessibility(isRecord(req.body) ? req.body : {})));
+  app.post('/api/computer-use/uia-act', json, handle(async (req) => computerUse.uiaAct(isRecord(req.body) ? req.body : {})));
   app.post('/api/computer-use/observe', json, handle(async (req) => computerUse.observe(isRecord(req.body) ? req.body : {})));
   app.post('/api/computer-use/act', json, handle(async (req) => computerUse.act(isRecord(req.body) ? req.body : {})));
   app.post('/api/computer-use/takeover', json, handle(async (req) => computerUse.takeOver(isRecord(req.body) ? req.body : {})));

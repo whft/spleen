@@ -86,7 +86,8 @@ export const createTerminalShellResolver = ({ fs, path, searchPathFor, isExecuta
     const candidates = platform === 'win32'
       ? [...defaultCandidates(), ...TERMINAL_SHELL_IDS]
       : [env.SPLEEN_TERMINAL_SHELL, env.SHELL, ...configuredShells, ...TERMINAL_SHELL_IDS, '/bin/zsh', '/bin/bash', '/bin/sh'];
-    const autoExecutable = resolveCandidates(defaultCandidates())[0] ?? null;
+    const resolvedAll = resolveCandidates(candidates);
+    const autoExecutable = resolveCandidates(defaultCandidates())[0] ?? resolvedAll[0] ?? null;
     const byId = new Map([
       ['auto', {
         id: 'auto',
@@ -95,7 +96,7 @@ export const createTerminalShellResolver = ({ fs, path, searchPathFor, isExecuta
         supportsLogin: Boolean(autoExecutable && getTerminalShellLoginArgs(autoExecutable, platform)),
       }],
     ]);
-    for (const executable of resolveCandidates(candidates)) {
+    for (const executable of resolvedAll) {
       const id = shellIdFromPath(executable);
       if (id && !byId.has(id)) {
         byId.set(id, { id, name: shellLabel(id), executable, supportsLogin: Boolean(getTerminalShellLoginArgs(executable, platform)) });
@@ -107,7 +108,10 @@ export const createTerminalShellResolver = ({ fs, path, searchPathFor, isExecuta
   const resolve = async (preference) => {
     const normalized = normalizeTerminalShell(preference ?? 'auto');
     if (!normalized) throw new Error('Invalid terminal shell');
-    if (normalized === 'auto') return { id: 'auto', executables: resolveCandidates(defaultCandidates()) };
+    if (normalized === 'auto') {
+      const defaults = resolveCandidates(defaultCandidates());
+      return { id: 'auto', executables: defaults.length > 0 ? defaults : resolveCandidates(TERMINAL_SHELL_IDS) };
+    }
     const selected = (await list()).find((shell) => shell.id === normalized);
     if (!selected) throw new Error(`Terminal shell "${normalized}" is not available`);
     return { id: selected.id, executables: [selected.executable] };

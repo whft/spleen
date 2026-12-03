@@ -190,6 +190,8 @@ export const bootstrapAutonomyPlatform = (app, {
       case 'computer.capabilities': return computerUse.getCapabilities(input);
       case 'computer.status': return computerUse.getStatus();
       case 'computer.windows': return await computerUse.listWindows();
+      case 'computer.accessibility': return await computerUse.inspectAccessibility(input, { sessionId: callerSessionId });
+      case 'computer.uiaAct': return await computerUse.uiaAct(input, { sessionId: callerSessionId });
       case 'computer.observe': return await computerUse.observe({ ...input, sessionId: callerSessionId });
       case 'computer.act': return await computerUse.act({ ...input, action: input.action || input, sessionId: callerSessionId });
       case 'computer.takeover': return computerUse.takeOver(input);

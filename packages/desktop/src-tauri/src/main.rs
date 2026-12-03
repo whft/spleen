@@ -6,6 +6,7 @@ mod paths;
 mod settings;
 mod sidecar;
 mod ssh;
+mod uia;
 mod window;
 
 use paths::SpleenPaths;

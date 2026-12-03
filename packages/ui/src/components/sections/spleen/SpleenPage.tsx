@@ -18,6 +18,7 @@ import { DesktopNetworkSettings } from './DesktopNetworkSettings';
 import { DesktopAppSettings, DesktopQuickAccessSettings } from './DesktopAppSettings';
 import { ChatSettings } from './ChatSettings';
 import { GeneralConnectionAndPrivacySettings, GeneralFilesAndTerminalSettings, GeneralInterfaceSettings } from './GeneralWorkspaceSettings';
+import { OnboardingSettingsSection } from '@/components/onboarding/OnboardingSettingsSection';
 import { MobileAppSettings } from './MobileAppSettings';
 import { KeyboardShortcutsSettings } from './KeyboardShortcutsSettings';
 import { SettingsPageLayout } from '@/components/sections/shared/SettingsPageLayout';
@@ -120,6 +121,7 @@ const GeneralSectionContent: React.FC = () => {
             {!isVSCode && <EnvironmentVariablesSettings key={runtimeEndpointEpoch} />}
             <GeneralFilesAndTerminalSettings />
             <AppLinkSecuritySettings />
+            <OnboardingSettingsSection />
             <GeneralConnectionAndPrivacySettings />
         </>
     );

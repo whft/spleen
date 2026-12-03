@@ -5,6 +5,7 @@ import {
   type AutonomyObjective,
   type AutonomyObjectiveDetail,
   type AutonomySessionSummary,
+  type ComputerUseStatus,
   type CoordinatorOverview,
   type DiagnosticsOverview,
   type MemFsEntry,
@@ -14,7 +15,7 @@ import {
 import { subscribeSpleenEvents } from '@/lib/spleenEvents';
 import { useUIStore } from '@/stores/useUIStore';
 
-export type AutonomyLabTab = 'objectives' | 'research' | 'memory' | 'diagnostics';
+export type AutonomyLabTab = 'objectives' | 'computer' | 'research' | 'memory' | 'diagnostics';
 
 export function useAutonomyLabData(activeTab: AutonomyLabTab, isOpen = true) {
   const [loading, setLoading] = React.useState(false);
@@ -29,6 +30,7 @@ export function useAutonomyLabData(activeTab: AutonomyLabTab, isOpen = true) {
   const [memories, setMemories] = React.useState<MemFsEntry[]>([]);
   const [memoryTier, setMemoryTier] = React.useState<string>('all');
   const [diagnostics, setDiagnostics] = React.useState<DiagnosticsOverview | null>(null);
+  const [computerUse, setComputerUse] = React.useState<ComputerUseStatus | null>(null);
 
   const refresh = React.useCallback(async (tab: AutonomyLabTab = activeTab, silent = false) => {
     if (!silent) setLoading(true);
@@ -53,6 +55,8 @@ export function useAutonomyLabData(activeTab: AutonomyLabTab, isOpen = true) {
         } else {
           setSelectedObjective(null);
         }
+      } else if (tab === 'computer') {
+        setComputerUse(await autonomyLabApi.getComputerUseStatus());
       } else if (tab === 'research') {
         setSources(await autonomyLabApi.listSources());
       } else if (tab === 'memory') {
@@ -155,6 +159,7 @@ export function useAutonomyLabData(activeTab: AutonomyLabTab, isOpen = true) {
     memoryTier,
     setMemoryTier,
     diagnostics,
+    computerUse,
     refresh,
     selectObjective,
     searchResearch,

@@ -6,6 +6,7 @@ import { autonomyLabApi, type ResearchSourceKind } from '@/lib/autonomy/api';
 import { useUIStore } from '@/stores/useUIStore';
 import { useAutonomyLabData, type AutonomyLabTab } from '@/hooks/useAutonomyLabData';
 import { AutonomySecondaryPanels } from './AutonomySecondaryPanels';
+import { ComputerUsePanel } from './ComputerUsePanel';
 
 const STATUS_BADGE = {
   active: 'border-[var(--status-success-border)] bg-[var(--status-success-background)] text-[var(--status-success)]',
@@ -47,8 +48,9 @@ const formatWakeTime = (epochMs?: number | null): string | null => {
   }
 };
 
-const TABS: ReadonlyArray<{ id: AutonomyLabTab; label: string; icon: 'compass-3' | 'search' | 'archive' | 'bar-chart' }> = [
+const TABS: ReadonlyArray<{ id: AutonomyLabTab; label: string; icon: 'compass-3' | 'terminal-box' | 'search' | 'archive' | 'bar-chart' }> = [
   { id: 'objectives', label: 'Autonomy Center', icon: 'compass-3' },
+  { id: 'computer', label: 'Computer Use', icon: 'terminal-box' },
   { id: 'research', label: 'Research Library', icon: 'search' },
   { id: 'memory', label: 'MemFS Learning', icon: 'archive' },
   { id: 'diagnostics', label: 'Coordinator & Diagnostics', icon: 'bar-chart' },
@@ -664,9 +666,14 @@ export const AutonomyLabView: React.FC = () => {
               )}
             </section>
           </div>
+        ) : tab === 'computer' ? (
+          <ComputerUsePanel
+            status={data.computerUse}
+            onRefresh={async () => { await data.refresh('computer'); }}
+          />
         ) : null}
 
-        {tab !== 'objectives' ? (
+        {tab === 'research' || tab === 'memory' || tab === 'diagnostics' ? (
           <AutonomySecondaryPanels
             tab={tab}
             busyAction={busyAction}

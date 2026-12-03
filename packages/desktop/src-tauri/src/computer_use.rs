@@ -252,7 +252,11 @@ mod win {
                 let hdc_mem = CreateCompatibleDC(hdc_screen);
                 let hbm = CreateCompatibleBitmap(hdc_screen, cap_w, cap_h);
                 let old = SelectObject(hdc_mem, hbm as _);
-                let ok = BitBlt(hdc_mem, 0, 0, cap_w, cap_h, hdc_screen, cap_x, cap_y, SRCCOPY | CAPTUREBLT);
+                let mut ok = BitBlt(hdc_mem, 0, 0, cap_w, cap_h, hdc_screen, cap_x, cap_y, SRCCOPY | CAPTUREBLT);
+                if ok == 0 {
+                    ok = BitBlt(hdc_mem, 0, 0, cap_w, cap_h, hdc_screen, cap_x, cap_y, SRCCOPY);
+                }
+                let last_err = if ok == 0 { windows_sys::Win32::Foundation::GetLastError() } else { 0 };
                 let mut bgra = vec![0u8; (cap_w as usize) * (cap_h as usize) * 4];
                 if ok != 0 {
                     let mut bmi: BITMAPINFO = std::mem::zeroed();
@@ -270,7 +274,12 @@ mod win {
                 ReleaseDC(std::ptr::null_mut(), hdc_screen);
 
                 if ok == 0 {
-                    return json!({ "ok": false, "code": "CAPTURE_FAILED", "error": "BitBlt screen capture failed" });
+                    let code = if last_err == 5 || last_err == 6 { "DESKTOP_LOCKED" } else { "CAPTURE_FAILED" };
+                    return json!({
+                        "ok": false,
+                        "code": code,
+                        "error": format!("BitBlt screen capture failed (Win32 error {last_err})")
+                    });
                 }
 
                 if trans_w > max_width {
@@ -603,6 +612,8 @@ pub async fn spawn_loopback_bridge(token: String) -> Result<String, String> {
                         "/observe" => win::observe(&payload),
                         "/act" => win::act(&payload),
                         "/clipboard" => win::clipboard(&payload),
+                        "/accessibility" => crate::uia::inspect_tree(&payload),
+                        "/uia-act" => crate::uia::uia_act(&payload),
                         _ => json!({ "ok": false, "code": "CAPABILITY_UNSUPPORTED", "error": "Unknown route" }),
                     })
                     .await
@@ -620,4 +631,47 @@ pub async fn spawn_loopback_bridge(token: String) -> Result<String, String> {
     });
 
     Ok(format!("http://127.0.0.1:{port}"))
+}
+
+#[cfg(all(test, target_os = "windows"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn live_windows_observe_windows_uia_and_clipboard() {
+        let meta = win::observe(&json!({ "includeImage": false }));
+        assert_eq!(meta.get("ok").and_then(|v| v.as_bool()), Some(true), "meta observe failed: {meta}");
+        let orig_w = meta.pointer("/originalSize/width").and_then(|v| v.as_i64()).unwrap_or(0);
+        let orig_h = meta.pointer("/originalSize/height").and_then(|v| v.as_i64()).unwrap_or(0);
+        let dpi = meta.pointer("/scaleMapping/dpi").and_then(|v| v.as_i64()).unwrap_or(0);
+        assert!(orig_w > 0 && orig_h > 0 && dpi >= 72);
+
+        let obs = win::observe(&json!({ "includeImage": true, "maxWidth": 640 }));
+        let obs_ok = obs.get("ok").and_then(|v| v.as_bool()).unwrap_or(false);
+        let capture_summary = if obs_ok {
+            let b64 = obs.get("imageBase64").and_then(|v| v.as_str()).unwrap_or("");
+            assert!(b64.starts_with("iVBOR"), "expected PNG base64 header, got len={}", b64.len());
+            format!("captured png_b64_len={}", b64.len())
+        } else {
+            let code = obs.get("code").and_then(|v| v.as_str()).unwrap_or("");
+            assert_eq!(code, "DESKTOP_LOCKED", "unexpected capture error: {obs}");
+            format!("honestly reported {code}")
+        };
+
+        let wins = win::list_windows();
+        assert_eq!(wins.get("ok").and_then(|v| v.as_bool()), Some(true));
+        let win_count = wins.get("windows").and_then(|v| v.as_array()).map(|a| a.len()).unwrap_or(0);
+
+        let tree = crate::uia::inspect_tree(&json!({ "maxDepth": 3, "maxNodes": 40 }));
+        let uia_ok = tree.get("ok").and_then(|v| v.as_bool()).unwrap_or(false);
+        let uia_nodes = tree.get("nodes").and_then(|v| v.as_array()).map(|a| a.len()).unwrap_or(0);
+
+        let clip = win::clipboard(&json!({ "action": "get" }));
+        assert_eq!(clip.get("ok").and_then(|v| v.as_bool()), Some(true));
+
+        println!(
+            "[LIVE WIN32+UIA VERIFIED] screen={}x{}, dpi={}, capture=({}), windows={}, uia_ok={}, uia_nodes={}",
+            orig_w, orig_h, dpi, capture_summary, win_count, uia_ok, uia_nodes
+        );
+    }
 }

@@ -37,6 +37,7 @@ import { useSessionListSync } from '@/components/session/sidebar/list/useSession
 import { setChatCovered } from './rightSlot';
 
 import { ChatView } from '@/components/views/ChatView';
+import { OnboardingExperience } from '@/components/onboarding/OnboardingExperience';
 import { DiagnosticDialogAvailableContext } from '@/lib/diagnostics/dialog-availability';
 import { registerCloseTabTarget } from '@/lib/closeTabTarget';
 
@@ -240,6 +241,7 @@ export const MainLayout: React.FC = () => {
                         onOpenChange={setSettingsDialogOpen}
                     />
                 ) : null}
+                <OnboardingExperience />
                 {MotionTuningPanel ? (
                     <React.Suspense fallback={null}><MotionTuningPanel /></React.Suspense>
                 ) : null}
