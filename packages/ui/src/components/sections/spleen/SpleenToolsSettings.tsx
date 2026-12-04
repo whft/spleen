@@ -100,6 +100,8 @@ export const SpleenToolsSettings: React.FC = () => {
   const setAgentUsageToolEnabled = useUIStore((state) => state.setAgentUsageToolEnabled);
   const agentTerminalToolEnabled = useUIStore((state) => state.agentTerminalToolEnabled);
   const setAgentTerminalToolEnabled = useUIStore((state) => state.setAgentTerminalToolEnabled);
+  const agentComputerToolEnabled = useUIStore((state) => state.agentComputerToolEnabled);
+  const setAgentComputerToolEnabled = useUIStore((state) => state.setAgentComputerToolEnabled);
   const agentRenderToolEnabled = useUIStore((state) => state.agentRenderToolEnabled);
   const setAgentRenderToolEnabled = useUIStore((state) => state.setAgentRenderToolEnabled);
   const agentImageToolEnabled = useUIStore((state) => state.agentImageToolEnabled);
@@ -142,6 +144,11 @@ export const SpleenToolsSettings: React.FC = () => {
     setAgentTerminalToolEnabled(enabled);
     void updateDesktopSettings({ agentTerminalToolEnabled: enabled });
   }, [setAgentTerminalToolEnabled]);
+
+  const handleAgentComputerToolChange = React.useCallback((enabled: boolean) => {
+    setAgentComputerToolEnabled(enabled);
+    void updateDesktopSettings({ agentComputerToolEnabled: enabled });
+  }, [setAgentComputerToolEnabled]);
 
   const handleAgentRenderToolChange = React.useCallback((enabled: boolean) => {
     setAgentRenderToolEnabled(enabled);
@@ -360,6 +367,15 @@ export const SpleenToolsSettings: React.FC = () => {
           title={t('settings.spleen.tools.field.agentTerminalTool')}
           summary={t('settings.spleen.tools.field.agentTerminalToolSummary')}
           ariaLabel={t('settings.spleen.tools.field.agentTerminalTool')}
+        />
+        <ToolRow
+          icon="computer"
+          settingsItem="sessions.agent-computer-tool"
+          checked={agentComputerToolEnabled}
+          onChange={handleAgentComputerToolChange}
+          title={t('settings.spleen.tools.field.agentComputerTool')}
+          summary={t('settings.spleen.tools.field.agentComputerToolSummary')}
+          ariaLabel={t('settings.spleen.tools.field.agentComputerTool')}
         />
       </SettingsControlGroup>
 

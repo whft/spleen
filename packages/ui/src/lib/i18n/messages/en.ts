@@ -3323,6 +3323,8 @@ export const dict = {
   'goToLineDialog.helper.goToLine': 'Go to line {line}',
   'dialog.common.actions.close': 'Close',
   'computerUse.page.title': 'Computer Use',
+  'computerUse.overlay.active': 'Spleen is using your computer',
+  'computerUse.overlay.stop': 'Stop',
   'session.newWorktree.trust.run': 'Run',
   'session.newWorktree.trust.skip': 'Skip',
   'session.newWorktree.trust.title': 'Run setup on code from a fork?',

@@ -1370,6 +1370,9 @@ export const createSpleenControlService = (dependencies) => {
       if (action.startsWith('discord.')) {
         return await handleDiscordControlAction(action, input, await Promise.resolve(getDiscordClient()), { contextDirectory });
       }
+      if (action.startsWith('computer.') && (await readSettingsFromDiskMigrated().catch(() => null))?.agentComputerToolEnabled !== true) {
+        throw new SpleenControlError('Computer use is turned off in Spleen settings', 403);
+      }
       if (action.startsWith('memfs.') || action.startsWith('computer.')) {
         const platform = await Promise.resolve(getAgentPlatform());
         if (!platform) throw new SpleenControlError('Memory and Computer Use are unavailable', 503);

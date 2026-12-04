@@ -1323,6 +1323,8 @@ export const dict: Record<I18nKey, string> = {
   'goToLineDialog.helper.goToLine': 'Przejdź do linii {line}',
   'dialog.common.actions.close': 'Zamknij',
   'computerUse.page.title': 'Sterowanie komputerem',
+  'computerUse.overlay.active': 'Spleen używa twojego komputera',
+  'computerUse.overlay.stop': 'Zatrzymaj',
   'session.newWorktree.trust.run': 'Uruchom',
   'session.newWorktree.trust.skip': 'Pomiń',
   'session.newWorktree.trust.title': 'Uruchomić konfigurację na kodzie z forka?',

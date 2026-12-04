@@ -28,6 +28,7 @@ export type SettingsPageSlug =
   | 'notifications'
   | 'voice'
   | 'memory'
+  | 'computer-use'
   | 'tunnel'
   | 'isolated-spaces'
   | 'about'
@@ -225,6 +226,7 @@ export const SETTINGS_PAGE_METADATA: readonly SettingsPageMeta[] = [
 
   { slug: 'notifications', title: 'Notifications', group: 'general', kind: 'single', keywords: ['alerts', 'native', 'summary', 'summarization'], },
   { slug: 'voice', title: 'Voice', group: 'general', kind: 'single', keywords: ['tts', 'speech', 'voice'], isAvailable: (ctx) => !ctx.isVSCode },
+  { slug: 'computer-use', title: 'Computer use', group: 'general', kind: 'single', keywords: ['computer', 'desktop', 'screen', 'mouse', 'keyboard', 'control', 'permissions', 'automation'] },
   { slug: 'memory', title: 'Memory', group: 'general', kind: 'single', keywords: ['memory', 'remember', 'forget', 'pin', 'facts', 'preferences', 'agent memory'] },
   { slug: 'tunnel', title: 'External Tunnel', group: 'projects', kind: 'single', keywords: ['tunnel', 'external', 'cloudflare', 'tailscale', 'qr', 'remote', 'mobile', 'share'], isAvailable: (ctx) => !ctx.isVSCode && !ctx.enterpriseMode },
   {
@@ -342,6 +344,8 @@ export function getSettingsNavIcon(slug: SettingsPageSlug): IconName | null {
       return 'mic';
     case 'memory':
       return 'brain-4';
+    case 'computer-use':
+      return 'computer';
     case 'tunnel':
       return 'home-office';
     case 'isolated-spaces':

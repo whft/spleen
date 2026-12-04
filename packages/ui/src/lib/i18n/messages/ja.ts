@@ -3322,6 +3322,8 @@ export const dict: Record<I18nKey, string> = {
   'goToLineDialog.helper.goToLine': '{line}行目に移動',
   'dialog.common.actions.close': '閉じる',
   'computerUse.page.title': 'コンピューター操作',
+  'computerUse.overlay.active': 'Spleenがコンピューターを操作中',
+  'computerUse.overlay.stop': '停止',
   'session.newWorktree.trust.run': '実行',
   'session.newWorktree.trust.skip': 'スキップ',
   'session.newWorktree.trust.title': 'フォークのコードでセットアップを実行しますか？',

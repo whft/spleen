@@ -150,7 +150,6 @@ export interface UIStore {
   isIntegrationsCatalogOpen: boolean;
   archivePageOpenCount: number;
   isUsageStatsPageOpen: boolean;
-  isComputerUseOpen: boolean;
   isSourceBoardOpen: boolean;
   isOverviewOpen: boolean;
   openGuestPageId: string | null;
@@ -290,6 +289,7 @@ export interface UIStore {
   agentNotifyToolEnabled: boolean;
   agentUsageToolEnabled: boolean;
   agentTerminalToolEnabled: boolean;
+  agentComputerToolEnabled: boolean;
   agentImageToolEnabled: boolean;
   agentImageModel: string;
   agentMemoryDreamingEnabled: boolean;
@@ -410,7 +410,6 @@ export interface UIStore {
   setArchivePageOpen: (open: boolean) => void;
   setIntegrationsCatalogOpen: (open: boolean) => void;
   setUsageStatsPageOpen: (open: boolean) => void;
-  setComputerUseOpen: (open: boolean) => void;
   setSourceBoardOpen: (open: boolean) => void;
   setOverviewOpen: (open: boolean) => void;
   setOpenGuestPage: (id: string | null) => void;
@@ -559,6 +558,7 @@ export interface UIStore {
   setAgentNotifyToolEnabled: (value: boolean) => void;
   setAgentUsageToolEnabled: (value: boolean) => void;
   setAgentTerminalToolEnabled: (value: boolean) => void;
+  setAgentComputerToolEnabled: (value: boolean) => void;
   setAgentImageToolEnabled: (value: boolean) => void;
   setAgentImageModel: (value: string) => void;
   setAgentMemoryDreamingEnabled: (value: boolean) => void;

@@ -141,6 +141,7 @@ const MOBILE_SETTINGS_PAGES = [
   'usage',
   'voice',
   'memory',
+  'computer-use',
   'integrations',
   'extensions',
   'about',

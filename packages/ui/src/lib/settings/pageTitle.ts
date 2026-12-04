@@ -29,6 +29,7 @@ const SETTINGS_PAGE_TITLE_KEYS = {
   notifications: 'settings.page.notifications.title',
   voice: 'settings.page.voice.title',
   memory: 'settings.page.memory.title',
+  'computer-use': 'settings.page.computerUse.title',
   tunnel: 'settings.page.tunnel.title',
   'isolated-spaces': 'settings.spleen.spaces.title',
   about: 'settings.page.about.title',

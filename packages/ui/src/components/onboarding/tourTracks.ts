@@ -52,7 +52,7 @@ export const TOUR_TRACKS: readonly TourTrack[] = [
       {
         id: 'computer-use-page',
         title: 'Computer Use',
-        description: 'Open the Computer Use page from the sidebar to watch, permit, take over, or stop Windows desktop control.',
+        description: 'Turn on Computer use under Settings, General, Spleen tools. A pill shows while the agent works, and Esc stops it.',
       },
       {
         id: 'settings-replay',
@@ -74,7 +74,7 @@ export const TOUR_TRACKS: readonly TourTrack[] = [
       {
         id: 'cu-permissions',
         title: 'Scoped Permissions',
-        description: 'Reversible observations and consequential actions (submitting forms, clipboard writes, uploads) are separated. Grant or deny each permission on the Computer Use page.',
+        description: 'Reversible observations and consequential actions (submitting forms, clipboard writes, uploads) are separated. Grant or deny each permission under Settings, Computer use.',
       },
       {
         id: 'cu-takeover',

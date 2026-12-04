@@ -1,8 +1,7 @@
 import React from 'react';
 import { computerUseApi, type ComputerUseStatus } from '@/lib/computer-use/api';
-import { useUIStore } from '@/stores/useUIStore';
 
-export function useComputerUsePage(isOpen: boolean) {
+export function useComputerUsePage(active: boolean, intervalMs = 0) {
   const [status, setStatus] = React.useState<ComputerUseStatus | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -16,19 +15,18 @@ export function useComputerUsePage(isOpen: boolean) {
   }, []);
 
   React.useEffect(() => {
-    if (!isOpen) return;
+    if (!active) return;
     void refresh();
     const onFocus = () => { void refresh(); };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') useUIStore.getState().setComputerUseOpen(false);
-    };
     window.addEventListener('focus', onFocus);
-    window.addEventListener('keydown', onKeyDown);
+    const timer = intervalMs > 0
+      ? window.setInterval(() => { if (!document.hidden) void refresh(); }, intervalMs)
+      : null;
     return () => {
       window.removeEventListener('focus', onFocus);
-      window.removeEventListener('keydown', onKeyDown);
+      if (timer !== null) window.clearInterval(timer);
     };
-  }, [isOpen, refresh]);
+  }, [active, intervalMs, refresh]);
 
   return { status, error, refresh };
 }

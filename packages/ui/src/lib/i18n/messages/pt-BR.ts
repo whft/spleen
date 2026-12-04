@@ -3279,6 +3279,8 @@ export const dict: Record<I18nKey, string> = {
   "goToLineDialog.helper.goToLine": "Ir à linha {line}",
   "dialog.common.actions.close": "Fechar",
   "computerUse.page.title": "Controle do computador",
+  "computerUse.overlay.active": "O Spleen está usando seu computador",
+  "computerUse.overlay.stop": "Parar",
   'session.newWorktree.trust.run': 'Executar',
   'session.newWorktree.trust.skip': 'Pular',
   'session.newWorktree.trust.title': 'Executar a configuração em código de um fork?',

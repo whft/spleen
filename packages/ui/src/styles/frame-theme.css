@@ -364,3 +364,13 @@
 [data-theme-id^="frame-"] [data-slot="select-item"] > span:first-child svg {
   color: var(--primary-base);
 }
+
+/* Dialog scrim: a lighter dim with a heavier blur, so the app behind reads as
+   frosted glass instead of a black sheet. */
+@media (prefers-reduced-transparency: no-preference) {
+  [data-theme-id^="frame-"] [data-slot="dialog-overlay"] {
+    background-color: rgb(0 0 0 / 42%);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    backdrop-filter: blur(14px) saturate(1.15);
+  }
+}

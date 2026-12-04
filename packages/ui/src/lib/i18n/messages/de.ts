@@ -3035,6 +3035,8 @@ export const dict = {
   'goToLineDialog.helper.goToLine': 'Gehe zu Zeile {line}',
   'dialog.common.actions.close': 'Schließen',
   'computerUse.page.title': 'Computersteuerung',
+  'computerUse.overlay.active': 'Spleen nutzt deinen Computer',
+  'computerUse.overlay.stop': 'Stopp',
   'session.newWorktree.trust.run': 'Ausführen',
   'session.newWorktree.trust.skip': 'Überspringen',
   'session.newWorktree.trust.title': 'Setup für Code aus einem Fork ausführen?',

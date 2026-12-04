@@ -186,6 +186,9 @@
     "agentTerminalToolEnabled": {
       "scope": "instance"
     },
+    "agentComputerToolEnabled": {
+      "scope": "instance"
+    },
     "agentImageToolEnabled": {
       "scope": "instance"
     },

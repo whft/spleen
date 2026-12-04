@@ -67,6 +67,14 @@ export const SPLEEN_TOOLS_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
     isAvailable: (ctx) => !ctx.isVSCode,
   },
   {
+    id: 'sessions.agent-computer-tool',
+    page: 'general',
+    titleKey: 'settings.spleen.tools.field.agentComputerTool',
+    descriptionKey: 'settings.spleen.tools.field.agentComputerToolSummary',
+    keywords: ['agent', 'tool', 'computer', 'desktop', 'screen', 'mouse', 'keyboard', 'control', 'spleen'],
+    isAvailable: (ctx) => !ctx.isVSCode,
+  },
+  {
     id: 'sessions.agent-image-tool',
     page: 'general',
     titleKey: 'settings.spleen.tools.field.agentImageTool',

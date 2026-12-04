@@ -28,6 +28,7 @@ import {
 import { itemDirectory } from '@/components/references/acrossRepositories';
 import { usePreviewReturnScroll } from '@/components/references/usePreviewReturnScroll';
 import { forgetRepositoryPullStatus, forgetRepositoryPullStatuses, useRepositoryAcrossReferenceList, useTrackerItemDetail, useRepositoryHostProvider, useRepositoryReadContext, useRepositoryReferenceList } from '@/components/references/referenceSources';
+import { sessionEvents } from '@/lib/sessionEvents';
 import { openExternalUrl } from '@/lib/url';
 import { useEffectiveDirectory } from '@/hooks/useEffectiveDirectory';
 import { useRuntimeAPIs } from '@/hooks/useRuntimeAPIs';
@@ -264,11 +265,16 @@ const SourceBoard: React.FC<{ layout: SourceBoardLayout; onLeave?: () => void; o
                     <div className="flex h-12 shrink-0 items-center gap-1 border-b border-edge px-2">{projectScope}</div>
                 )}
                 {repository.status === 'ready' && !trackersPending ? (
-                    <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center typography-meta text-muted-foreground">
-                        <span>{t(projects.length === 0 ? 'sourceBoard.empty.noProjects' : 'sourceBoard.empty.noSource')}</span>
-                        {projects.length > 0 ? (
+                    <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+                        <div className="flex size-12 items-center justify-center rounded-2xl border border-edge bg-surface-muted text-muted-foreground">
+                            <Icon name={projects.length === 0 ? 'folder-add' : 'git-pull-request'} className="size-6" />
+                        </div>
+                        <p className="max-w-xs typography-meta text-muted-foreground">{t(projects.length === 0 ? 'sourceBoard.empty.noProjects' : 'sourceBoard.empty.noSource')}</p>
+                        {projects.length === 0 ? (
+                            <Button size="sm" onClick={() => sessionEvents.requestDirectoryDialog()}>{t('sessions.sidebar.header.actions.addProject')}</Button>
+                        ) : (
                             <Button size="sm" variant="outline" onClick={openIntegrationsSettings}>{t('references.picker.actions.openSettings')}</Button>
-                        ) : null}
+                        )}
                     </div>
                 ) : (
                     <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center typography-meta text-muted-foreground">

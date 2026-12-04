@@ -72,6 +72,7 @@ const MANAGED_PLUGIN_SETTINGS_KEYS = new Set([
   'agentSecretToolEnabled',
   'agentUsageToolEnabled',
   'agentTerminalToolEnabled',
+  'agentComputerToolEnabled',
   'agentWorkflowToolEnabled',
   'fallbackModel',
   'accountSwitchProviders',

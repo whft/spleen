@@ -3323,6 +3323,8 @@ export const dict = {
   'goToLineDialog.helper.goToLine': 'Ga naar regel {line}',
   'dialog.common.actions.close': 'Sluiten',
   'computerUse.page.title': 'Computerbesturing',
+  'computerUse.overlay.active': 'Spleen gebruikt je computer',
+  'computerUse.overlay.stop': 'Stop',
   'session.newWorktree.trust.run': 'Uitvoeren',
   'session.newWorktree.trust.skip': 'Overslaan',
   'session.newWorktree.trust.title': 'Setup uitvoeren op code uit een fork?',

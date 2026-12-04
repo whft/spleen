@@ -3289,6 +3289,8 @@ export const dict: Record<I18nKey, string> = {
   'goToLineDialog.helper.goToLine': '跳转到第 {line} 行',
   'dialog.common.actions.close': '关闭',
   'computerUse.page.title': '电脑控制',
+  'computerUse.overlay.active': 'Spleen 正在使用你的电脑',
+  'computerUse.overlay.stop': '停止',
   'session.newWorktree.trust.run': '运行',
   'session.newWorktree.trust.skip': '跳过',
   'session.newWorktree.trust.title': '要对来自 fork 的代码运行设置吗？',

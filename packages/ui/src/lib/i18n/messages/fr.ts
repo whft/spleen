@@ -3003,6 +3003,8 @@ export const dict = {
   'goToLineDialog.helper.goToLine': 'Aller à la ligne {line}',
   'dialog.common.actions.close': 'Fermer',
   'computerUse.page.title': 'Contrôle de l’ordinateur',
+  'computerUse.overlay.active': 'Spleen utilise votre ordinateur',
+  'computerUse.overlay.stop': 'Arrêter',
   'session.newWorktree.trust.run': 'Lancer',
   'session.newWorktree.trust.skip': 'Ignorer',
   'session.newWorktree.trust.title': 'Lancer la configuration sur le code d’un fork ?',

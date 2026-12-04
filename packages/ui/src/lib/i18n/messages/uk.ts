@@ -3279,6 +3279,8 @@ export const dict: Record<I18nKey, string> = {
   "goToLineDialog.helper.goToLine": "Перейдіть до рядка {line}",
   "dialog.common.actions.close": "Закрити",
   "computerUse.page.title": "Керування комп'ютером",
+  "computerUse.overlay.active": "Spleen користується вашим комп'ютером",
+  "computerUse.overlay.stop": "Зупинити",
   'session.newWorktree.trust.run': 'Запустити',
   'session.newWorktree.trust.skip': 'Пропустити',
   'session.newWorktree.trust.title': 'Запустити налаштування для коду з форку?',

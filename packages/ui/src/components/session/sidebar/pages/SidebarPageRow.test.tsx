@@ -60,7 +60,6 @@ test('the pages come in their order, each row opens its page and closes it on th
       ['Scheduled tasks', () => useUIStore.getState().isScheduledTasksDialogOpen],
       ['Issues and PRs', () => useUIStore.getState().isSourceBoardOpen],
       ['Overview', () => useUIStore.getState().isOverviewOpen],
-      ['Computer Use', () => useUIStore.getState().isComputerUseOpen],
     ] as const) {
       await act(async () => { row(label)!.click(); });
       expect(isOpen()).toBe(true);

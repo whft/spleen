@@ -3140,6 +3140,8 @@ export const dict = {
   'goToLineDialog.helper.goToLine': '{line}. satıra git',
   'dialog.common.actions.close': 'Kapat',
   'computerUse.page.title': 'Bilgisayar kontrolü',
+  'computerUse.overlay.active': 'Spleen bilgisayarını kullanıyor',
+  'computerUse.overlay.stop': 'Durdur',
   'session.newWorktree.trust.run': 'Çalıştır',
   'session.newWorktree.trust.skip': 'Atla',
   'session.newWorktree.trust.title': 'Bir fork’tan gelen kodda kurulum çalıştırılsın mı?',

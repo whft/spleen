@@ -104,7 +104,7 @@ export const SeasonalLayer: React.FC = () => {
   const event = useSeasonalEvent();
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const [reducedMotion] = React.useState(prefersReducedMotion);
-  const config = reducedMotion ? null : event?.particles ?? null;
+  const config = reducedMotion || event?.particles.mark === 'snow' ? null : event?.particles ?? null;
 
   React.useEffect(() => {
     const canvas = canvasRef.current;

@@ -3323,6 +3323,8 @@ export const dict: Record<I18nKey, string> = {
   'goToLineDialog.helper.goToLine': '{line}번 줄로 이동',
   'dialog.common.actions.close': '닫기',
   'computerUse.page.title': '컴퓨터 제어',
+  'computerUse.overlay.active': 'Spleen이 컴퓨터를 사용 중',
+  'computerUse.overlay.stop': '중지',
   'session.newWorktree.trust.run': '실행',
   'session.newWorktree.trust.skip': '건너뛰기',
   'session.newWorktree.trust.title': '포크의 코드로 설정을 실행할까요?',

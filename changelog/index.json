@@ -1,5 +1,27 @@
 [
   {
+    "version": "1.9.0",
+    "date": "2026-12-04",
+    "title": "Spleen 1.9.0 — Computer use in Settings, composer snow, frosted dialogs",
+    "intro": "Computer use is now a setting with a live overlay instead of a sidebar page, the seasonal snow falls onto your composer, and dialogs sit on a frosted backdrop.",
+    "app": {
+      "new": [
+        "**Computer use switch:** Turn computer use on under Spleen Tools in Settings › Sessions. It is off by default, and the agent is refused until you do. Settings › Computer use holds the permissions and status",
+        "**Computer use overlay:** While the agent is controlling your computer, a pill at the bottom of the window says so and has a Stop button. Esc stops it too",
+        "**Snow on the composer:** In winter, snow falls onto the top edge of the composer and piles into a ridge. Typing shakes some off and sending clears most of it. Hover above the composer for a \"Hide snow\" button, or right-click the ridge to hide Seasonal Touches"
+      ],
+      "improvements": [
+        "**Dialogs:** The backdrop behind dialogs is a light frosted blur instead of a dark sheet in the default look",
+        "**Issues and PRs:** The empty page now has an icon and an \"Add project\" button"
+      ],
+      "fixes": [],
+      "misc": [
+        "**Computer use sidebar page:** Removed. It lives in Settings now"
+      ]
+    },
+    "vscode": null
+  },
+  {
     "version": "1.8.1",
     "date": "2026-12-04",
     "title": "Spleen 1.8.1 — Lower memory use",
