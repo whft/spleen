@@ -2,6 +2,14 @@
 
 <!-- Legacy copy for app versions up to 1.22.1, which fetch this file for their update notes. Generated from changelog/*.md while it exists; delete it after 2026-09-19 and nothing will recreate it. -->
 
+## [1.8.1] - 2026-12-04
+
+Spleen now lets go of the agent engine's per-folder workspaces once a chat has been quiet for a while, so memory no longer grows with every chat you open.
+
+### Fixes
+
+- **Memory growth:** Each folder you opened a chat in kept its own copy of every MCP server (Playwright, search tools and so on) running until you quit Spleen. Folders with no activity and no running session for 10 minutes are now released, and they start again the next time you open them
+
 ## [1.8.0] - 2026-12-04
 
 A new default look built like a game overlay menu, seasonal touches, a Swarm team preset, a Memory page with pinning, and Automations you can set up from a chat. Autonomy Lab and Research Lab are gone.

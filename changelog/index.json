@@ -1,5 +1,20 @@
 [
   {
+    "version": "1.8.1",
+    "date": "2026-12-04",
+    "title": "Spleen 1.8.1 — Lower memory use",
+    "intro": "Spleen now lets go of the agent engine's per-folder workspaces once a chat has been quiet for a while, so memory no longer grows with every chat you open.",
+    "app": {
+      "new": [],
+      "improvements": [],
+      "fixes": [
+        "**Memory growth:** Each folder you opened a chat in kept its own copy of every MCP server (Playwright, search tools and so on) running until you quit Spleen. Folders with no activity and no running session for 10 minutes are now released, and they start again the next time you open them"
+      ],
+      "misc": []
+    },
+    "vscode": null
+  },
+  {
     "version": "1.8.0",
     "date": "2026-12-04",
     "title": "Spleen 1.8.0 — New look, Swarm, Memory and Automations",

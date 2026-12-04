@@ -1,4 +1,5 @@
 import { createRealpathCache } from '../path-realpath-cache.js';
+import { instanceActivity } from './instance-reaper.js';
 
 const safeDecodeMarkedURIComponent = (value, encoding) => {
   if (encoding !== 'uri') return value;
@@ -73,6 +74,7 @@ export const createProjectDirectoryRuntime = (dependencies) => {
       for (const candidate of requested) {
         const validated = await validateDirectoryPath(candidate);
         if (validated.ok) {
+          instanceActivity.touch(validated.directory);
           return { directory: validated.directory, requestedDirectory: validated.requestedDirectory, error: null };
         }
         lastError = validated.error;

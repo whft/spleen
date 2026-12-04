@@ -26,6 +26,8 @@ import { createExtensionProviders } from '../source-control/extension-providers.
 import { SOURCE_CONTROL_OUTBOUND_PATH, TRACKER_OUTBOUND_PATH } from '@spleen/sdk';
 import { extensionsPersistPath } from '../guests/persist.js';
 import { createWorktreeInstanceDisposer, registerGitRoutes } from '../git/routes.js';
+import { OpenCode } from '@opencode/client';
+import { instanceActivity, createInstanceReaper } from './instance-reaper.js';
 import { registerDevServerRoutes } from '../dev-servers/routes.js';
 import { registerMagicPromptRoutes } from '../magic-prompts/routes.js';
 import { registerSessionFoldersRoutes } from '../session-folders/routes.js';
@@ -126,6 +128,7 @@ export const createFeatureRoutesRuntime = (dependencies) => {
   });
 
   let themeFolderWatch = null;
+  let instanceReaper = null;
   let stopGuestPackageWatch = () => {};
   let quotaProviders = null;
   const getQuotaProviders = async () => {
@@ -597,6 +600,20 @@ export const createFeatureRoutesRuntime = (dependencies) => {
         }
       }, TURN_SETTLE_MS));
     };
+    globalEventHub?.subscribeEvent((event) => {
+      for (const payload of event?.translated?.() ?? []) instanceActivity.noteEvent(event.directory, payload);
+    });
+    const instanceClient = () => OpenCode.make({
+      baseUrl: buildOpenCodeUrl('/', '').replace(/\/$/, ''),
+      headers: getOpenCodeAuthHeaders(),
+      fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(5_000) }),
+    });
+    instanceReaper?.stop();
+    instanceReaper = createInstanceReaper({
+      listDirectories: async () => (await instanceClient().debug.location.list()).map((location) => location.directory),
+      evict: (directory) => instanceClient().debug.location.evict({ location: { directory } }),
+    });
+    instanceReaper.start();
     globalEventHub?.subscribeEvent((event) => {
       for (const payload of event?.translated?.() ?? []) {
         if (payload?.type === 'session.idle' || (payload?.type === 'session.status' && payload.properties?.status?.type === 'idle')) {
