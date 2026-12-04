@@ -34,8 +34,8 @@ export const SpleenLogo: React.FC<SpleenLogoProps> = ({
     if (themeContext) {
       return themeContext.currentTheme.colors.surface.foreground;
     }
-    if (typeof window !== 'undefined') {
-      const fromVars = getComputedStyle(document.documentElement).getPropertyValue('--splash-stroke').trim();
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      const fromVars = window.getComputedStyle(document.documentElement).getPropertyValue('--splash-stroke').trim();
       if (fromVars) {
         return fromVars;
       }

@@ -21,6 +21,7 @@ import { useSkillsStore } from '@/stores/useSkillsStore';
 import { useSkillsCatalogStore } from '@/stores/useSkillsCatalogStore';
 import { Tooltip, TooltipTrigger } from '@/components/ui/tooltip';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { SpleenLogo } from '@/components/ui/SpleenLogo';
 import { ScrollableOverlay } from '@/components/ui/ScrollableOverlay';
 import { AgentsSidebar } from '@/components/sections/agents/AgentsSidebar';
 import { AgentsPage } from '@/components/sections/agents/AgentsPage';
@@ -871,6 +872,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
 
     return (
       <div className="flex h-full flex-col overflow-hidden">
+        {isMobile ? null : (
+          <div className="oc-settings-brand hidden items-center px-4 pt-3" aria-hidden="true">
+            <span className="oc-sidebar-brand-tile">
+              <SpleenLogo width={21} height={21} />
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="oc-sidebar-brand-name truncate">Spleen</span>
+              <span className="oc-sidebar-brand-sub truncate">{t('settings.view.home.title')}</span>
+            </span>
+          </div>
+        )}
         <div className={isMobile ? 'px-2 pt-1' : 'px-4 pt-3'}>
           <div className={isMobile
             ? 'flex h-9 items-center gap-2 border-b border-edge-muted px-2.5 text-muted-foreground'
@@ -1185,14 +1197,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
         </>
       )}
 
-      <div className="flex flex-1 min-h-0 overflow-hidden">
+      <div className="oc-settings-shell flex flex-1 min-h-0 overflow-hidden">
         {isMobile ? (
           renderMobileStage()
         ) : (
           <>
             <div
               className={cn(
-                'relative flex h-full min-h-0 w-36 min-w-36 flex-col overflow-hidden border-e sm:w-64 sm:min-w-64',
+                'oc-settings-nav-panel relative flex h-full min-h-0 w-36 min-w-36 flex-col overflow-hidden border-e sm:w-64 sm:min-w-64',
                 isDesktopApp
                   ? 'bg-sidebar'
                   : runtimeCtx.isVSCode
@@ -1208,7 +1220,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
               </ErrorBoundary>
             </div>
 
-            <div className="flex-1 overflow-hidden bg-background">
+            <div className="oc-settings-content-panel flex-1 overflow-hidden bg-background">
               {renderDesktopContent()}
             </div>
           </>

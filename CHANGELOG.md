@@ -2,6 +2,27 @@
 
 <!-- Legacy copy for app versions up to 1.22.1, which fetch this file for their update notes. Generated from changelog/*.md while it exists; delete it after 2026-09-19 and nothing will recreate it. -->
 
+## [1.8.0] - 2026-12-04
+
+A new default look built like a game overlay menu, seasonal touches, a Swarm team preset, a Memory page with pinning, and Automations you can set up from a chat. Autonomy Lab and Research Lab are gone.
+
+### New
+
+- **New default look:** Flat panels, small uppercase captions and icon rows with a neutral selected pill, set in Noto Sans. Settings opens as two floating panels: a nav panel with the Spleen brand and the page beside it. The old look stays available as "Spleen Classic" in Appearance
+- **Seasonal touches:** Snow and a snow cap on the composer in winter, plus effects for New Year, Valentine's, spring, autumn and Halloween. Effects follow the date and your hemisphere and stop under reduced motion. Turn them off in Settings › Appearance
+- **Swarm:** A new default team preset with a Lead, Researcher, Engineer and Verifier. AI Teams now has its own page in the sidebar
+- **Memory page:** Settings › Memory lists what the agent remembers about you and about each project. Pin an entry to keep it exactly as it is; the agent and memory clean-ups leave pinned entries alone
+- **Automations:** Scheduled tasks are now called Automations and have their own sidebar page. "Set up in chat" lets the agent create an automation for you
+
+### Improvements
+
+- **Computer Use:** Moved out of the old lab into its own page
+- **Dropdowns:** Option rows show a check mark on the selected option
+
+### Misc
+
+- **Autonomy Lab and Research Lab:** Removed along with their server modules
+
 ## [1.1.0] - 2026-11-22
 
 Major desktop polish and capability release adding full Desktop SSH tunneling, working multi-device LAN access, expanded 3D Obsidian spatial visuals, draggable sidebar chats, custom project agent orchestration inside AI Teams, proper UnknownCheats login & search, and refined Discord/UC iconography.
