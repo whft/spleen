@@ -1,8 +1,8 @@
 import express from 'express';
 import { asNonEmptyString, isRecord } from '../shared/guards.js';
-import { serializeComputerError } from './contract.js';
+import { COMPUTER_ERROR_CODES, createComputerError, serializeComputerError } from './contract.js';
 
-export const registerComputerUseRoutes = (app, { computerUse, requireAuthorized = null }) => {
+export const registerComputerUseRoutes = (app, { computerUse, requireAuthorized = null, isEnabled = null }) => {
   const json = express.json({ limit: '2mb' });
 
   const handle = (fn) => async (req, res) => {
@@ -26,16 +26,24 @@ export const registerComputerUseRoutes = (app, { computerUse, requireAuthorized 
     }
   };
 
+  // Routes that read or drive the desktop stay shut until the user turns Computer Use on.
+  const gated = (fn) => handle(async (req, res) => {
+    if (isEnabled && !(await isEnabled())) {
+      throw createComputerError(COMPUTER_ERROR_CODES.PERMISSION_DENIED, 'Computer use is turned off in Spleen settings', { requiresUserAction: true });
+    }
+    return fn(req, res);
+  });
+
   app.get('/api/computer-use/status', handle(async () => computerUse.getStatus()));
   app.get('/api/computer-use/capabilities', handle(async (req) => computerUse.getCapabilities({
     providerID: asNonEmptyString(req.query?.providerID),
     id: asNonEmptyString(req.query?.modelID),
   })));
-  app.get('/api/computer-use/windows', handle(async () => computerUse.listWindows()));
-  app.post('/api/computer-use/accessibility', json, handle(async (req) => computerUse.inspectAccessibility(isRecord(req.body) ? req.body : {})));
-  app.post('/api/computer-use/uia-act', json, handle(async (req) => computerUse.uiaAct(isRecord(req.body) ? req.body : {})));
-  app.post('/api/computer-use/observe', json, handle(async (req) => computerUse.observe(isRecord(req.body) ? req.body : {})));
-  app.post('/api/computer-use/act', json, handle(async (req) => computerUse.act(isRecord(req.body) ? req.body : {})));
+  app.get('/api/computer-use/windows', gated(async () => computerUse.listWindows()));
+  app.post('/api/computer-use/accessibility', json, gated(async (req) => computerUse.inspectAccessibility(isRecord(req.body) ? req.body : {})));
+  app.post('/api/computer-use/uia-act', json, gated(async (req) => computerUse.uiaAct(isRecord(req.body) ? req.body : {})));
+  app.post('/api/computer-use/observe', json, gated(async (req) => computerUse.observe(isRecord(req.body) ? req.body : {})));
+  app.post('/api/computer-use/act', json, gated(async (req) => computerUse.act(isRecord(req.body) ? req.body : {})));
   app.post('/api/computer-use/takeover', json, handle(async (req) => computerUse.takeOver(isRecord(req.body) ? req.body : {})));
   app.post('/api/computer-use/return-control', json, handle(async () => computerUse.returnControl()));
   app.post('/api/computer-use/emergency-stop', json, handle(async (req) => computerUse.emergencyStop(asNonEmptyString(req.body?.reason) || 'Emergency stop via UI')));

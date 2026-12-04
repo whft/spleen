@@ -139,13 +139,14 @@ export function ComposerSnow({ radius, text }: { radius: string; text: ComposerT
     };
 
     shakeRef.current = (kind) => {
+      if (reduced) return;
       const now = performance.now();
       if (kind === 'type' && now - lastTyped < 90) return;
       lastTyped = now;
       const factor = kind === 'send' ? 0.04 : 0.74;
       for (let i = 0; i < columns; i += 1) drift[i] *= factor;
       emit(kind === 'send' ? 22 : 5);
-      if (reduced) draw(); else start();
+      start();
     };
 
     const settle = (flake: Flake) => {

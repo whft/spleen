@@ -18,15 +18,6 @@ export const ComputerUseOverlay: React.FC = () => {
     void computerUseApi.emergencyStop('Stopped from the overlay');
   }, []);
 
-  React.useEffect(() => {
-    if (!active) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.code === 'Escape') stop();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, stop]);
-
   if (!active) return null;
 
   return (

@@ -2,6 +2,17 @@
 
 <!-- Legacy copy for app versions up to 1.22.1, which fetch this file for their update notes. Generated from changelog/*.md while it exists; delete it after 2026-09-19 and nothing will recreate it. -->
 
+## [1.9.1] - 2026-12-04
+
+The agent can no longer switch off its own safety settings, and the Computer Use switch now covers every way in.
+
+### Fixes
+
+- **Agent settings:** The agent can no longer change the Computer Use, Secret and Terminal tool switches, the permission approval modes or workflow auto-approve through the settings action. Change them yourself in Settings
+- **Computer use switch:** The desktop-reading and desktop-driving routes now refuse requests while Computer Use is off, not only the agent's tool calls
+- **Snow:** With reduced motion on, typing no longer leaves frozen specks above the composer or erases the ridge
+- **Computer use overlay:** Esc no longer stops the agent, because it only worked while Spleen had focus. Use the Stop button
+
 ## [1.9.0] - 2026-12-04
 
 Computer use is now a setting with a live overlay instead of a sidebar page, the seasonal snow falls onto your composer, and dialogs sit on a frosted backdrop.
@@ -9,7 +20,7 @@ Computer use is now a setting with a live overlay instead of a sidebar page, the
 ### New
 
 - **Computer use switch:** Turn computer use on under Spleen Tools in Settings › Sessions. It is off by default, and the agent is refused until you do. Settings › Computer use holds the permissions and status
-- **Computer use overlay:** While the agent is controlling your computer, a pill at the bottom of the window says so and has a Stop button. Esc stops it too
+- **Computer use overlay:** While the agent is controlling your computer, a pill at the bottom of the window says so and has a Stop button
 - **Snow on the composer:** In winter, snow falls onto the top edge of the composer and piles into a ridge. Typing shakes some off and sending clears most of it. Hover above the composer for a "Hide snow" button, or right-click the ridge to hide Seasonal Touches
 
 ### Improvements

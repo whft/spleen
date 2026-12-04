@@ -1,6 +1,6 @@
 {
   "name": "@spleen/sdk",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Contract for Spleen guests: manifest parse and iframe host bridge.",
   "private": false,
   "license": "MIT",

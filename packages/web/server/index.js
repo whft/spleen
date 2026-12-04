@@ -2850,6 +2850,7 @@ async function main(options = {}) {
   registerDiscordRoutes(app, { client: discordClientRuntime, gateway: discordGateway, requireAuthorized: authGuard });
   agentPlatformRuntime = bootstrapAgentPlatform(app, {
     dataDir: SPLEEN_DATA_DIR, requireAuthorized: authGuard, broadcastEvent: broadcastSpleenUiEvent, sessionService: spleenSessionService,
+    isComputerUseEnabled: async () => (await readSettingsFromDiskMigrated().catch(() => null))?.agentComputerToolEnabled === true,
   });
   const unknownCheatsStore = createUnknownCheatsStore({ filePath: path.join(SPLEEN_DATA_DIR, 'unknowncheats.json') });
   unknownCheatsStoreRuntime = unknownCheatsStore;

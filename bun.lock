@@ -90,14 +90,14 @@
     },
     "packages/desktop": {
       "name": "@spleen/desktop",
-      "version": "1.9.0",
+      "version": "1.9.1",
       "devDependencies": {
         "@tauri-apps/cli": "^2.9.1",
       },
     },
     "packages/mobile": {
       "name": "@spleen/mobile",
-      "version": "1.9.0",
+      "version": "1.9.1",
       "dependencies": {
         "@aparajita/capacitor-secure-storage": "^8.0.0",
         "@capacitor-mlkit/barcode-scanning": "^8.1.0",
@@ -118,7 +118,7 @@
     },
     "packages/sdk": {
       "name": "@spleen/sdk",
-      "version": "1.9.0",
+      "version": "1.9.1",
       "bin": {
         "spleen-guest-bundle": "./scripts/bundle-guest.ts",
         "spleen-guest-check": "./scripts/check-guest.ts",
@@ -245,7 +245,7 @@
     },
     "packages/ui": {
       "name": "@spleen/ui",
-      "version": "1.9.0",
+      "version": "1.9.1",
       "dependencies": {
         "@aparajita/capacitor-secure-storage": "^8.0.0",
         "@base-ui/react": "^1.4.0",
@@ -364,7 +364,7 @@
     },
     "packages/vscode": {
       "name": "spleen",
-      "version": "1.9.0",
+      "version": "1.9.1",
       "dependencies": {
         "@opencode/client": "2.4.4",
         "@spleen/ui": "workspace:*",
@@ -387,7 +387,7 @@
     },
     "packages/web": {
       "name": "@spleen/web",
-      "version": "1.9.0",
+      "version": "1.9.1",
       "bin": {
         "spleen": "./bin/cli.js",
       },

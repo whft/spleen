@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.9.1",
+    "date": "2026-12-04",
+    "title": "Spleen 1.9.1 — Agent safety fixes",
+    "intro": "The agent can no longer switch off its own safety settings, and the Computer Use switch now covers every way in.",
+    "app": {
+      "new": [],
+      "improvements": [],
+      "fixes": [
+        "**Agent settings:** The agent can no longer change the Computer Use, Secret and Terminal tool switches, the permission approval modes or workflow auto-approve through the settings action. Change them yourself in Settings",
+        "**Computer use switch:** The desktop-reading and desktop-driving routes now refuse requests while Computer Use is off, not only the agent's tool calls",
+        "**Snow:** With reduced motion on, typing no longer leaves frozen specks above the composer or erases the ridge",
+        "**Computer use overlay:** Esc no longer stops the agent, because it only worked while Spleen had focus. Use the Stop button"
+      ],
+      "misc": []
+    },
+    "vscode": null
+  },
+  {
     "version": "1.9.0",
     "date": "2026-12-04",
     "title": "Spleen 1.9.0 — Computer use in Settings, composer snow, frosted dialogs",
@@ -7,7 +25,7 @@
     "app": {
       "new": [
         "**Computer use switch:** Turn computer use on under Spleen Tools in Settings › Sessions. It is off by default, and the agent is refused until you do. Settings › Computer use holds the permissions and status",
-        "**Computer use overlay:** While the agent is controlling your computer, a pill at the bottom of the window says so and has a Stop button. Esc stops it too",
+        "**Computer use overlay:** While the agent is controlling your computer, a pill at the bottom of the window says so and has a Stop button",
         "**Snow on the composer:** In winter, snow falls onto the top edge of the composer and piles into a ridge. Typing shakes some off and sending clears most of it. Hover above the composer for a \"Hide snow\" button, or right-click the ridge to hide Seasonal Touches"
       ],
       "improvements": [

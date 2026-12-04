@@ -25,6 +25,12 @@ import settingsRegistry from '../opencode/settings-registry.json' with { type: '
 
 const UI_CONTROL_COMMANDS = new Set(['open_surface', 'close_surface', 'open_settings', 'close_settings', 'focus_session', 'toggle_sidebar', 'set_theme', 'notify']);
 
+// Switches and approval modes the agent must not be able to change for itself.
+const AGENT_LOCKED_SETTINGS = new Set([
+  'agentComputerToolEnabled', 'agentSecretToolEnabled', 'agentTerminalToolEnabled',
+  'permissionAutoAccept', 'permissionDefaultMode', 'agentWorkflowAutoApprove',
+]);
+
 const isSecretRegistryKey = (key, spec) => Boolean(spec?.secret || /password|token/i.test(key));
 
 const dialogAnswerSchema = z.object({ accept: z.boolean(), value: z.string().optional() });
@@ -1239,7 +1245,7 @@ export const createSpleenControlService = (dependencies) => {
         for (const key of Object.keys(changes)) {
           const spec = fields[key];
           if (!spec) throw new SpleenControlError(`Unknown setting: ${key}`, 400);
-          if (isSecretRegistryKey(key, spec) || spec.computed === true || spec.derived === true) {
+          if (AGENT_LOCKED_SETTINGS.has(key) || isSecretRegistryKey(key, spec) || spec.computed === true || spec.derived === true) {
             throw new SpleenControlError(`Setting "${key}" cannot be modified by an agent`, 403);
           }
         }

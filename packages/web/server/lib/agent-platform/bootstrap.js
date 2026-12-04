@@ -11,6 +11,7 @@ export const bootstrapAgentPlatform = (app, {
   requireAuthorized = null,
   broadcastEvent = null,
   sessionService = null,
+  isComputerUseEnabled = null,
 } = {}) => {
   const memfsStore = createMemFsStore({ dbPath: path.join(dataDir, 'memory.sqlite3') });
   const memoryCurator = createMemoryCurator({ memfsStore });
@@ -23,7 +24,7 @@ export const bootstrapAgentPlatform = (app, {
   });
   computerUse.reconcileOnStartup();
 
-  registerComputerUseRoutes(app, { computerUse, requireAuthorized });
+  registerComputerUseRoutes(app, { computerUse, requireAuthorized, isEnabled: isComputerUseEnabled });
   const sessionImportService = createSessionImportService({
     dbPath: path.join(dataDir, 'session-imports.sqlite3'),
     sessionService,

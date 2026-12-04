@@ -2383,6 +2383,11 @@ describe('agent settings, ui control, recovery, and team control actions', () =>
       .rejects.toMatchObject({ statusCode: 403 });
     expect(persisted).toHaveLength(0);
 
+    for (const key of ['agentComputerToolEnabled', 'permissionAutoAccept', 'permissionDefaultMode']) {
+      await expect(service.execute('settings.update', { changes: { [key]: true } })).rejects.toMatchObject({ statusCode: 403 });
+    }
+    expect(persisted).toHaveLength(0);
+
     const updateRes = await service.execute('settings.update', { changes: { themeId: 'spleen-light' } });
     expect(updateRes.updated).toEqual(['themeId']);
     expect(persisted).toEqual([{ themeId: 'spleen-light' }]);
