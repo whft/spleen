@@ -4,6 +4,7 @@ import {
   resolvePosixPtyLaunch,
   stripAppImageArgv0Leak,
   stripAppImageLauncherEnv,
+  withoutDesktopBridge,
 } from './inherited-env.js';
 
 describe('stripAppImageArgv0Leak', () => {
@@ -119,5 +120,12 @@ describe('resolvePosixPtyLaunch', () => {
       executable: '/bin/zsh',
       args: ['-l'],
     });
+  });
+});
+
+describe('withoutDesktopBridge', () => {
+  it('removes the bridge address and token and keeps the rest', () => {
+    const env = { PATH: '/usr/bin', SPLEEN_DESKTOP_BRIDGE_URL: 'http://127.0.0.1:1', SPLEEN_DESKTOP_BRIDGE_TOKEN: 'secret' };
+    expect(withoutDesktopBridge(env)).toEqual({ PATH: '/usr/bin' });
   });
 });

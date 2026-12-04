@@ -2,7 +2,7 @@ import { readOpenCodeInfo, readExternalOpenCodeVersion, isSupportedOpenCodeVersi
 import { spawn, spawnSync } from 'node:child_process';
 import { accessSync, constants as fsConstants, statSync } from 'node:fs';
 import net from 'node:net';
-import { stripAppImageArgv0Leak, stripAppImageLauncherEnv } from '../inherited-env.js';
+import { stripAppImageArgv0Leak, stripAppImageLauncherEnv, withoutDesktopBridge } from '../inherited-env.js';
 import { assignInjectedEnv } from '../injected-env.js';
 import { registerManagedProcess, unregisterManagedProcess, reapOrphanedProcesses } from './managed-process-registry.js';
 import { hasChildProcessExited, stopOpenCodeByClosingStdin, waitForChildProcessClose } from './managed-process-stop.js';
@@ -732,7 +732,7 @@ export const createOpenCodeLifecycleRuntime = (deps) => {
       console.warn('[OpenCode] V1 session migration top-up failed:', error instanceof Error ? error.message : error);
     }
 
-    const processEnv = stripAppImageLauncherEnv(stripAppImageArgv0Leak(applyProviderEnvAliases(assignInjectedEnv(
+    const processEnv = withoutDesktopBridge(stripAppImageLauncherEnv(stripAppImageArgv0Leak(applyProviderEnvAliases(assignInjectedEnv(
       { ...inheritedEnv },
       {
         ...managedOpenCodeEnv,
@@ -740,7 +740,7 @@ export const createOpenCodeLifecycleRuntime = (deps) => {
         OPENCODE_PASSWORD: openCodePassword,
         OPENCODE_SERVER_PASSWORD: openCodePassword,
       },
-    ))));
+    )))));
     managedProcessEnv = processEnv;
 
     let serverInstance;

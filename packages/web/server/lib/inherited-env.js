@@ -108,3 +108,15 @@ export function resolvePosixPtyLaunch(executable, args = [], variables = PTY_HOS
     args: [...variables.flatMap((name) => ['-u', name]), executable, ...args],
   };
 }
+
+/**
+ * Drops the desktop bridge address and token. Only the Spleen server talks to
+ * the desktop bridge; the agent engine's shell must not be able to call it.
+ * @param {Record<string, string | undefined>} env
+ * @returns {typeof env}
+ */
+export function withoutDesktopBridge(env) {
+  delete env.SPLEEN_DESKTOP_BRIDGE_URL;
+  delete env.SPLEEN_DESKTOP_BRIDGE_TOKEN;
+  return env;
+}
