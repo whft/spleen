@@ -20,7 +20,7 @@ describe('5-Tier MemFS Memory & Learning Curator', () => {
         tags: ['sqlite', 'storage'],
         confidence: 0.85,
         verificationStatus: 'verified',
-        sources: [{ kind: 'file', ref: 'packages/web/server/lib/autonomy/store.js' }],
+        sources: [{ kind: 'file', ref: 'packages/web/server/lib/agent-memory/memfs-store.js' }],
       });
       store1.saveMemory({
         id: sem.id,

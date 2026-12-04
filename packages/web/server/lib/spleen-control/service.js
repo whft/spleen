@@ -315,7 +315,7 @@ export const createSpleenControlService = (dependencies) => {
     teamsService = null,
     sessionRecoveryRuntime = null,
     getSessionRecoveryRuntime = null,
-    getDiscordClient = () => null, getAutonomyPlatform = () => null,
+    getDiscordClient = () => null, getAgentPlatform = () => null,
     getUnknownCheatsClient = () => null, getUnknownCheatsStore = () => null,
     agentConfigApi = null,
   } = dependencies;
@@ -1370,9 +1370,9 @@ export const createSpleenControlService = (dependencies) => {
       if (action.startsWith('discord.')) {
         return await handleDiscordControlAction(action, input, await Promise.resolve(getDiscordClient()), { contextDirectory });
       }
-      if (action.startsWith('autonomy.') || action.startsWith('memfs.') || action.startsWith('research.') || action.startsWith('computer.')) {
-        const platform = await Promise.resolve(getAutonomyPlatform());
-        if (!platform) throw new SpleenControlError('Autonomy platform is unavailable', 503);
+      if (action.startsWith('memfs.') || action.startsWith('computer.')) {
+        const platform = await Promise.resolve(getAgentPlatform());
+        if (!platform) throw new SpleenControlError('Memory and Computer Use are unavailable', 503);
         return await platform.handleControlAction(action, input, { contextDirectory, contextSessionId: options.contextSessionId });
       }
       if (action.startsWith('uc.')) {

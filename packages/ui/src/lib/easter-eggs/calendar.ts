@@ -62,6 +62,8 @@ const monthDayIn = (format: Intl.DateTimeFormat | null, date: Date): string | nu
   return month && day ? `${month}/${day}` : null;
 };
 
+export const chineseMonthDay = (date: Date): string | null => monthDayIn(formats().chinese, date);
+
 const on = (month: number, day: number) => (date: Date) => date.getMonth() === month - 1 && date.getDate() === day;
 
 const HOLIDAYS: readonly Holiday[] = [
@@ -69,7 +71,7 @@ const HOLIDAYS: readonly Holiday[] = [
   { celebration: 'halloween', startsOn: on(10, 31) },
   { celebration: 'winterHolidays', startsOn: on(12, 25) },
   { celebration: 'winterHolidays', startsOn: (date) => monthDayIn(formats().hebrew, date) === 'Kislev/25', days: 8 },
-  { celebration: 'lunarNewYear', startsOn: (date) => monthDayIn(formats().chinese, date) === '1/1' },
+  { celebration: 'lunarNewYear', startsOn: (date) => chineseMonthDay(date) === '1/1' },
   { celebration: 'eidAlFitr', startsOn: (date) => monthDayIn(formats().islamic, date) === '10/1' },
   { celebration: 'ukraineIndependence', startsOn: on(8, 24), country: 'UA' },
   { celebration: 'usIndependence', startsOn: on(7, 4), country: 'US' },
@@ -112,6 +114,8 @@ const inZones = (zone: string, names: ReadonlySet<string>, prefixes: readonly st
   names.has(zone) || prefixes.some((prefix) => zone.startsWith(prefix))
 );
 
+export const isSouthernZone = (timeZone: string): boolean => inZones(timeZone, SOUTHERN_ZONES, SOUTHERN_ZONE_PREFIXES);
+
 const countryOf = (timeZone: string): 'UA' | 'US' | null => {
   if (UKRAINE_ZONES.has(timeZone)) return 'UA';
   if (inZones(timeZone, US_ZONES, US_ZONE_PREFIXES)) return 'US';
@@ -137,7 +141,7 @@ export const celebrationOf = (
     if (holiday.country && holiday.country !== country) continue;
     if (runsAround(date, holiday)) return holiday.celebration;
   }
-  const southern = inZones(timeZone, SOUTHERN_ZONES, SOUTHERN_ZONE_PREFIXES);
+  const southern = isSouthernZone(timeZone);
   for (const season of SEASON_STARTS) {
     if (runsAround(date, { celebration: season.north, startsOn: on(season.month, 1) })) {
       return southern ? season.south : season.north;

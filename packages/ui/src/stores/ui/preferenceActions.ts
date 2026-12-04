@@ -30,6 +30,7 @@ export const createPreferenceActions: UIStoreSlice<
   | 'setFileEditorWrapLines'
   | 'setConfirmFileTreeMove'
   | 'setLayoutAnimations'
+  | 'setSeasonalEffects'
   | 'setOpenLinksInBrowserPanel'
   | 'setLiveBrowserTabLimit'
   | 'setAgentBrowserSharesLogins'
@@ -195,6 +196,10 @@ export const createPreferenceActions: UIStoreSlice<
 
   setLayoutAnimations: (value) => {
     set({ layoutAnimations: value });
+  },
+
+  setSeasonalEffects: (value) => {
+    set({ seasonalEffects: value });
   },
 
   setOpenLinksInBrowserPanel: (value) => {

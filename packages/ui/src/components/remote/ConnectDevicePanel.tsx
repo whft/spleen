@@ -14,7 +14,9 @@ export const ConnectDevicePanel: React.FC = () => {
     try {
       await navigator.clipboard.writeText(remote.activePairing.pairingUrl);
       setCopied(true);
-    } catch {}
+    } catch {
+      return;
+    }
   };
 
   return (
@@ -24,10 +26,10 @@ export const ConnectDevicePanel: React.FC = () => {
     >
       <div className="space-y-4">
         {showGuide ? (
-          <div className="om-card p-3 space-y-2">
+          <div className="oc-tile rounded-lg p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="om-badge om-badge-accent">Quick Walkthrough</span>
+                <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro font-medium text-primary">Quick Walkthrough</span>
                 <span className="typography-ui-label font-medium text-foreground">How Remote Access Works</span>
               </div>
               <Button size="xs" variant="ghost" onClick={() => setShowGuide(false)}>Hide</Button>
@@ -65,11 +67,11 @@ export const ConnectDevicePanel: React.FC = () => {
           <button
             type="button"
             onClick={() => remote.setMode('lan')}
-            className={`om-card p-3 text-left ${remote.mode === 'lan' ? 'om-nav-active border-primary/50' : ''}`}
+            className={`oc-tile rounded-lg p-3 text-start transition-colors ${remote.mode === 'lan' ? 'oc-selected' : 'hover:bg-interactive-hover'}`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="typography-ui-label font-semibold text-foreground">Local Network (Same Wi-Fi)</span>
-              <span className="om-badge om-badge-accent">Ready Out-of-Box</span>
+              <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro text-primary">Ready Out-of-Box</span>
             </div>
             <p className="mt-1 typography-micro text-muted-foreground">
               Direct encrypted LAN connection between your phone and this PC. Zero external relay or cloud dependency.
@@ -84,11 +86,11 @@ export const ConnectDevicePanel: React.FC = () => {
           <button
             type="button"
             onClick={() => remote.setMode('anywhere')}
-            className={`om-card p-3 text-left ${remote.mode === 'anywhere' ? 'om-nav-active border-primary/50' : ''}`}
+            className={`oc-tile rounded-lg p-3 text-start transition-colors ${remote.mode === 'anywhere' ? 'oc-selected' : 'hover:bg-interactive-hover'}`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="typography-ui-label font-semibold text-foreground">Access from Anywhere</span>
-              <span className="om-badge">
+              <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro text-muted-foreground">
                 {remote.relay.enabled && !remote.relay.isPlaceholder ? remote.relay.state : 'Self-Hosted Relay'}
               </span>
             </div>
@@ -99,7 +101,7 @@ export const ConnectDevicePanel: React.FC = () => {
         </div>
 
         {remote.mode === 'anywhere' && remote.relay.isPlaceholder ? (
-          <div className="om-card p-3 space-y-2 border-status-warning/40">
+          <div className="oc-tile rounded-lg p-3 space-y-2 bg-[var(--status-warning-background)]">
             <div className="typography-ui-label font-medium text-foreground">
               Configure Your Private Relay Endpoint
             </div>
@@ -120,7 +122,7 @@ export const ConnectDevicePanel: React.FC = () => {
           </div>
         ) : null}
 
-        <div className="om-panel p-4 space-y-3">
+        <div className="oc-tile rounded-lg p-4 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <Input
               value={remote.deviceLabel}
@@ -159,8 +161,8 @@ export const ConnectDevicePanel: React.FC = () => {
               ) : null}
               <div className="space-y-2 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="om-badge om-badge-accent">Single-Use · 10 min TTL</span>
-                  <span className="om-badge font-mono">Fingerprint: {remote.activePairing.fingerprint}</span>
+                  <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro text-primary">Single-Use · 10 min TTL</span>
+                  <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro font-mono">Fingerprint: {remote.activePairing.fingerprint}</span>
                 </div>
                 <p className="typography-micro text-muted-foreground">
                   Scan this QR code with Spleen Mobile or copy the pairing link to open in your phone browser. Your computer must stay awake and running while agents execute remotely.
@@ -178,7 +180,7 @@ export const ConnectDevicePanel: React.FC = () => {
           ) : null}
         </div>
 
-        <div className="om-panel p-4 space-y-2.5">
+        <div className="oc-tile rounded-lg p-4 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="typography-ui-label font-semibold text-foreground">
               Connected Devices ({remote.devices.length})
@@ -194,13 +196,13 @@ export const ConnectDevicePanel: React.FC = () => {
               {remote.devices.map((device) => (
                 <div
                   key={device.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/50 bg-background/40 px-3 py-2"
+                  className="oc-tile-inset flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="typography-ui-label font-medium text-foreground">{device.label}</span>
-                      <span className="om-badge">{device.clientKind || 'mobile'}</span>
-                      <span className="om-badge">
+                      <span className="oc-tile rounded px-1.5 py-0.5 typography-micro text-muted-foreground">{device.clientKind || 'mobile'}</span>
+                      <span className="oc-tile rounded px-1.5 py-0.5 typography-micro text-muted-foreground">
                         {device.usesRelay ? 'Private Relay' : 'Direct LAN'}
                       </span>
                     </div>

@@ -511,7 +511,7 @@ describe('user corrections', () => {
   test('rejects an empty patch', async () => {
     const { entry } = await runtime.create(PROJECT, { title: 'T', body: 'b' });
 
-    await expect(runtime.update(PROJECT, entry.id, {})).rejects.toThrow('title, body or type is required');
+    await expect(runtime.update(PROJECT, entry.id, {})).rejects.toThrow('title, body, type or pinned is required');
   });
 
   test('an unknown id is reported, not invented', async () => {
@@ -575,5 +575,38 @@ describe('dreaming state', () => {
     const state = await runtime.readDreamState(GLOBAL);
     expect(state.record).toMatchObject({ status: 'failed', error: 'timed out' });
     expect(await runtime.undoDream(GLOBAL)).toBeNull();
+  });
+});
+
+describe('pinned entries', () => {
+  const save = (title, body) => runtime.create(PROJECT, { title, body, type: 'fact' }).then((result) => result.entry);
+
+  test('pinning persists and does not count as a change to the entry', async () => {
+    const entry = await save('Build command', 'Run bun run build.');
+    const pinned = await runtime.update(PROJECT, entry.id, { pinned: true });
+    expect(pinned.entry.pinned).toBe(true);
+    expect(pinned.entry.updatedAt).toBe(entry.updatedAt);
+    expect((await runtime.read(PROJECT)).entries[0].pinned).toBe(true);
+
+    const unpinned = await runtime.update(PROJECT, entry.id, { pinned: false });
+    expect(unpinned.entry.pinned).toBeUndefined();
+  });
+
+  test('a pass that deleted or rewrote a pinned entry has it put back', async () => {
+    const kept = await save('Stays', 'Pinned by the user.');
+    const other = await save('Goes', 'Not pinned.');
+    await runtime.update(PROJECT, kept.id, { pinned: true });
+    const before = (await runtime.read(PROJECT)).entries;
+
+    await runtime.remove(PROJECT, kept.id);
+    await runtime.remove(PROJECT, other.id);
+    expect(await runtime.restorePinned(PROJECT, before)).toBe(1);
+
+    const titles = (await runtime.read(PROJECT)).entries.map((value) => value.title);
+    expect(titles).toEqual(['Stays']);
+
+    await runtime.update(PROJECT, kept.id, { body: 'Rewritten by a pass.' });
+    expect(await runtime.restorePinned(PROJECT, before)).toBe(1);
+    expect((await runtime.read(PROJECT)).entries[0].body).toBe('Pinned by the user.');
   });
 });

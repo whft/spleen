@@ -61,7 +61,7 @@ export const createInitialUIState = (): Pick<UIStore,
   | 'isIntegrationsCatalogOpen'
   | 'archivePageOpenCount'
   | 'isUsageStatsPageOpen'
-  | 'isAutonomyLabOpen'
+  | 'isComputerUseOpen'
   | 'isSourceBoardOpen'
   | 'isOverviewOpen'
   | 'openGuestPageId'
@@ -102,6 +102,7 @@ export const createInitialUIState = (): Pick<UIStore,
   | 'fileEditorWrapLines'
   | 'confirmFileTreeMove'
   | 'layoutAnimations'
+  | 'seasonalEffects'
   | 'openLinksInBrowserPanel'
   | 'liveBrowserTabLimit'
   | 'agentBrowserSharesLogins'
@@ -287,7 +288,7 @@ export const createInitialUIState = (): Pick<UIStore,
   isIntegrationsCatalogOpen: false,
   archivePageOpenCount: 0,
   isUsageStatsPageOpen: false,
-  isAutonomyLabOpen: false,
+  isComputerUseOpen: false,
   isSourceBoardOpen: false,
   isOverviewOpen: false,
   openGuestPageId: null,
@@ -328,6 +329,7 @@ export const createInitialUIState = (): Pick<UIStore,
   fileEditorWrapLines: true,
   confirmFileTreeMove: true,
   layoutAnimations: true,
+  seasonalEffects: true,
   openLinksInBrowserPanel: false,
   liveBrowserTabLimit: LIVE_BROWSER_TABS_DEFAULT,
   agentBrowserSharesLogins: false,

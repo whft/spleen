@@ -201,7 +201,7 @@ const ALL_PARAMETER_PROPERTIES = {
   level: { type: 'string', enum: ['info', 'success', 'warning', 'error'], description: 'ui.control notify: toast level' },
   teamId: { type: 'string', description: 'team.*: AI Team id' },
   teamGoal: { type: 'string', description: 'team.create: overall objective for the AI Team' },
-  preset: { type: 'string', enum: ['full-stack', 'research-build', 'bug-hunt', 'multi-review', 'autonomous-lab', 'custom'], description: 'team.create: built-in role preset' },
+  preset: { type: 'string', enum: ['full-stack', 'research-build', 'bug-hunt', 'multi-review', 'swarm', 'custom'], description: 'team.create: built-in role preset' },
   members: { type: 'array', items: { type: 'object' }, description: 'team.create: optional custom member definitions [{ name, role, model, agent, description }]' },
   memberId: { type: 'string', description: 'team.removeMember: member id to remove' },
   memberRole: { type: 'string', description: 'team.addMember: specialist role name (e.g. frontend, backend, reviewer, qa)' },
@@ -421,8 +421,8 @@ export const managedPermissionRules = ({ includeWorkflow = false } = {}) => (
   includeWorkflow ? [{ action: WORKFLOW_ANSWER_TOOL, resource: '*', effect: 'deny' }] : []
 );
 
-const CONTROL_TOOL_DESCRIPTION = "Spleen projects, sessions, settings, UI control, Autonomy Lab, MemFS, Research Library, AI Teams, agents, recovery, Discord and UnknownCheats. One action per call; projectId or directory scope it, default this session's directory. "
-  + "When asked to run autonomously or keep working in this chat, call autonomy.create (defaults to THIS chat session; use team.* only when multi-agent parallelism is asked). Persist verified knowledge with memfs.*, index/search docs with research.*, drive UI (ui.control), stop/recover sessions (session.stop, recovery.*), link sessions (chat.*), manage agents (agent.*), use Discord (discord.*) and UnknownCheats (uc.*). "
+const CONTROL_TOOL_DESCRIPTION = "Spleen projects, sessions, settings, UI control, MemFS, Computer Use, AI Teams, agents, recovery, Discord and UnknownCheats. One action per call; projectId or directory scope it, default this session's directory. "
+  + "Use team.* only when multi-agent parallelism is asked. Persist verified knowledge with memfs.*, drive the desktop with computer.*, drive UI (ui.control), stop/recover sessions (session.stop, recovery.*), link sessions (chat.*), manage agents (agent.*), use Discord (discord.*) and UnknownCheats (uc.*). "
   + "A session you create, send to or fork belongs to the user, who follows and talks to it. Dispatch one when the user asks, even for work related to yours, with any agent, optionally in a new worktree. A session you start to get work done and collect its answer takes ownWork, also when the user told you to delegate; smaller pieces go to the subagent tool. A dispatch returns at once; returnResult brings its final answer back here as a message. session.send always starts a new prompt. "
   + "session.moveToWorktree moves this session into a new worktree on a new branch from the default branch, taking the changed files you name in carry. It can help when the checkout looks busy: someone's pull request branch, uncommitted changes, another session here, a branch changed between your messages. Whether that fits depends on how the user works: ask, unless the request already calls for separate work, such as a pull request of its own. Unlike git worktree add, the session moves along and the branch starts from the default branch. "
   + "Cannot delete sessions/worktrees or read/modify secret settings.";

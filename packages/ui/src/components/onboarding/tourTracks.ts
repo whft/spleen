@@ -1,4 +1,4 @@
-export type TourTrackId = 'essentials' | 'autonomy' | 'computer-use' | 'remote-access' | 'session-import';
+export type TourTrackId = 'essentials' | 'computer-use' | 'remote-access' | 'session-import';
 
 export type TourStep = {
   id: string;
@@ -31,8 +31,8 @@ export const TOUR_TRACKS: readonly TourTrack[] = [
       },
       {
         id: 'composer-slash',
-        title: 'Composer & Control Commands',
-        description: 'Type normal prompts or use persistent control-plane slash commands: /goal, /loop, /autonomous, /status, /pause, /resume, /stop, and /swarm.',
+        title: 'Composer & Slash Commands',
+        description: 'Type normal prompts or use slash commands such as /compact, /fork, /undo, and /import.',
         targetSelector: '[data-composer-bound], .oc-composer-surface',
         actionHint: 'Try typing / in the composer to open command autocomplete.',
       },
@@ -50,48 +50,14 @@ export const TOUR_TRACKS: readonly TourTrack[] = [
         targetSelector: 'header',
       },
       {
-        id: 'autonomy-lab',
-        title: 'Autonomy, Swarms & Computer Use',
-        description: 'Open Autonomy & Research Lab to monitor finite goals, ongoing loops, multi-agent Swarms, 5-tier MemFS memory, and Windows Computer Use.',
-        actionHint: 'Open Autonomy Lab anytime from the header or via /goal and /autonomous.',
+        id: 'computer-use-page',
+        title: 'Computer Use',
+        description: 'Open the Computer Use page from the sidebar to watch, permit, take over, or stop Windows desktop control.',
       },
       {
         id: 'settings-replay',
         title: 'Settings, Themes & Tutorials',
         description: 'Customize Midnight Glass dark/light themes, providers, remote Private Relay, or replay any tutorial anytime from Settings.',
-      },
-    ],
-  },
-  {
-    id: 'autonomy',
-    title: 'Autonomous Agents & Swarms',
-    subtitle: 'Run persistent /goal, /loop, /autonomous, and multi-agent Swarms.',
-    steps: [
-      {
-        id: 'auto-goal',
-        title: 'Finite Goals (/goal)',
-        description: 'Use /goal <objective> to pursue a verified finish line. Spleen continues across turns, compaction, and restarts until verification passes.',
-        targetSelector: '.oc-composer-surface',
-      },
-      {
-        id: 'auto-loop',
-        title: 'Durable Schedules (/loop)',
-        description: 'Use /loop 15m <instructions> or /loop 1h <instructions> to run recurring work with overlap prevention and missed-run policies.',
-      },
-      {
-        id: 'auto-ongoing',
-        title: 'Ongoing Responsibility (/autonomous)',
-        description: 'Ongoing objectives run with unlimited turns, sleep intelligently when idle, and replan automatically instead of spamming Continue.',
-      },
-      {
-        id: 'auto-operator',
-        title: 'Talk Without Interrupting',
-        description: 'Use /status to read durable progress or /redirect <instruction> to steer work at the next safe checkpoint without cancelling active tasks.',
-      },
-      {
-        id: 'auto-recovery',
-        title: 'Usage-Limit Continuity & Swarms',
-        description: 'Rate limits park work cleanly without burning retries and resume automatically after reset. Use /swarm <goal> for parallel multi-agent DAGs.',
       },
     ],
   },
@@ -108,12 +74,12 @@ export const TOUR_TRACKS: readonly TourTrack[] = [
       {
         id: 'cu-permissions',
         title: 'Scoped Permissions',
-        description: 'Reversible observations and consequential actions (submitting forms, clipboard writes, uploads) are separated. Grant or deny each permission in Autonomy Lab → Computer Use.',
+        description: 'Reversible observations and consequential actions (submitting forms, clipboard writes, uploads) are separated. Grant or deny each permission on the Computer Use page.',
       },
       {
         id: 'cu-takeover',
         title: 'Take Over & Return Control',
-        description: 'Take Over immediately suspends synthetic input so you can step in manually without losing the active objective. Return Control captures a fresh observation.',
+        description: 'Take Over immediately suspends synthetic input so you can step in manually without cancelling the running work. Return Control captures a fresh observation.',
       },
       {
         id: 'cu-estop',
@@ -140,7 +106,7 @@ export const TOUR_TRACKS: readonly TourTrack[] = [
       {
         id: 'remote-revoke',
         title: 'Live Device Management & Revocation',
-        description: 'Desktop and phone share the same authoritative runtime state. Monitor autonomous goals, approve actions, or revoke any paired device in one click.',
+        description: 'Desktop and phone share the same authoritative runtime state. Monitor sessions, approve actions, or revoke any paired device in one click.',
       },
     ],
   },

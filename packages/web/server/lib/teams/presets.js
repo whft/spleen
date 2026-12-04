@@ -11,15 +11,11 @@ export const TEAM_PRESETS = Object.freeze({
     { name: 'Builder', role: 'builder', description: 'Applies focused code changes cleanly.' },
     { name: 'Verifier', role: 'verifier', description: 'Runs test suites, type-checks, and validates behavior.' },
   ],
-  'autonomous-lab': [
-    { name: 'Supervisor', role: 'supervisor', description: 'Decomposes objectives, manages priorities, budgets, replanning, and delegation.' },
-    { name: 'Researcher', role: 'researcher', description: 'Discovers sources, retrieves cited documentation, and resolves contradictions.' },
-    { name: 'Code Analyst', role: 'code-analyst', description: 'Maps codebase architecture, invariants, and change impact.' },
-    { name: 'Static Analyst', role: 'static-analyst', description: 'Interprets authorized static-analysis exports with strict build provenance.' },
-    { name: 'Engineer', role: 'engineer', description: 'Implements maintainable code fixes and features in isolated worktrees.' },
-    { name: 'Tester', role: 'tester', description: 'Writes and runs automated unit, integration, and regression tests.' },
-    { name: 'Validator', role: 'validator', description: 'Independently verifies acceptance criteria, diffs, and build evidence.' },
-    { name: 'Memory Curator', role: 'memory-curator', description: 'Consolidates verified discoveries, flags stale claims, and tests procedural skills.' },
+  swarm: [
+    { name: 'Swarm Lead', role: 'lead', description: 'Decomposes objectives, manages parallel tasks, and aggregates verified results.' },
+    { name: 'Researcher', role: 'researcher', description: 'Investigates codebases, APIs, and constraints with evidence.' },
+    { name: 'Engineer', role: 'engineer', description: 'Implements targeted changes in isolated worktrees.' },
+    { name: 'Verifier', role: 'verifier', description: 'Runs tests, checks regressions, and validates acceptance criteria.' },
   ],
   'bug-hunt': [
     { name: 'Lead', role: 'lead', description: 'Coordinates reproduction and sign-off.' },

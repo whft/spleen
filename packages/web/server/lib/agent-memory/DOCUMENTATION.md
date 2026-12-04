@@ -270,15 +270,15 @@ the write as failed.
 
 Alongside the JSON project/global store, Spleen runs a SQLite FTS5 five-tier
 memory subsystem (`working`, `episodic`, `semantic`, `procedural`, `archive`)
-used by the autonomous harness, research runner, and Memory Inspector:
+used by the `spleen` tool's `memfs.*` actions and the `/api/memory-v2` routes:
 
 - **Provenance (`originClass` and `sessionKind`)**: Every entry records
   `originClass` (`owner | agent | untrusted | system`) and `sessionKind`
-  (`interactive | autonomous | recovery | subagent | research`). Entries marked
+  (`interactive | scheduled | subagent | team`). Entries marked
   `untrusted` or flagged by prompt-injection detection are quarantined from
   core `semantic`/`procedural` promotion (`verificationStatus = 'quarantined'`).
 - **Recall-loop prevention (`<spleen-recalled-context>`)**: Recalled memories
-  injected into autonomous prompts are wrapped in `<spleen-recalled-context>`
+  injected into prompts are wrapped in `<spleen-recalled-context>`
   blocks. Both `memfs-store.js` and `curator.js` strip those blocks before
   indexing or extracting facts so recalled memories never re-ingest themselves.
 - **Supersession (`supersessionKey`)**: Writing a newer fact with the same
@@ -292,3 +292,9 @@ used by the autonomous harness, research runner, and Memory Inspector:
   recurring verified `episodic` insights (`>= minEpisodicSupport` episodes and
   `confidence >= minConfidence`, excluding `untrusted` origins) into durable
   `semantic` facts while archiving stale working scratchpads.
+
+## Pinned entries
+
+An entry the user pins (`pinned: true`, set through `PATCH /api/agent-memory/:id`) is theirs to keep as written. The `spleen_memory` tool refuses to rewrite or delete it, and a dreaming pass has any pinned entry it deleted or rewrote put back (`restorePinned`) before the pass is recorded. Pinning does not change `updatedAt`, so it never shows as "new" or "changed" in the panel. Only the user unpins.
+
+The `memfs.*` tools and `/api/memory-v2` (`memfs-store.js`, SQLite with version history, rollback, curation) are a second, agent-side store. The memory panel and the Memory settings page show the store described above, not memfs.

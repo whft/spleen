@@ -39,7 +39,7 @@ export const SettingsSidebarItem: React.FC<SettingsSidebarItemProps> = ({
 }) => {
   const hasActions = actions && actions.length > 0;
   const rowClassName = cn(
-    'group relative flex items-center rounded-md px-1.5 py-0.5 transition-all duration-200',
+    'oc-sidebar-nav-row group relative flex items-center rounded-md px-1.5 py-0.5 transition-all duration-200',
     selected
       ? 'oc-selected'
       : 'hover:bg-interactive-hover',

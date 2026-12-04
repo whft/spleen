@@ -1,10 +1,10 @@
 import React from 'react';
 import {
-  autonomyLabApi,
+  computerUseApi,
   type ComputerObservation,
   type ComputerUiaNode,
   type ComputerUseStatus,
-} from '@/lib/autonomy/api';
+} from '@/lib/computer-use/api';
 
 const PERMISSION_KEYS = [
   { key: 'observe_screen', label: 'Observe Screen' },
@@ -62,7 +62,7 @@ export const ComputerUsePanel: React.FC<ComputerUsePanelProps> = ({ status, onRe
               type="button"
               disabled={busy || !status?.available}
               onClick={() => void runAction(async () => {
-                const obs = await autonomyLabApi.observeComputer({ includeImage: true, maxWidth: 1024 });
+                const obs = await computerUseApi.observe({ includeImage: true, maxWidth: 1024 });
                 setObservation(obs);
               })}
               className="rounded-md border border-border bg-background px-2.5 py-1 typography-micro font-medium hover:bg-interactive-hover/50 disabled:opacity-50"
@@ -73,7 +73,7 @@ export const ComputerUsePanel: React.FC<ComputerUsePanelProps> = ({ status, onRe
               type="button"
               disabled={busy || !status?.available}
               onClick={() => void runAction(async () => {
-                const tree = await autonomyLabApi.inspectComputerAccessibility({ maxDepth: 4, maxNodes: 60 });
+                const tree = await computerUseApi.inspectAccessibility({ maxDepth: 4, maxNodes: 60 });
                 setUiaNodes(tree.nodes ?? []);
               })}
               className="rounded-md border border-border bg-background px-2.5 py-1 typography-micro font-medium hover:bg-interactive-hover/50 disabled:opacity-50"
@@ -84,7 +84,7 @@ export const ComputerUsePanel: React.FC<ComputerUsePanelProps> = ({ status, onRe
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void runAction(async () => { await autonomyLabApi.computerUseReturnControl(); })}
+                onClick={() => void runAction(async () => { await computerUseApi.returnControl(); })}
                 className="rounded-md bg-primary px-2.5 py-1 typography-micro font-medium text-primary-foreground"
               >
                 Return Control
@@ -93,7 +93,7 @@ export const ComputerUsePanel: React.FC<ComputerUsePanelProps> = ({ status, onRe
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void runAction(async () => { await autonomyLabApi.computerUseTakeOver(); })}
+                onClick={() => void runAction(async () => { await computerUseApi.takeOver(); })}
                 className="rounded-md border border-border bg-background px-2.5 py-1 typography-micro font-medium hover:bg-interactive-hover/50"
               >
                 Take Over
@@ -102,7 +102,7 @@ export const ComputerUsePanel: React.FC<ComputerUsePanelProps> = ({ status, onRe
             <button
               type="button"
               disabled={busy}
-              onClick={() => void runAction(async () => { await autonomyLabApi.computerUseEmergencyStop(); })}
+              onClick={() => void runAction(async () => { await computerUseApi.emergencyStop(); })}
               className="rounded-md border border-destructive/40 bg-destructive/10 px-2.5 py-1 typography-micro font-medium text-destructive hover:bg-destructive/20"
             >
               Emergency Stop
@@ -205,7 +205,7 @@ export const ComputerUsePanel: React.FC<ComputerUsePanelProps> = ({ status, onRe
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => void runAction(async () => { await autonomyLabApi.setComputerUsePermission(item.key, 'allow'); })}
+                        onClick={() => void runAction(async () => { await computerUseApi.setPermission(item.key, 'allow'); })}
                         className={`rounded px-2 py-0.5 typography-micro ${dec === 'allow' ? 'bg-primary text-primary-foreground' : 'border border-border hover:bg-interactive-hover/50'}`}
                       >
                         Allow
@@ -213,7 +213,7 @@ export const ComputerUsePanel: React.FC<ComputerUsePanelProps> = ({ status, onRe
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => void runAction(async () => { await autonomyLabApi.setComputerUsePermission(item.key, 'deny'); })}
+                        onClick={() => void runAction(async () => { await computerUseApi.setPermission(item.key, 'deny'); })}
                         className={`rounded px-2 py-0.5 typography-micro ${dec === 'deny' ? 'bg-destructive text-destructive-foreground' : 'border border-border hover:bg-interactive-hover/50'}`}
                       >
                         Deny

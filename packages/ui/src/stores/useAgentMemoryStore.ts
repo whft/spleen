@@ -30,7 +30,7 @@ interface AgentMemoryState {
   saveEntry: (
     scope: AgentMemoryScope,
     memoryId: string,
-    patch: { title?: string; body?: string },
+    patch: { title?: string; body?: string; pinned?: boolean },
   ) => Promise<boolean>;
   deleteEntry: (scope: AgentMemoryScope, memoryId: string, projectPath?: string | null) => Promise<boolean>;
   undoDream: (scope: AgentMemoryScope, projectPath: string | null) => Promise<boolean>;

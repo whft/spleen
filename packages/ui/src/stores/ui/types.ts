@@ -150,7 +150,7 @@ export interface UIStore {
   isIntegrationsCatalogOpen: boolean;
   archivePageOpenCount: number;
   isUsageStatsPageOpen: boolean;
-  isAutonomyLabOpen: boolean;
+  isComputerUseOpen: boolean;
   isSourceBoardOpen: boolean;
   isOverviewOpen: boolean;
   openGuestPageId: string | null;
@@ -192,6 +192,7 @@ export interface UIStore {
   fileEditorWrapLines: boolean;
   confirmFileTreeMove: boolean;
   layoutAnimations: boolean;
+  seasonalEffects: boolean;
   openLinksInBrowserPanel: boolean;
   liveBrowserTabLimit: number;
   agentBrowserSharesLogins: boolean;
@@ -409,7 +410,7 @@ export interface UIStore {
   setArchivePageOpen: (open: boolean) => void;
   setIntegrationsCatalogOpen: (open: boolean) => void;
   setUsageStatsPageOpen: (open: boolean) => void;
-  setAutonomyLabOpen: (open: boolean) => void;
+  setComputerUseOpen: (open: boolean) => void;
   setSourceBoardOpen: (open: boolean) => void;
   setOverviewOpen: (open: boolean) => void;
   setOpenGuestPage: (id: string | null) => void;
@@ -454,6 +455,7 @@ export interface UIStore {
   setFileEditorWrapLines: (value: boolean) => void;
   setConfirmFileTreeMove: (value: boolean) => void;
   setLayoutAnimations: (value: boolean) => void;
+  setSeasonalEffects: (value: boolean) => void;
   setOpenLinksInBrowserPanel: (value: boolean) => void;
   setLiveBrowserTabLimit: (value: number) => void;
   setAgentBrowserSharesLogins: (value: boolean) => void;

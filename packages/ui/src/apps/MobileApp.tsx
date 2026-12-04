@@ -140,6 +140,7 @@ const MOBILE_SETTINGS_PAGES = [
   'web-search',
   'usage',
   'voice',
+  'memory',
   'integrations',
   'extensions',
   'about',

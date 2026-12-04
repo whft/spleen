@@ -114,12 +114,16 @@ export const registerAgentMemoryRoutes = (app, dependencies) => {
     if (body.type !== undefined && !MEMORY_TYPES.has(body.type)) {
       return res.status(400).json({ error: 'type must be fact, preference, or reference' });
     }
+    if (body.pinned !== undefined && typeof body.pinned !== 'boolean') {
+      return res.status(400).json({ error: 'pinned must be a boolean' });
+    }
 
     try {
       const result = await agentMemoryRuntime.update(target, req.params.memoryId, {
         ...(body.title !== undefined ? { title: body.title } : {}),
         ...(body.body !== undefined ? { body: body.body } : {}),
         ...(body.type !== undefined ? { type: body.type } : {}),
+        ...(body.pinned !== undefined ? { pinned: body.pinned } : {}),
       });
       if (!result) {
         return res.status(404).json({ error: 'Memory not found' });

@@ -3,7 +3,7 @@
 [![GitHub release](https://img.shields.io/github/v/release/whft/spleen?style=flat&labelColor=05080F&color=4F7DFF)](https://github.com/whft/spleen/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4F7DFF?style=flat&labelColor=05080F)](LICENSE)
 
-**Spleen is a native Tauri 2 persistent autonomous AI workspace built on [OpenCode](https://opencode.ai) — featuring long-running goals & multi-agent Swarms, native Windows Computer Use (`IUIAutomation` + Win32), external AI session imports (Claude Code, Codex CLI, Copilot CLI, Gemini CLI), automatic usage-limit recovery, and encrypted remote phone pairing.**
+**Spleen is a native Tauri 2 AI workspace built on [OpenCode](https://opencode.ai) — featuring session goals & multi-agent AI Teams, native Windows Computer Use (`IUIAutomation` + Win32), external AI session imports (Claude Code, Codex CLI, Copilot CLI, Gemini CLI), automatic usage-limit recovery, and encrypted remote phone pairing.**
 
 No Electron runtime is shipped. The Windows desktop application bundles a native Rust host, compiled sidecar server, and pinned OpenCode CLI (`v2.4.4`) in a single installer.
 
@@ -17,8 +17,8 @@ No Electron runtime is shipped. The Windows desktop application bundles a native
 
 <br />
 
-#### Autonomy & Research Lab — Computer Use Control Plane
-<img src="docs/references/computer_use.png" alt="Spleen Computer Use control plane inside Autonomy & Research Lab" />
+#### Computer Use Control Plane
+<img src="docs/references/computer_use.png" alt="Spleen Computer Use control plane" />
 
 #### Live-Validated Guided Setup
 <img src="docs/references/guided_setup.png" alt="Spleen Live-Validated Guided Setup" />
@@ -29,7 +29,7 @@ No Electron runtime is shipped. The Windows desktop application bundles a native
 #### Settings & Tutorial Launchers
 <img src="docs/references/settings_general.png" alt="Spleen Settings General" />
 
-#### Light Theme (`spleen-light`)
+#### Light Theme (`frame-light`)
 <img src="docs/references/desktop_light.png" alt="Spleen Light Theme workspace" />
 
 </details>
@@ -38,14 +38,17 @@ No Electron runtime is shipped. The Windows desktop application bundles a native
 
 ## Why Spleen?
 
-### 1. Persistent Autonomous Execution & Swarms
-- **Control-Plane Slash Commands**: Drive durable background execution directly from the composer:
-  - `/goal <objective>` — start a finite objective with verification commands and completion gates
-  - `/loop 5m|30m|1h <task>` — schedule a durable recurring loop with overlap protection
-  - `/autonomous <objective>` — run an ongoing research/engineering loop with unlimited turns (`∞`) until paused or stopped
-  - `/status`, `/pause`, `/resume`, `/stop`, `/redirect`, `/swarm` — inspect live progress without interrupting active turns, steer priorities at safe checkpoints, or launch multi-agent AI Teams (**Autonomous Swarm**, **Full-Stack**, **Research & Build**, **Bug Hunt**, **Multi-Review**)
-- **Authoritative Execution Coordinator**: Deterministic per-session prompt arbitration (`user queue > recovery > active controller`), epoch-fenced cancellation (`session.interrupt` across parent and child subagents), and renewable activity-aware leases.
-- **5-Tier MemFS & Compaction Continuity**: SQLite FTS5 memory (`working`, `episodic`, `semantic`, `procedural`, `archive`) with provenance quarantine, `<spleen-recalled-context>` recall-loop guards, and durable pre-compaction checkpoints.
+### 1. Session Goals, AI Teams & Shared Coordination
+- **Authoritative Execution Coordinator**: Deterministic per-session prompt arbitration (`user queue > recovery > active controller`) and per-session epoch fencing shared by session goals, usage-limit recovery, scheduled tasks, and AI Teams.
+- **5-Tier MemFS**: SQLite FTS5 memory (`working`, `episodic`, `semantic`, `procedural`, `archive`) with provenance quarantine and `<spleen-recalled-context>` recall-loop guards, available to agents through the `spleen` tool (`memfs.*`).
+
+- **Swarm & Teams**: Start a team from the sidebar (**AI Teams**), the home screen or `/swarm <goal>`. The default **Swarm** preset runs a lead, researcher, engineer and verifier in parallel over a shared task graph and message board.
+- **Automations**: The **Automations** page (formerly Scheduled tasks) runs a prompt on a schedule. **Set up in chat** has the agent ask what should run and when, then create it.
+- **Memory**: **Settings -> Memory** lists what the agent remembers about you and about each project. **Pin** an entry to keep it exactly as it is; the agent and the automatic tidy-up cannot rewrite or delete a pinned entry.
+
+### Look & Seasonal Touches
+- **Spleen** (default, `frame-dark` / `frame-light`) is a flat, tone-based layout: rounded content panel, uppercase section captions, two-column Settings cards, Noto Sans. **Spleen Classic** (`spleen-dark` / `spleen-light`) keeps the earlier glass look and stays selectable under **Settings -> Appearance**.
+- **Seasonal effects** (on by default, **Settings -> Appearance**): snow and a snow cap on the composer in December, sparkles at New Year and Lunar New Year, hearts in February, petals in spring, leaves in autumn and embers at Halloween (hemisphere-aware). Turn them off in one setting; see `packages/ui/src/lib/seasonal/DOCUMENTATION.md` to change or remove them.
 
 ### 2. First-Class Computer Use (Semantic-First)
 - **Layered Interaction Hierarchy**:
@@ -53,7 +56,8 @@ No Electron runtime is shipped. The Windows desktop application bundles a native
   2. Browser DOM / Chrome DevTools Protocol (`browser.*`) for web apps
   3. Native Windows **UI Automation (`IUIAutomation`)** (`computer.accessibility`, `computer.uiaAct`) for inspecting and invoking real buttons, inputs, menus, and dialogs
   4. DPI-aware multi-monitor Win32 visual capture & input (`computer.observe`, `computer.act`) as fallback
-- **Safety & Human Control**: Exclusive physical-desktop input lease, scoped Allow/Deny permissions, **Take Over** / **Return Control** without losing active objectives, **Emergency Stop**, crash reconciliation (`UNCERTAIN_SIDE_EFFECT`), and honest `DESKTOP_LOCKED` / `SECURE_DESKTOP` reporting.
+- **Safety & Human Control**: Exclusive physical-desktop input lease, scoped Allow/Deny permissions, **Take Over** / **Return Control** without cancelling the agent's work, **Emergency Stop**, crash reconciliation (`UNCERTAIN_SIDE_EFFECT`), and honest `DESKTOP_LOCKED` / `SECURE_DESKTOP` reporting.
+- **Computer Use Page**: Open **Computer Use** from the sidebar to capture the screen, browse the UI Automation tree, grant or deny permissions, and take over or stop desktop control.
 
 ### 3. Import & Resume External AI Sessions
 Bring existing conversations from other coding CLIs directly into Spleen with automatic secret redaction (`sk-ant-...`, `sk-...`, `ghp_...`, `AIza...`), dry-run previews, tool-call preservation, and SQLite deduplication:
@@ -66,7 +70,7 @@ Bring existing conversations from other coding CLIs directly into Spleen with au
 Historical shell commands and detected goals are imported read-only and never auto-executed.
 
 ### 4. Automatic Usage-Limit Recovery & `$0` OpenCode Zen Pool
-- **Zero Wasted Retries**: Provider rate limits (`429`), free-tier cooldowns, and transient outages park sessions cleanly without burning retry budgets or failing objectives, resuming automatically once quota and backend readiness return.
+- **Zero Wasted Retries**: Provider rate limits (`429`), free-tier cooldowns, and transient outages park sessions cleanly without burning retry budgets or failing goals, resuming automatically once quota and backend readiness return.
 - **Verified `$0` Zen Failover**: Discovers `$0`-cost OpenCode Zen models from your live catalog (strictly excluding paid and subscription-gated pools), silently rotates blocked turns, and restores your primary model when its cooldown clears.
 
 ### 5. Remote Access & Mobile Experience
@@ -77,7 +81,7 @@ Historical shell commands and detected goals are imported read-only and never au
   - *Note: Your host computer (or hosted Spleen server) must remain awake and running while agents execute remotely.*
 
 ### 6. Interactive Onboarding & Contextual Tutorials
-- Optional First-Run Welcome (automatically suppressed for existing users), Live-Validated Guided Setup checking real runtime/provider/workspace state, and 5 modular contextual tours (**Essentials**, **Autonomous Agents & Swarms**, **Computer Use & Browser**, **Remote Access & Phone Pairing**, **Import External AI Sessions**) — all replayable anytime from **Settings -> General**.
+- Optional First-Run Welcome (automatically suppressed for existing users), Live-Validated Guided Setup checking real runtime/provider/workspace state, and 4 modular contextual tours (**Essentials**, **Computer Use & Browser**, **Remote Access & Phone Pairing**, **Import External AI Sessions**) — all replayable anytime from **Settings -> General**.
 
 ### 7. Built-In Browser, Discord & UnknownCheats Readers
 - **Interactive Preview & Browser**: Inspect running apps beside your chat and automate isolated agent browser tabs.
@@ -90,7 +94,7 @@ Historical shell commands and detected goals are imported read-only and never au
 
 | Surface | Role |
 | --- | --- |
-| **Windows Desktop** | Native Tauri 2 + WebView2 workspace with system tray persistence, automatic awake lock during autonomous runs, native Win32 + `IUIAutomation` Computer Use, and signed auto-updates |
+| **Windows Desktop** | Native Tauri 2 + WebView2 workspace with system tray persistence, an optional keep-awake lock, native Win32 + `IUIAutomation` Computer Use, and signed auto-updates |
 | **Web / PWA** | Browser workspace with installable PWA support and background notifications |
 | **VS Code** | Inline sessions beside your editor, diff review, and parallel runs |
 | **Android / iOS** | Capacitor mobile companion (`com.spleen.app`) and PWA for steering agents, monitoring goals, reviewing diffs, and reattaching terminals |
@@ -132,8 +136,6 @@ Spleen binds to `127.0.0.1` by default. Protect remote connections with Pairing 
 
 ## Documentation
 
-- [Autonomous Harness Architecture & Operations](docs/autonomous-harness.md)
-- [Autonomous Harness Guide](packages/docs/content/docs/autonomous-harness.mdx)
 - [Session Goals](packages/docs/content/docs/session-goals.mdx)
 - [Private Relay & Remote Devices](packages/docs/content/docs/private-relay.mdx)
 - [Mobile Companion & Pairing](packages/docs/content/docs/mobile.mdx)

@@ -612,6 +612,9 @@ export const createSettingsHelpers = (dependencies) => {
     if (candidate.layoutAnimations === true || candidate.layoutAnimations === false) {
       result.layoutAnimations = candidate.layoutAnimations;
     }
+    if (candidate.seasonalEffects === true || candidate.seasonalEffects === false) {
+      result.seasonalEffects = candidate.seasonalEffects;
+    }
     if (candidate.openLinksInBrowserPanel === true || candidate.openLinksInBrowserPanel === false) {
       result.openLinksInBrowserPanel = candidate.openLinksInBrowserPanel;
     }

@@ -131,6 +131,7 @@ const sanitizeEntries = (value, now, scope) => {
       createdAt,
       updatedAt: Number.isFinite(entry.updatedAt) && entry.updatedAt >= 0 ? entry.updatedAt : createdAt,
       ...(findThreatPattern(`${title}\n${body}`) ? { flagged: true } : {}),
+      ...(entry.pinned === true ? { pinned: true } : {}),
       ...(sessionId ? { sessionId } : {}),
     });
   }
@@ -309,8 +310,9 @@ export const createAgentMemoryRuntime = (deps) => {
     const hasTitle = typeof patch?.title === 'string';
     const hasBody = typeof patch?.body === 'string';
     const hasType = MEMORY_TYPES.has(patch?.type);
-    if (!hasTitle && !hasBody && !hasType) {
-      throw new Error('title, body or type is required');
+    const hasPinned = typeof patch?.pinned === 'boolean';
+    if (!hasTitle && !hasBody && !hasType && !hasPinned) {
+      throw new Error('title, body, type or pinned is required');
     }
     const title = hasTitle ? clampLength(patch.title, MEMORY_TITLE_MAX_LENGTH).trim() : null;
     if (hasBody && !bodyFitsLimit(patch.body)) {
@@ -332,8 +334,12 @@ export const createAgentMemoryRuntime = (deps) => {
         ...(hasTitle ? { title } : {}),
         ...(hasBody ? { body } : {}),
         ...(hasType ? { type: patch.type } : {}),
-        updatedAt: Date.now(),
+        updatedAt: hasTitle || hasBody || hasType ? Date.now() : existing.updatedAt,
       };
+      if (hasPinned) {
+        if (patch.pinned) updated.pinned = true;
+        else delete updated.pinned;
+      }
       delete updated.flagged;
       if (findThreatPattern(`${updated.title}\n${updated.body}`)) updated.flagged = true;
       const entries = current.entries.map((entry) => (entry.id === id ? updated : entry));
@@ -438,5 +444,29 @@ export const createAgentMemoryRuntime = (deps) => {
     });
   };
 
-  return { read, readAll, create, update, remove, resolveTarget, readDreamState, recordDream, undoDream };
+  const restorePinned = async (target, before) => {
+    const pinned = before.filter((entry) => entry.pinned === true);
+    if (pinned.length === 0) return 0;
+    const resolved = resolveTarget(target);
+    return withWriteLock(resolved.key, async () => {
+      const current = await read(target);
+      const currentById = new Map(current.entries.map((entry) => [entry.id, entry]));
+      let restored = 0;
+      const entries = current.entries.slice();
+      for (const entry of pinned) {
+        const now = currentById.get(entry.id);
+        if (!now) {
+          entries.push(entry);
+          restored += 1;
+        } else if (now.title !== entry.title || now.body !== entry.body || now.type !== entry.type) {
+          entries[entries.indexOf(now)] = entry;
+          restored += 1;
+        }
+      }
+      if (restored > 0) await write(resolved, entries.sort((a, b) => b.updatedAt - a.updatedAt).slice(0, limitForScope(resolved.scope)));
+      return restored;
+    });
+  };
+
+  return { read, readAll, create, update, remove, resolveTarget, readDreamState, recordDream, undoDream, restorePinned };
 };

@@ -42,3 +42,5 @@ Confetti, the New Year salute and Halloween candy take theme colours, because th
 ### Why the time zone decides the country and the hemisphere
 
 The time zone is the one location hint the app already has on every runtime, without a permission prompt or a network call. It is wrong for someone travelling or on a zone set by hand, and for those the cost is one wrong burst of confetti. A table of zones covers only the countries and hemisphere that need it. A zone missing from the southern table counts as northern; that is right for most of the world and costs a southern viewer one burst of the wrong season.
+
+Seasonal background effects (snow, hearts, leaves) have their own table and removal steps: see `lib/seasonal/DOCUMENTATION.md`.

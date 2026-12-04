@@ -113,14 +113,6 @@ export const createComputerUseRuntime = ({
     return activeLease;
   };
 
-  const releaseLeaseForObjective = (objectiveId, reason = 'released') => {
-    if (activeLease && activeLease.objectiveId === objectiveId) {
-      activeLease = null;
-      generation += 1;
-      emit('computer:lease-released', { objectiveId, reason, generation });
-    }
-  };
-
   const releaseLeaseForSession = (sessionId, reason = 'released') => {
     if (activeLease && activeLease.ownerSessionId === sessionId) {
       activeLease = null;
@@ -180,7 +172,7 @@ export const createComputerUseRuntime = ({
     if (riskClass === 'consequential' || permission === 'external_side_effect' || permission === 'clipboard_write' || permission === 'file_upload') {
       throw createComputerError(
         COMPUTER_ERROR_CODES.PERMISSION_DENIED,
-        `Explicit approval required for "${permission}" (${riskClass} action). Grant permission in Autonomy Lab or Computer Use panel.`,
+        `Explicit approval required for "${permission}" (${riskClass} action). Grant permission on the Computer Use page.`,
         { requiresUserAction: true, details: { permission, scopeKey, riskClass } },
       );
     }
@@ -427,7 +419,6 @@ export const createComputerUseRuntime = ({
       return callDesktopBridge('/clipboard', { operation: 'write', text: String(text ?? '') });
     },
     acquireInputLease,
-    releaseLeaseForObjective,
     releaseLeaseForSession,
     takeOver,
     returnControl,

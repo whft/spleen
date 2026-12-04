@@ -1,4 +1,5 @@
 import type { useI18n } from '@/lib/i18n';
+import { ComposerSeasonEdge } from './ComposerSeasonEdge';
 import type { useComposerSessionScope } from './useComposerSessionScope';
 import type { useComposerSessionLifecycle } from './useComposerSessionLifecycle';
 import type { useComposerSendAvailability } from './useComposerSendAvailability';
@@ -414,6 +415,7 @@ export function renderComposerForm({
                     onDrop={handleDrop}
                     onDragEnd={handleDragEnd}
                 >
+                    <ComposerSeasonEdge radius={chatInputRadius} />
                     {isDragging && (
                         <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/90 rounded-xl">
                             <div className="text-center">

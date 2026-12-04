@@ -66,7 +66,9 @@ const readStored = (): StoredOnboarding => {
 const writeStored = (next: StoredOnboarding) => {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {}
+  } catch {
+    return;
+  }
 };
 
 const initial = readStored();

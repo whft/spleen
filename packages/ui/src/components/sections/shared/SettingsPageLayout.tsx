@@ -54,7 +54,7 @@ export const SettingsPageLayout: React.FC<SettingsPageLayoutProps> = ({
     >
       <div
         className={cn(
-          'mx-auto max-w-[840px] space-y-0 px-4 py-5 @md:px-6 @3xl:px-12 @3xl:py-9',
+          'oc-settings-page mx-auto max-w-[840px] space-y-0 px-4 py-5 @md:px-6 @3xl:px-12 @3xl:py-9',
           fillHeight && 'flex w-full flex-1 flex-col',
           '[&>section:first-of-type]:border-t-0 [&>section:first-of-type]:pt-0',
           className

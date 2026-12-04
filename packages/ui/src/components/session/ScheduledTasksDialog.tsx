@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
+import { AutomationSetupButton } from './AutomationSetupButton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from '@/components/ui';
@@ -769,6 +770,7 @@ export function ScheduledTasksView({ layout, onLeave }: {
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex items-center px-6 pt-3">
                 {newTaskButton()}
+                <AutomationSetupButton projectPath={selectedProject?.path ?? activeProject?.path} onStarted={() => onLeave('session')} />
               </div>
               <ScrollableOverlay outerClassName="min-h-0 flex-1" className="px-6 py-4" disableHorizontal>
                 <div className="mx-auto w-full max-w-3xl">

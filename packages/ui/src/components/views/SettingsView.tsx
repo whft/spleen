@@ -39,6 +39,7 @@ import { RemoteInstancesPage } from '@/components/sections/remote-instances/Remo
 import { ProvidersPage } from '@/components/sections/providers/ProvidersPage';
 import { UsageSidebar } from '@/components/sections/usage/UsageSidebar';
 import { UsagePage } from '@/components/sections/usage/UsagePage';
+import { MemoryPage } from '@/components/sections/memory/MemoryPage';
 import { MagicPromptsSidebar } from '@/components/sections/magic-prompts/MagicPromptsSidebar';
 import { MagicPromptsPage } from '@/components/sections/magic-prompts/MagicPromptsPage';
 import { SnippetsSidebar } from '@/components/sections/snippets/SnippetsSidebar';
@@ -137,6 +138,7 @@ const pageOrder: SettingsPageSlug[] = [
   'integrations',
   'extensions',
   'usage',
+  'memory',
   'about',
   // 'projects' group — Workspace
   'projects',
@@ -683,6 +685,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
         return <WebSearchPage />;
       case 'usage':
         return <UsagePage />;
+      case 'memory':
+        return <MemoryPage />;
       case 'about':
         return (
           <SettingsPageLayout title={t('settings.page.about.title')} showSaveStatus={false} namedBySidebar>
@@ -968,7 +972,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
                     // Desktop captions read like the sessions sidebar's: a muted
                     // word at the row's size. The phone keeps its uppercase captions.
                     className={cn(
-                      'px-3 pb-1 text-muted-foreground sm:px-2 sm:pb-0.5',
+                      'oc-group-label px-3 pb-1 text-muted-foreground sm:px-2 sm:pb-0.5',
                       isMobile ? 'typography-micro font-semibold uppercase tracking-wide' : 'typography-ui-label font-medium',
                       groupIndex === 0 ? 'pt-1' : 'pt-4 sm:pt-3',
                     )}
@@ -991,17 +995,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
                             onClick={() => openPage(page.slug)}
                             aria-current={selected ? 'page' : undefined}
                             className={cn(
-                              'flex h-11 w-full items-center gap-2.5 rounded-[10px] px-3 overflow-hidden transition-colors duration-150 sm:h-8 sm:gap-2 sm:px-2.5',
+                              'oc-sidebar-nav-row flex h-11 w-full items-center gap-2.5 rounded-[10px] px-3 overflow-hidden transition-colors duration-150 sm:h-8 sm:gap-2 sm:px-2.5',
                               selected
                                 ? 'oc-selected text-foreground'
                                 : 'text-muted-foreground hover:bg-interactive-hover hover:text-foreground'
                             )}
                           >
                             {page.slug === 'mcp'
-                              ? <McpIcon className="h-[18px] w-[18px] shrink-0 sm:h-4 sm:w-4" />
-                              : <Icon name={iconName!} className="h-[18px] w-[18px] shrink-0 sm:h-4 sm:w-4" />}
+                              ? <McpIcon className="oc-sidebar-nav-icon h-[18px] w-[18px] shrink-0 sm:h-4 sm:w-4" />
+                              : <Icon name={iconName!} className="oc-sidebar-nav-icon h-[18px] w-[18px] shrink-0 sm:h-4 sm:w-4" />}
                             <span className="flex items-center gap-1.5 whitespace-nowrap overflow-hidden transition-opacity duration-150 opacity-100">
-                              <span className="typography-ui-label font-normal truncate">{getPageTitle(page.slug)}</span>
+                              <span className="oc-sidebar-nav-label typography-ui-label font-normal truncate">{getPageTitle(page.slug)}</span>
                               {page.slug === 'tunnel' && (
                                 <SettingsBadge>{t('settings.view.badge.beta')}</SettingsBadge>
                               )}

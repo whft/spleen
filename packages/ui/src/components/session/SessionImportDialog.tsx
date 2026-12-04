@@ -51,7 +51,7 @@ export const SessionImportDialog: React.FC = () => {
       <div
         role="dialog"
         aria-label="Import or Resume External AI Session"
-        className="om-glass-modal w-full max-w-3xl max-h-[86vh] flex flex-col overflow-hidden"
+        className="oc-window-corners oc-modal-shadow bg-background w-full max-w-3xl max-h-[86vh] flex flex-col overflow-hidden"
       >
         <div className="flex items-center justify-between border-b border-border/60 px-5 py-3.5">
           <div>
@@ -72,10 +72,10 @@ export const SessionImportDialog: React.FC = () => {
                 key={item.id}
                 type="button"
                 onClick={() => setProvider(item.id)}
-                className={`rounded-md border px-2.5 py-1 typography-micro font-medium transition ${
+                className={`rounded-md px-2.5 py-1 typography-micro font-medium transition-colors ${
                   provider === item.id
-                    ? 'om-nav-active border-primary/50 text-foreground'
-                    : 'border-border/50 bg-background/40 text-muted-foreground hover:text-foreground'
+                    ? 'oc-selected text-interactive-selection-foreground'
+                    : 'oc-tile text-muted-foreground hover:bg-interactive-hover hover:text-foreground'
                 }`}
               >
                 {item.label}
@@ -123,17 +123,17 @@ export const SessionImportDialog: React.FC = () => {
           ) : null}
 
           {preview ? (
-            <div className="om-card p-3.5 space-y-2.5">
+            <div className="oc-tile rounded-lg p-3.5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="om-badge om-badge-accent">{preview.providerLabel}</span>
+                  <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro text-primary">{preview.providerLabel}</span>
                   <span className="typography-ui-label font-semibold text-foreground">{preview.title}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="om-badge">{preview.messageCount} messages</span>
-                  <span className="om-badge">{preview.toolCallCount} tool calls</span>
-                  {preview.model ? <span className="om-badge">{preview.model}</span> : null}
-                  {preview.alreadyImported ? <span className="om-badge text-status-warning">Already imported</span> : null}
+                  <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro">{preview.messageCount} messages</span>
+                  <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro">{preview.toolCallCount} tool calls</span>
+                  {preview.model ? <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro">{preview.model}</span> : null}
+                  {preview.alreadyImported ? <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro text-[var(--status-warning)]">Already imported</span> : null}
                 </div>
               </div>
               {preview.directory ? (
@@ -165,7 +165,7 @@ export const SessionImportDialog: React.FC = () => {
               </Button>
             </div>
             {discovered.length === 0 ? (
-              <div className="om-card p-4 text-center typography-micro text-muted-foreground">
+              <div className="oc-tile rounded-lg p-4 text-center typography-micro text-muted-foreground">
                 No local transcripts found in default tool folders. Use "Choose .json/.jsonl" or paste a transcript path above.
               </div>
             ) : (
@@ -180,13 +180,13 @@ export const SessionImportDialog: React.FC = () => {
                       setFilePathOrId(item.filePath);
                       void previewSelectedSession();
                     }}
-                    className={`om-card flex items-center justify-between gap-3 px-3 py-2 text-left ${
-                      filePathOrId === item.filePath ? 'om-nav-active border-primary/50' : ''
+                    className={`oc-tile rounded-lg flex items-center justify-between gap-3 px-3 py-2 text-start transition-colors ${
+                      filePathOrId === item.filePath ? 'oc-selected' : 'hover:bg-interactive-hover'
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="om-badge uppercase">{item.provider}</span>
+                        <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro uppercase">{item.provider}</span>
                         <span className="typography-ui-label font-medium text-foreground truncate">{item.title}</span>
                       </div>
                       <div className="font-mono text-[11px] text-muted-foreground truncate">{item.filePath}</div>

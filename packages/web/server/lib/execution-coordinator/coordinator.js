@@ -5,7 +5,6 @@ const OWNER_PRIORITY = Object.freeze({
   interactive: 100,
   queue: 95,
   recovery: 90,
-  autonomy: 70,
   team: 70,
   scheduled: 65,
   'session-goal': 60,
@@ -16,9 +15,6 @@ export const createExecutionCoordinator = ({
   providerGate = null,
   hasQueuedUserMessages = () => false,
   getRecoverySessionState = () => null,
-  abortOpenCodeSession = null,
-  listChildSessions = null,
-  broadcastEvent = null,
   now = () => Date.now(),
 } = {}) => {
   const laneScheduler = lanes || createLaneScheduler();
@@ -46,13 +42,6 @@ export const createExecutionCoordinator = ({
       sessions.set(clean, state);
     }
     return state;
-  };
-
-  const emit = (type, properties) => {
-    if (!broadcastEvent) return;
-    try {
-      broadcastEvent({ type, properties: { ...properties, timestamp: now() } });
-    } catch {}
   };
 
   const notifyWake = (payload) => {
@@ -85,7 +74,8 @@ export const createExecutionCoordinator = ({
   const getArbitration = (sessionId, requesterKind, { at = now() } = {}) => {
     const clean = asNonEmptyString(sessionId);
     if (!clean) return { allowed: false, reason: 'invalid_session' };
-    const kind = asNonEmptyString(requesterKind) || 'autonomy';
+    const kind = asNonEmptyString(requesterKind);
+    if (!kind) return { allowed: false, reason: 'invalid_requester' };
     const state = sessions.get(clean);
 
     if (kind !== 'interactive' && kind !== 'queue' && Boolean(hasQueuedUserMessages(clean))) {
@@ -117,16 +107,15 @@ export const createExecutionCoordinator = ({
       return { allowed: false, reason: 'session_busy', holder: state.owner, epoch: state.epoch };
     }
 
-    if (kind === 'session-goal' && state && (state.controllers.has('autonomy') || state.controllers.has('team'))) {
-      const dominant = state.controllers.has('autonomy') ? 'autonomy' : 'team';
-      return { allowed: false, reason: 'owned_by_supervisor', holder: dominant };
+    if (kind === 'session-goal' && state?.controllers.has('team')) {
+      return { allowed: false, reason: 'owned_by_supervisor', holder: 'team' };
     }
 
     return { allowed: true, reason: null, holder: state?.owner ?? null, epoch: state?.epoch ?? 0 };
   };
 
   const runExclusive = async (sessionId, {
-    owner = 'autonomy',
+    owner,
     ownerRef = null,
     lane = owner,
     directory = '',
@@ -198,55 +187,6 @@ export const createExecutionCoordinator = ({
     const chained = state.mailboxTail.then(runTask, runTask);
     state.mailboxTail = chained.then(() => undefined, () => undefined);
     return chained;
-  };
-
-  const interruptSession = async (sessionId, {
-    directory = '',
-    reason = 'interrupted',
-    includeDescendants = true,
-  } = {}) => {
-    const clean = asNonEmptyString(sessionId);
-    if (!clean) return { interrupted: false, epoch: 0, abortedChildren: [] };
-    const state = ensureSession(clean);
-    state.epoch += 1;
-    const nextEpoch = state.epoch;
-    state.busy = false;
-    state.owner = null;
-    state.ownerRef = null;
-    state.parkedLimit = null;
-    state.updatedAt = now();
-    if (state.abortController) {
-      try { state.abortController.abort(); } catch {}
-      state.abortController = null;
-    }
-
-    const dir = asNonEmptyString(directory) || state.directory || '';
-    let interrupted = false;
-    if (abortOpenCodeSession) {
-      interrupted = await Promise.resolve(abortOpenCodeSession(clean, dir)).catch(() => false);
-    }
-
-    const abortedChildren = [];
-    if (includeDescendants && listChildSessions && abortOpenCodeSession) {
-      const children = await Promise.resolve(listChildSessions(clean, dir)).catch(() => []);
-      for (const childId of Array.isArray(children) ? children : []) {
-        const cleanChild = asNonEmptyString(childId);
-        if (!cleanChild || cleanChild === clean) continue;
-        const childState = sessions.get(cleanChild);
-        if (childState) {
-          childState.epoch += 1;
-          childState.busy = false;
-          childState.abortController?.abort();
-          childState.abortController = null;
-        }
-        const ok = await Promise.resolve(abortOpenCodeSession(cleanChild, dir)).catch(() => false);
-        if (ok) abortedChildren.push(cleanChild);
-      }
-    }
-
-    emit('spleen:session-interrupted', { sessionId: clean, epoch: nextEpoch, reason, abortedChildren });
-    notifyWake({ sessionId: clean, reason: 'interrupted', epoch: nextEpoch });
-    return { interrupted, epoch: nextEpoch, abortedChildren };
   };
 
   const noteLimitParked = ({
@@ -347,7 +287,6 @@ export const createExecutionCoordinator = ({
     claimController,
     getArbitration,
     runExclusive,
-    interruptSession,
     noteLimitParked,
     noteLimitResumed,
     getSessionFence,

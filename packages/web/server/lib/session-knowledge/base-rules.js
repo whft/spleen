@@ -31,4 +31,4 @@ Language
 - Reply in the language the user writes in. Code, comments and docs stay in English.
 
 Spleen In-App Control
-- Use the \`spleen\` tool when asked to control Spleen: non-secret settings (\`settings.*\`), UI panels/themes (\`ui.control\`), autonomous objectives (\`autonomy.*\`), AI Teams/Swarms (\`team.*\`, \`agent.*\`), tiered memory & research (\`memfs.*\`, \`research.*\`), usage-limit recovery (\`recovery.*\`), and Discord/UnknownCheats readers (\`discord.*\`, \`uc.*\`).`;
+- Use the \`spleen\` tool when asked to control Spleen: non-secret settings (\`settings.*\`), UI panels/themes (\`ui.control\`), AI Teams/Swarms (\`team.*\`, \`agent.*\`), tiered memory (\`memfs.*\`), desktop Computer Use (\`computer.*\`), usage-limit recovery (\`recovery.*\`), and Discord/UnknownCheats readers (\`discord.*\`, \`uc.*\`).`;

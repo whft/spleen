@@ -100,7 +100,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
     <section
       data-settings-item={settingsItem}
       className={cn(
-        'space-y-5 pt-10 first:pt-0',
+        'oc-settings-section space-y-5 pt-10 first:pt-0',
         divider && 'border-t border-edge',
         className,
       )}
@@ -111,7 +111,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             {title != null ? (
               <div className={cn('flex items-center gap-2', headerAction != null && 'min-h-7')}>
                 {typeof title === 'string' || typeof title === 'number' ? (
-                  <h2 className={SETTINGS_SECTION_TITLE_CLASS}>{title}</h2>
+                  <h2 className={cn(SETTINGS_SECTION_TITLE_CLASS, 'oc-settings-section-title')}>{title}</h2>
                 ) : (
                   title
                 )}
@@ -127,7 +127,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
           {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
         </div>
       ) : null}
-      <div className={cn(contentClassName)}>{children}</div>
+      <div className={cn('oc-settings-section-body', contentClassName)}>{children}</div>
     </section>
   );
 };
@@ -275,7 +275,7 @@ export const SettingsFieldRow: React.FC<SettingsFieldRowProps> = ({
     <div
       data-settings-item={settingsItem}
       className={cn(
-        'flex flex-col gap-2 py-1 @xl:flex-row @xl:items-center @xl:gap-8',
+        'oc-settings-row flex flex-col gap-2 py-1 @xl:flex-row @xl:items-center @xl:gap-8',
         className,
       )}
     >
@@ -361,7 +361,7 @@ export const SettingsCheckboxRow: React.FC<SettingsCheckboxRowProps> = ({
     <div
       data-settings-item={footer != null ? undefined : settingsItem}
       className={cn(
-        'group flex cursor-pointer gap-2 py-0.5',
+        'oc-settings-row group flex cursor-pointer gap-2 py-0.5',
         hasDescription ? 'items-start' : 'items-center',
         disabled && 'cursor-not-allowed',
         className,
@@ -430,7 +430,7 @@ export const SettingsRadioOption: React.FC<SettingsRadioOptionProps> = ({
   return (
     <div
       className={cn(
-        'flex cursor-pointer gap-2 py-0.5',
+        'oc-settings-row flex cursor-pointer gap-2 py-0.5',
         description != null ? 'items-start' : 'items-center',
         disabled && 'cursor-not-allowed opacity-60',
         className,

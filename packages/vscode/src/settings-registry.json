@@ -546,6 +546,9 @@
         "desktop"
       ]
     },
+    "seasonalEffects": {
+      "scope": "profile"
+    },
     "openLinksInBrowserPanel": {
       "scope": "profile",
       "surfaces": [

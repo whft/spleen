@@ -89,7 +89,7 @@ import { createDiscordStore } from './lib/discord/store.js';
 import { createDiscordClient } from './lib/discord/client.js';
 import { createDiscordGateway } from './lib/discord/gateway.js';
 import { registerDiscordRoutes } from './lib/discord/routes.js';
-import { bootstrapAutonomyPlatform } from './lib/autonomy/bootstrap.js';
+import { bootstrapAgentPlatform } from './lib/agent-platform/bootstrap.js';
 import { createExecutionCoordinator, createProviderGate } from './lib/execution-coordinator/index.js';
 import { createUnknownCheatsStore } from './lib/unknowncheats/store.js';
 import { createUnknownCheatsClient } from './lib/unknowncheats/client.js';
@@ -775,7 +775,7 @@ let providerGateRuntime = null;
 let executionCoordinatorRuntime = null;
 let teamsRuntime = null;
 let discordClientRuntime = null;
-let autonomyPlatformRuntime = null;
+let agentPlatformRuntime = null;
 let unknownCheatsRuntime = null;
 let unknownCheatsStoreRuntime = null;
 let spacesHost = null;
@@ -2161,9 +2161,6 @@ executionCoordinatorRuntime = createExecutionCoordinator({
   providerGate: providerGateRuntime,
   hasQueuedUserMessages: (sid) => (messageQueueRuntime?.sessionSnapshot?.(sid)?.items?.length ?? 0) > 0,
   getRecoverySessionState: (sid) => recoveryStore?.get?.(sid) ?? null,
-  abortOpenCodeSession: (sid, dir) => spleenSessionService.abort(sid, { directory: dir }),
-  listChildSessions: (sid, dir) => autonomyPlatformRuntime?.openCodeAdapter?.listChildSessions?.(sid, dir) ?? [],
-  broadcastEvent: broadcastSpleenUiEvent,
 });
 const teamsStore = createTeamsStore({ filePath: path.join(SPLEEN_DATA_DIR, 'teams.json') });
 const readTeamSessionOpenCodeFetch = async (urlPath, directory) => {
@@ -2215,7 +2212,7 @@ const spleenControlService = createSpleenControlService({
   teamsService: teamsRuntime,
   getSessionRecoveryRuntime: () => sessionRecoveryRuntime,
   getDiscordClient: () => discordClientRuntime,
-  getAutonomyPlatform: () => autonomyPlatformRuntime,
+  getAgentPlatform: () => agentPlatformRuntime,
   getUnknownCheatsClient: () => unknownCheatsRuntime,
   getUnknownCheatsStore: () => unknownCheatsStoreRuntime,
   agentConfigApi: { listConfiguredAgents, getAgentConfig, createAgent, updateAgent, deleteAgent },
@@ -2364,7 +2361,7 @@ const gracefulShutdownRuntime = createGracefulShutdownRuntime({
   sessionWorkRuntime,
   sessionGoalRuntime,
   getSessionRecoveryRuntime: () => sessionRecoveryRuntime,
-  getAutonomyPlatform: () => autonomyPlatformRuntime,
+  getAgentPlatform: () => agentPlatformRuntime,
   getProviderGate: () => providerGateRuntime,
   teamsRuntime,
   contextObligatoryRuntime,
@@ -2851,11 +2848,8 @@ async function main(options = {}) {
   const discordGateway = createDiscordGateway({ store: discordStore });
   discordClientRuntime = createDiscordClient({ store: discordStore, gateway: discordGateway });
   registerDiscordRoutes(app, { client: discordClientRuntime, gateway: discordGateway, requireAuthorized: authGuard });
-  autonomyPlatformRuntime = bootstrapAutonomyPlatform(app, {
-    dataDir: SPLEEN_DATA_DIR, requireAuthorized: authGuard, broadcastEvent: broadcastSpleenUiEvent, globalEventHub: globalMessageStreamHub,
-    executionCoordinator: executionCoordinatorRuntime, activityProbe: createSessionActivityProbe({ buildOpenCodeUrl, getOpenCodeAuthHeaders, timeoutMs: 5_000 }),
-    sessionService: spleenSessionService, readOpenCodeJson: readTeamSessionOpenCodeFetch,
-    getSessionRecoveryRuntime: () => sessionRecoveryRuntime, getScheduledTasksRuntime: () => scheduledTasksRuntime, getDiscordGateway: () => discordGateway,
+  agentPlatformRuntime = bootstrapAgentPlatform(app, {
+    dataDir: SPLEEN_DATA_DIR, requireAuthorized: authGuard, broadcastEvent: broadcastSpleenUiEvent, sessionService: spleenSessionService,
   });
   const unknownCheatsStore = createUnknownCheatsStore({ filePath: path.join(SPLEEN_DATA_DIR, 'unknowncheats.json') });
   unknownCheatsStoreRuntime = unknownCheatsStore;

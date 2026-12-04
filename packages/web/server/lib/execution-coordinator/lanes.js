@@ -3,7 +3,6 @@ import { asNonEmptyString, isRecord } from '../shared/guards.js';
 export const DEFAULT_LANE_LIMITS = Object.freeze({
   interactive: 8,
   recovery: 4,
-  autonomy: 6,
   team: 6,
   subagent: 8,
   scheduled: 4,
@@ -23,7 +22,7 @@ export const createLaneScheduler = ({ limits = {} } = {}) => {
   const lanes = new Map();
 
   const ensureLane = (name) => {
-    const laneName = asNonEmptyString(name) || 'autonomy';
+    const laneName = asNonEmptyString(name) || 'default';
     let state = lanes.get(laneName);
     if (!state) {
       state = {

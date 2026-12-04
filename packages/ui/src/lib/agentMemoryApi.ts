@@ -15,6 +15,7 @@ export interface AgentMemoryEntry {
   createdAt: number;
   updatedAt: number;
   flagged?: boolean;
+  pinned?: boolean;
   sessionId?: string;
 }
 
@@ -101,6 +102,7 @@ const parseEntry = (value: unknown): AgentMemoryEntry | null => {
     createdAt: typeof record.createdAt === 'number' ? record.createdAt : 0,
     updatedAt: typeof record.updatedAt === 'number' ? record.updatedAt : 0,
     ...(record.flagged === true ? { flagged: true } : {}),
+    ...(record.pinned === true ? { pinned: true } : {}),
     ...(typeof record.sessionId === 'string' ? { sessionId: record.sessionId } : {}),
   };
 };
@@ -167,7 +169,7 @@ export const updateAgentMemory = async (
   scope: AgentMemoryScope,
   projectPath: string | null,
   memoryId: string,
-  patch: { title?: string; body?: string; type?: AgentMemoryType },
+  patch: { title?: string; body?: string; type?: AgentMemoryType; pinned?: boolean },
 ): Promise<AgentMemoryEntry> => {
   const query = scopeQuery(scope, resolveMemoryProjectId(projectPath));
   const response = await runtimeFetch(`${BASE_PATH}/${encodeURIComponent(memoryId)}?${query}`, {

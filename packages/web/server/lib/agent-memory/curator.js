@@ -33,7 +33,7 @@ export const createMemoryCurator = ({ memfsStore } = {}) => {
     verification = null,
     findings = [],
     originClass = 'agent',
-    sessionKind = 'autonomy',
+    sessionKind = 'interactive',
   } = {}) => {
     const verified = verification?.status === 'passed';
     const taskLines = tasks

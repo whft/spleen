@@ -45,6 +45,7 @@ const describeEntries = (entries) => entries.map((entry) => JSON.stringify({
   body: entry.body,
   updated: new Date(entry.updatedAt).toISOString().slice(0, 10),
   flagged: entry.flagged === true,
+  pinned: entry.pinned === true,
 })).join('\n');
 
 export const buildDreamPrompt = ({ directory, global, project, index }) => {
@@ -63,7 +64,7 @@ export const buildDreamPrompt = ({ directory, global, project, index }) => {
     '- An entry nothing contradicts and nothing else holds stays, as it is.',
     '- Merge entries that say the same thing or overlap: rewrite the one that stays, by its memoryId (title at most 60 characters, no date; body at most 2000 characters, keeping every detail that is still true), then delete the others.',
     '- Rewrite an entry whose details went out of date with what is true now.',
-    '- Leave flagged entries alone.',
+    '- Leave flagged and pinned entries alone: never rewrite, merge or delete them.',
     `- ${fit}`,
     ...(project ? [
       '- Note the project entries that belong in the project\'s agent docs instead: a rule, a recipe, a gotcha or a decision about this codebase that every agent and teammate working here should know, when the project keeps agent instructions (AGENTS.md, skills, module docs) and they do not hold it yet. Not people, business, private setups or how the user likes to work: those stay in memory. Leave these entries as they are; the user moves them.',
@@ -347,6 +348,7 @@ export const createMemoryDreaming = (deps) => {
 
     const finishedAt = now();
     for (const { key, target } of targets) {
+      await agentMemoryRuntime.restorePinned(target, before[key]).catch(() => 0);
       const after = (await agentMemoryRuntime.read(target)).entries;
       const { deleted, rewritten } = diffDream(before[key], after);
       const mergedHere = Math.min(merged[key], deleted);

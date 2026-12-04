@@ -47,7 +47,7 @@ export const GOAL_MISSION_INSTRUCTIONS = [
   '- Decide open questions yourself with the most sensible default, note the choice, and go on.',
   '- When something fails, find the cause and try another route.',
   '- Check each part by running it, and fix what the check finds.',
-  '- Autonomy covers the objective\'s own work. Leave out irreversible or outward-facing actions it does not ask for.',
+  '- Acting on your own covers the objective\'s own work. Leave out irreversible or outward-facing actions it does not ask for.',
 ].join('\n');
 const THRESHOLD = 0.5;
 

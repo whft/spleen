@@ -30,7 +30,7 @@ export const TitlebarLeftControls: React.FC = () => {
   }, []);
   const tabsShown = useUIStore((state) => state.sessionTabsEnabled && !(
     state.isScheduledTasksDialogOpen || state.isArchivePageOpen || state.isIntegrationsCatalogOpen
-    || state.isUsageStatsPageOpen || state.isAutonomyLabOpen || state.isSourceBoardOpen || state.isOverviewOpen
+    || state.isUsageStatsPageOpen || state.isComputerUseOpen || state.isSourceBoardOpen || state.isOverviewOpen
     || state.worktreesPageProjectId !== null || (state.isolatedSpacesEnabled && state.spacesPageProjectId !== null)
     || state.runOverviewKey !== null || state.openGuestPageId !== null
   ));
@@ -107,9 +107,16 @@ export const TitlebarLeftControls: React.FC = () => {
         ) : null}
 
         {isSidebarOpen ? (
-          <span className="me-1 inline-flex min-w-0 items-center gap-1.5 font-semibold tracking-tight text-foreground">
-            {usesFramelessChrome ? null : <SpleenLogo width={21} height={21} />}
-            <span className="truncate">Spleen</span>
+          <span className="oc-sidebar-brand me-1 inline-flex min-w-0 items-center gap-1.5 font-semibold tracking-tight text-foreground">
+            {usesFramelessChrome ? null : (
+              <span className="oc-sidebar-brand-tile inline-flex items-center justify-center">
+                <SpleenLogo width={21} height={21} />
+              </span>
+            )}
+            <span className="min-w-0 flex flex-col">
+              <span className="oc-sidebar-brand-name truncate">Spleen</span>
+              <span className="oc-sidebar-brand-sub hidden truncate">{t('settings.view.nav.group.projects')}</span>
+            </span>
           </span>
         ) : null}
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Icon } from '@/components/icon/Icon';
+import { SeasonalLayer } from '@/components/ui/SeasonalLayer';
 import { DraftStudioHero } from '../composer/input/ComposerDraftTitle';
 import { DraftPresetChips } from '../DraftPresetChips';
 import { useI18n } from '@/lib/i18n';
@@ -37,9 +38,10 @@ export const DraftWelcome: React.FC<{ exiting?: boolean }> = ({ exiting = false 
 
     return (
         <div className={cn(
-            'oc-draft-center flex min-h-0 flex-1 flex-col items-center justify-center px-5 text-center transition-opacity duration-[120ms] ease-out motion-reduce:transition-none',
+            'oc-draft-center relative isolate flex min-h-0 flex-1 flex-col items-center justify-center px-5 text-center transition-opacity duration-[120ms] ease-out motion-reduce:transition-none',
             exiting && 'pointer-events-none opacity-0',
         )}>
+            <SeasonalLayer />
             <DraftStudioHero heading={draftHeading} projectLabel={projectLabel} />
             <DraftPresetChips
                 onSubmit={(starter) => useInputStore.getState().requestPresetSubmit(starter.submitText, starter.ref.type)}

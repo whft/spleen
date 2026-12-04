@@ -17,7 +17,7 @@ type Props = {
   showUpdateButton?: boolean;
 };
 
-const footerButtonClassName = 'inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-interactive-hover/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const footerButtonClassName = 'oc-sidebar-footer-btn inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-interactive-hover/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 export function SidebarFooter({
   onOpenSettings,

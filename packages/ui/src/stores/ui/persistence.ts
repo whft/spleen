@@ -313,6 +313,7 @@ export const uiStorePersistOptions = {
     fileEditorWrapLines: state.fileEditorWrapLines,
     confirmFileTreeMove: state.confirmFileTreeMove,
     layoutAnimations: state.layoutAnimations,
+    seasonalEffects: state.seasonalEffects,
     openLinksInBrowserPanel: state.openLinksInBrowserPanel,
     liveBrowserTabLimit: state.liveBrowserTabLimit,
     agentBrowserSharesLogins: state.agentBrowserSharesLogins,

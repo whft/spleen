@@ -1,4 +1,4 @@
-@import "./overlay-menu.css";
+@import "./frame-theme.css";
 
 @layer components {
   /* Semantic typography classes - font-size only */

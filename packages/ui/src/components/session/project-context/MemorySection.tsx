@@ -201,10 +201,15 @@ const MemoryCard: React.FC<{
   badge: MemoryBadge;
   onOpen: () => void;
   onDelete: () => void;
+  onTogglePin: () => void;
   selected: boolean;
-}> = ({ entry, badge, onOpen, onDelete , selected}) => {
+}> = ({ entry, badge, onOpen, onDelete, onTogglePin, selected }) => {
   const { t } = useI18n();
   const menuItems = [{
+    id: 'pin',
+    label: t(entry.pinned ? 'rightSidebar.contextNotesTodo.memory.actions.unpin' : 'rightSidebar.contextNotesTodo.memory.actions.pin'),
+    onSelect: onTogglePin,
+  }, {
     id: 'delete',
     label: t('rightSidebar.contextNotesTodo.memory.actions.delete'),
     destructive: true,
@@ -222,6 +227,9 @@ const MemoryCard: React.FC<{
           <span className="min-w-0 flex-1 truncate typography-ui-label font-medium text-foreground" dir="auto" title={entry.title}>
             {entry.title}
           </span>
+          {entry.pinned ? (
+            <Icon name="pushpin" className="size-3.5 shrink-0 text-muted-foreground" aria-label={t('rightSidebar.contextNotesTodo.memory.pinned')} />
+          ) : null}
         </>
       )}
       actions={<KnowledgeMenu items={menuItems} />}
@@ -418,7 +426,7 @@ export const MemorySection: React.FC<{
     });
   }, [deleteEntry, onOpenMemory, openMemoryId, projectPath, scope, t]);
 
-  const handleSave = React.useCallback(async (memoryId: string, patch: { title?: string; body?: string }) => {
+  const handleSave = React.useCallback(async (memoryId: string, patch: { title?: string; body?: string; pinned?: boolean }) => {
     if (!await saveEntry(scope, memoryId, patch)) {
       const detail = useAgentMemoryStore.getState().error;
       toast.error(
@@ -527,6 +535,7 @@ export const MemorySection: React.FC<{
               badge={classifyMemory(entry, baseline)}
               onOpen={() => onOpenMemory(entry.id)}
               onDelete={() => handleDelete(entry.id)}
+              onTogglePin={() => void handleSave(entry.id, { pinned: !entry.pinned })}
             />
           ))}
         </ul>

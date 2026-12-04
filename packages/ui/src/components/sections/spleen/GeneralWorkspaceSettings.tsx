@@ -312,6 +312,8 @@ const PanelsAndLinksSection: React.FC = () => {
   const setSessionTabsPerWorkspace = useUIStore((state) => state.setSessionTabsPerWorkspace);
   const layoutAnimations = useUIStore((state) => state.layoutAnimations);
   const setLayoutAnimations = useUIStore((state) => state.setLayoutAnimations);
+  const seasonalEffects = useUIStore((state) => state.seasonalEffects);
+  const setSeasonalEffects = useUIStore((state) => state.setSeasonalEffects);
   const openLinksInBrowserPanel = useUIStore((state) => state.openLinksInBrowserPanel);
   const setOpenLinksInBrowserPanel = useUIStore((state) => state.setOpenLinksInBrowserPanel);
   const liveBrowserTabLimit = useUIStore((state) => state.liveBrowserTabLimit);
@@ -353,6 +355,14 @@ const PanelsAndLinksSection: React.FC = () => {
           settingsItem="appearance.layout-animations"
         />
       ) : null}
+      <SettingsCheckboxRow
+        checked={seasonalEffects}
+        onChange={setSeasonalEffects}
+        label={t('settings.spleen.visual.field.seasonalEffects')}
+        ariaLabel={t('settings.spleen.visual.field.seasonalEffectsAria')}
+        info={t('settings.spleen.visual.field.seasonalEffectsInfo')}
+        settingsItem="appearance.seasonal-effects"
+      />
       {isDesktopShell() && !isMobile ? (
         <SettingsCheckboxRow
           checked={openLinksInBrowserPanel}

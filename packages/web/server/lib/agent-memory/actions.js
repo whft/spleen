@@ -138,6 +138,7 @@ export const createAgentMemoryActions = (dependencies) => {
     const memoryId = asNonEmptyString(input.memoryId);
     let saved;
     if (memoryId) {
+      await refuseIfPinned(target, memoryId);
       const rewritten = await agentMemoryRuntime.update(target, memoryId, { title, body, type: input.type });
       if (!rewritten) {
         fail('No memory has that id in this scope', 404);
@@ -165,11 +166,19 @@ export const createAgentMemoryActions = (dependencies) => {
     };
   };
 
+  const refuseIfPinned = async (target, memoryId) => {
+    const { entries } = await agentMemoryRuntime.read(target);
+    if (entries.some((entry) => entry.id === memoryId && entry.pinned === true)) {
+      fail('This memory is pinned by the user and cannot be changed or deleted', 403);
+    }
+  };
+
   const remove = async (input, contextDirectory) => {
     const target = await resolveTarget(input, contextDirectory);
     const memoryId = asNonEmptyString(input.memoryId);
     if (!memoryId) fail('memoryId is required for memory.delete', 400);
 
+    await refuseIfPinned(target, memoryId);
     const result = await agentMemoryRuntime.remove(target, memoryId);
     if (!result.deleted) {
       fail('No memory has that id in this scope', 404);

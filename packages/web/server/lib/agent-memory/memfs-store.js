@@ -9,7 +9,7 @@ export const MEMORY_TIERS = Object.freeze(['working', 'episodic', 'semantic', 'p
 export const MEMORY_SCOPES = Object.freeze(['global', 'project', 'team', 'agent']);
 export const VERIFICATION_STATUSES = Object.freeze(['unverified', 'verified', 'contradicted', 'stale']);
 export const ORIGIN_CLASSES = Object.freeze(['owner', 'agent', 'untrusted', 'system']);
-export const SESSION_KINDS = Object.freeze(['interactive', 'autonomy', 'scheduled', 'subagent', 'team']);
+export const SESSION_KINDS = Object.freeze(['interactive', 'scheduled', 'subagent', 'team']);
 
 const DAY_MS = 24 * 60 * 60_000;
 

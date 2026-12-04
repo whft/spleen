@@ -191,8 +191,6 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
       ...(canStartSessionCommand
         ? [
             { id: 'spleen:explore', name: 'explore', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.exploreDescription'), isSpleen: true },
-            { id: 'spleen:goal', name: 'goal', source: 'spleen' as const, description: 'Start a persistent finite goal (/goal <objective>)', isSpleen: true },
-            { id: 'spleen:loop', name: 'loop', source: 'spleen' as const, description: 'Schedule a durable recurring loop (/loop 5m|30m|1h <task>)', isSpleen: true },
             { id: 'spleen:import', name: 'import', source: 'spleen' as const, description: 'Import an external AI session (Claude Code, Codex, Copilot, Gemini)', isSpleen: true },
             { id: 'spleen:import-claude', name: 'import-claude', source: 'spleen' as const, description: 'Import a Claude Code JSONL transcript (/import-claude [id-or-path])', isSpleen: true },
             { id: 'spleen:resume-claude', name: 'resume-claude', source: 'spleen' as const, description: 'Resume a Claude Code session in Spleen (/resume-claude [id])', isSpleen: true },
@@ -202,12 +200,6 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
             { id: 'spleen:resume-copilot', name: 'resume-copilot', source: 'spleen' as const, description: 'Resume a GitHub Copilot CLI session (/resume-copilot [id])', isSpleen: true },
             { id: 'spleen:import-gemini', name: 'import-gemini', source: 'spleen' as const, description: 'Import a Google Gemini CLI session (/import-gemini [id])', isSpleen: true },
             { id: 'spleen:resume-gemini', name: 'resume-gemini', source: 'spleen' as const, description: 'Resume a Google Gemini CLI session (/resume-gemini [id])', isSpleen: true },
-            { id: 'spleen:autonomous', name: 'autonomous', source: 'spleen' as const, description: 'Start ongoing autonomous work (/autonomous <responsibility>)', isSpleen: true },
-            { id: 'spleen:status', name: 'status', source: 'spleen' as const, description: 'Show durable progress report without interrupting active work', isSpleen: true },
-            { id: 'spleen:pause', name: 'pause', source: 'spleen' as const, description: 'Pause the active autonomous objective safely', isSpleen: true },
-            { id: 'spleen:resume', name: 'resume', source: 'spleen' as const, description: 'Resume a paused autonomous objective', isSpleen: true },
-            { id: 'spleen:stop', name: 'stop', source: 'spleen' as const, description: 'Stop active autonomous work and release computer control', isSpleen: true },
-            { id: 'spleen:swarm', name: 'swarm', source: 'spleen' as const, description: 'Launch a coordinated multi-agent Swarm (/swarm <goal>)', isSpleen: true },
           ]
         : []
       ),

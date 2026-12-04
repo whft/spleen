@@ -8,12 +8,12 @@ import {
 
 describe('execution-coordinator', () => {
   it('enforces lane concurrency limits without blocking unrelated lanes', async () => {
-    const lanes = createLaneScheduler({ limits: { autonomy: 2, interactive: 2 } });
-    const l1 = await lanes.acquire('autonomy', { key: 't1' });
-    const l2 = await lanes.acquire('autonomy', { key: 't2' });
+    const lanes = createLaneScheduler({ limits: { team: 2, interactive: 2 } });
+    const l1 = await lanes.acquire('team', { key: 't1' });
+    const l2 = await lanes.acquire('team', { key: 't2' });
 
     let l3Resolved = false;
-    const l3Promise = lanes.acquire('autonomy', { key: 't3' }).then((lease) => {
+    const l3Promise = lanes.acquire('team', { key: 't3' }).then((lease) => {
       l3Resolved = true;
       return lease;
     });
@@ -21,7 +21,7 @@ describe('execution-coordinator', () => {
     const interactiveLease = await lanes.acquire('interactive', { key: 'u1' });
     expect(interactiveLease.lane).toBe('interactive');
     expect(l3Resolved).toBe(false);
-    expect(lanes.snapshot().autonomy).toMatchObject({ limit: 2, active: 2, queued: 1 });
+    expect(lanes.snapshot().team).toMatchObject({ limit: 2, active: 2, queued: 1 });
 
     l1.release();
     const l3 = await l3Promise;
@@ -29,7 +29,7 @@ describe('execution-coordinator', () => {
     l2.release();
     l3.release();
     interactiveLease.release();
-    expect(lanes.snapshot().autonomy.active).toBe(0);
+    expect(lanes.snapshot().team.active).toBe(0);
   });
 
   it('strictly verifies $0-cost OpenCode Zen models and rejects paid or unknown-cost models', () => {
@@ -133,32 +133,26 @@ describe('execution-coordinator', () => {
     gate.close();
   });
 
-  it('prevents competing dispatchers, respects user queue and recovery priority, and fences interrupted epochs', async () => {
-    let clock = 50_000;
+  it('prevents competing dispatchers and respects user queue and recovery priority', async () => {
+    const clock = 50_000;
     let queueHasItems = false;
     let recoveryState = null;
-    const abortedSessions = [];
 
     const coordinator = createExecutionCoordinator({
       now: () => clock,
       hasQueuedUserMessages: () => queueHasItems,
       getRecoverySessionState: () => recoveryState,
-      listChildSessions: async () => ['ses_child_1'],
-      abortOpenCodeSession: async (sid) => {
-        abortedSessions.push(sid);
-        return true;
-      },
     });
 
-    const releaseAutonomy = coordinator.claimController('ses_main', 'autonomy', { objectiveId: 'obj_1' });
+    const releaseTeam = coordinator.claimController('ses_main', 'team', { teamId: 'team_1' });
     expect(coordinator.getArbitration('ses_main', 'session-goal')).toMatchObject({
       allowed: false,
       reason: 'owned_by_supervisor',
-      holder: 'autonomy',
+      holder: 'team',
     });
 
     queueHasItems = true;
-    expect(coordinator.getArbitration('ses_main', 'autonomy')).toMatchObject({
+    expect(coordinator.getArbitration('ses_main', 'team')).toMatchObject({
       allowed: false,
       reason: 'user_queue_pending',
       holder: 'queue',
@@ -166,7 +160,7 @@ describe('execution-coordinator', () => {
     queueHasItems = false;
 
     recoveryState = { state: 'waiting_provider', nextWakeAt: clock + 120_000 };
-    const skipped = await coordinator.runExclusive('ses_main', { owner: 'autonomy' }, async () => 'should-not-run');
+    const skipped = await coordinator.runExclusive('ses_main', { owner: 'team' }, async () => 'should-not-run');
     expect(skipped).toMatchObject({
       dispatched: false,
       skipped: true,
@@ -176,31 +170,10 @@ describe('execution-coordinator', () => {
     });
     recoveryState = null;
 
-    let observedCurrentBeforeInterrupt = false;
-    let observedCurrentAfterInterrupt = true;
-    let triggerInterrupt;
-    const gatePromise = new Promise((resolve) => { triggerInterrupt = resolve; });
+    const outcome = await coordinator.runExclusive('ses_main', { owner: 'team' }, async ({ isCurrentEpoch }) => isCurrentEpoch());
+    expect(outcome).toMatchObject({ dispatched: true, stale: false, result: true });
 
-    const runPromise = coordinator.runExclusive('ses_main', { owner: 'autonomy' }, async ({ isCurrentEpoch }) => {
-      observedCurrentBeforeInterrupt = isCurrentEpoch();
-      triggerInterrupt();
-      await Promise.resolve();
-      await Promise.resolve();
-      observedCurrentAfterInterrupt = isCurrentEpoch();
-      return 'done';
-    });
-
-    await gatePromise;
-    const interruptRes = await coordinator.interruptSession('ses_main', { reason: 'user_cancel', includeDescendants: true });
-    expect(interruptRes.interrupted).toBe(true);
-    expect(abortedSessions).toEqual(['ses_main', 'ses_child_1']);
-
-    const outcome = await runPromise;
-    expect(observedCurrentBeforeInterrupt).toBe(true);
-    expect(observedCurrentAfterInterrupt).toBe(false);
-    expect(outcome.stale).toBe(true);
-
-    releaseAutonomy();
+    releaseTeam();
     const goalCheck = vi.fn(() => coordinator.getArbitration('ses_main', 'session-goal'));
     expect(goalCheck().allowed).toBe(true);
   });

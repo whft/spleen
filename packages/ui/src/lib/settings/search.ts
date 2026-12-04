@@ -262,6 +262,14 @@ const SETTINGS_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
     isAvailable: (ctx) => !ctx.isMobile && !ctx.isVSCode,
   },
   {
+    id: 'appearance.seasonal-effects',
+    page: 'general',
+    titleKey: 'settings.spleen.visual.field.seasonalEffects',
+    descriptionKey: 'settings.spleen.visual.field.seasonalEffectsInfo',
+    keywords: ['season', 'holiday', 'snow', 'christmas', 'winter', 'halloween', 'animation', 'effects', 'decoration'],
+    isAvailable: (ctx) => !ctx.isVSCode,
+  },
+  {
     id: 'appearance.open-links-in-browser-panel',
     page: 'general',
     titleKey: 'settings.spleen.visual.field.openLinksInBrowserPanel',

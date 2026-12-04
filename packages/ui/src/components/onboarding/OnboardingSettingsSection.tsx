@@ -22,7 +22,7 @@ export const OnboardingSettingsSection: React.FC = () => {
   return (
     <SettingsSection
       title="Guided Setup & Interactive Tutorials"
-      description="Launch the live-validated setup checklist or replay contextual tours for Spleen's core workspace, autonomous agents, and Computer Use."
+      description="Launch the live-validated setup checklist or replay contextual tours for Spleen's core workspace, Computer Use, remote access, and session import."
     >
       <div className="flex flex-wrap items-center gap-2 py-2">
         <Button size="sm" variant="outline" onClick={() => launch(openSetup)}>
@@ -43,7 +43,7 @@ export const OnboardingSettingsSection: React.FC = () => {
               key={track.id}
               type="button"
               onClick={() => launch(() => startTour(track.id))}
-              className="flex flex-col items-start gap-1 rounded-lg border border-border/60 bg-background/40 p-2.5 text-left transition hover:border-border hover:bg-interactive-hover/30"
+              className="flex flex-col items-start gap-1 rounded-lg border border-border/60 bg-background/40 p-2.5 text-start transition hover:border-border hover:bg-interactive-hover/30"
             >
               <div className="flex w-full items-center justify-between gap-2">
                 <span className="typography-ui-label font-medium text-foreground">{track.title}</span>

@@ -120,19 +120,9 @@ const LOCAL_ACTION_COMMANDS = new Set([
     'fork',
 ]);
 
-export const RUNTIME_CONTROL_COMMANDS = new Set([
-    'goal',
-    'loop',
-    'autonomous',
-    'status',
-    'pause',
-    'resume',
-    'stop',
-    'swarm',
-]);
-
 export const SESSION_IMPORT_COMMANDS = new Set([
     'import',
+    'resume',
     'import-claude',
     'resume-claude',
     'import-codex',
@@ -167,7 +157,7 @@ export function planLocalSlashCommand(
     const command = parseSlashCommand(text);
     if (!command) return null;
 
-    if (RUNTIME_CONTROL_COMMANDS.has(command.name) || SESSION_IMPORT_COMMANDS.has(command.name)) {
+    if (SESSION_IMPORT_COMMANDS.has(command.name)) {
         return {
             command,
             kind: 'action',

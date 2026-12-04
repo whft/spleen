@@ -1,4 +1,4 @@
-# Scheduled Tasks module
+# Scheduled Tasks module (shown as "Automations")
 
 Server-owned scheduled task runtime and routes for Spleen-only automation.
 

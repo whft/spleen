@@ -272,7 +272,7 @@ no Shift.
   shows while the per-surface show-chats setting is on, which Settings owns
   (#5354); the header's New chat starts a chat, so Chats has no "+" of its own.
   More holds the pages the list opens, as the desktop's Pages section lists
-  them: Overview, Issues and PRs, Scheduled tasks, Archive, Stats. The footer has the
+  them: Overview, AI Teams, Computer Use, Issues and PRs, Automations, Archive, Stats. The footer has the
   connected instance on the left (the app), a pending web update and
   Settings, the one filled button, on the right (maintainer, 2026-10-29:
   the phone follows the desktop's sidebar). The iPad's sidebar keeps the search field behind
@@ -1206,7 +1206,7 @@ switcher.
 expanded; an order saved before it existed gets it first on read. Its caption
 "Pages" collapses, drags and sits in the order like any other. Its rows
 (`page` rows, `pages/SidebarPageRow.tsx`, from `pages/useSidebarPages.ts`) are
-Overview (while the feature is on), Issues and PRs, Scheduled tasks, Archive,
+Overview (while the feature is on), AI Teams, Computer Use, Issues and PRs, Automations, Archive,
 Stats, Integrations catalog (not in enterprise mode), then each active
 extension page. A row is a one-line session row: the icon in the tree's slot,
 so the label starts where session titles do, the label in the row-title

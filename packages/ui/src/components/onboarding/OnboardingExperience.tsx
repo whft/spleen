@@ -28,7 +28,7 @@ export const OnboardingExperience: React.FC = () => {
             <div>
               <h2 className="typography-settings-page-title">Welcome to Spleen</h2>
               <p className="mt-1 typography-meta text-muted-foreground">
-                Your persistent autonomous AI workspace. Configure your environment in seconds or take a quick interactive tour.
+                Your AI coding workspace. Configure your environment in seconds or take a quick interactive tour.
               </p>
             </div>
             <button

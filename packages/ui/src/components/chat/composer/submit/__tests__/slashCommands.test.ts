@@ -73,6 +73,14 @@ describe('planLocalSlashCommand', () => {
         expect(planLocalSlashCommand('/fork', 'normal', false, false)).toBeNull();
     });
 
+    test('/resume opens session import without a session', () => {
+        expect(planLocalSlashCommand('/resume claude abc', 'normal', false, false)).toEqual({
+            command: { name: 'resume', argument: 'claude abc' },
+            kind: 'action',
+            attachedContext: 'none',
+        });
+    });
+
     test('an action command retains an attached inline comment', () => {
         expect(planLocalSlashCommand('/compact', 'normal', true, true)).toEqual({
             command: { name: 'compact', argument: '' },
