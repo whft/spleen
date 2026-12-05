@@ -110,7 +110,6 @@ describe('execution-coordinator', () => {
     });
 
     const failover = await gate.selectFailoverModel({
-      sessionID: 'ses_test_1',
       providerID: 'opencode',
       modelID: 'big-pickle',
       error: { type: 'provider.free-limit', message: 'Free usage limit reached, try again in 5 minutes' },
@@ -122,6 +121,14 @@ describe('execution-coordinator', () => {
       model: { providerID: 'opencode', id: 'grok-code-fast-free' },
     });
     expect(gate.getCooldown({ providerID: 'opencode', modelID: 'big-pickle' }).blocked).toBe(true);
+    expect(gate.listActiveFailovers()).toEqual([]);
+    gate.recordModelFailover({
+      sessionID: 'ses_test_1',
+      providerID: 'opencode',
+      modelID: 'big-pickle',
+      model: failover.model,
+      restoreAfter: failover.restoreAfter,
+    });
     expect(gate.getRestorableModel('ses_test_1')).toBeNull();
 
     clock += 6 * 60_000;

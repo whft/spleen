@@ -215,7 +215,6 @@ export const createProviderGate = ({
   };
 
   const selectFailoverModel = async ({
-    sessionID = '',
     providerID = '',
     modelID = '',
     directory = '',
@@ -269,29 +268,25 @@ export const createProviderGate = ({
     });
     if (!candidate) return null;
 
-    const cleanSession = asNonEmptyString(sessionID);
-    if (cleanSession && asNonEmptyString(providerID) && asNonEmptyString(modelID)) {
-      const existingSwitch = db.get('SELECT * FROM session_model_failovers WHERE session_id = ?', [cleanSession]);
-      const origProvider = existingSwitch ? existingSwitch.original_provider_id : providerID;
-      const origModel = existingSwitch ? existingSwitch.original_model_id : modelID;
-      db.run(
-        `INSERT INTO session_model_failovers (session_id, original_provider_id, original_model_id, active_provider_id, active_model_id, restore_after, switched_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(session_id) DO UPDATE SET
-           active_provider_id = excluded.active_provider_id,
-           active_model_id = excluded.active_model_id,
-           restore_after = excluded.restore_after,
-           switched_at = excluded.switched_at`,
-        [cleanSession, origProvider, origModel, candidate.providerID, candidate.id, restoreAfter, at],
-      );
-    }
-
     return {
       model: { providerID: candidate.providerID, id: candidate.id },
       kind: 'free-zen-pool',
       verifiedZeroCost: true,
       restoreAfter,
     };
+  };
+
+  const recordModelFailover = ({ sessionID, providerID, modelID, model, restoreAfter, at = now() }) => {
+    db.run(
+      `INSERT INTO session_model_failovers (session_id, original_provider_id, original_model_id, active_provider_id, active_model_id, restore_after, switched_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(session_id) DO UPDATE SET
+         active_provider_id = excluded.active_provider_id,
+         active_model_id = excluded.active_model_id,
+         restore_after = excluded.restore_after,
+         switched_at = excluded.switched_at`,
+      [sessionID, providerID, modelID, model.providerID, model.id, restoreAfter, at],
+    );
   };
 
   const getRestorableModel = (sessionID, at = now()) => {
@@ -345,6 +340,7 @@ export const createProviderGate = ({
     clearCooldown,
     discoverFreeZenModels,
     selectFailoverModel,
+    recordModelFailover,
     getRestorableModel,
     listCooldowns,
     listActiveFailovers,

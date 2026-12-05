@@ -65,7 +65,8 @@ accounts first, then moved to the fallback.
   proposed, else for
   `DEFAULT_EXHAUSTION_MS`. The marks live in memory, so a server restart
   forgets them and the next failure marks the account again.
-- Clients hear about a switch only after the plugin made it.
+- Clients hear about a switch after the managed plugin successfully settles a live ticket.
+- A session can have one live model ticket. The managed plugin also keeps one retry hook in flight per session so a slow engine switch cannot finish after a newer switch. Settlement checks expiry even if no new report has arrived. A successful settlement consumes the ticket, records automatic free-model failover and then notifies clients. Rejection, expiry and replay leave any existing record alone.
 - With no stored account active (an environment key serves the provider),
   every stored account is a candidate.
 - The fallback model is never chosen for a session already on it, so a limit
