@@ -16,7 +16,7 @@ This module owns the two stores behind trusted-device access to an Spleen server
 - A stored label of `null` means the operator did not name the device, and the stored value stays `null` until someone does. Labels are capped at 80 characters.
 - A request is relay-carried only when the relay tunnel proxy stamped `x-spleen-relay-connection`; every other request, including a local, LAN or tunnel-URL one, is direct. A relay request must never be classified as direct.
 - `usesRelay` is true when a device is known to use the relay, and once true stays true for the record's lifetime. `lastTransport` is the transport of the last authenticated request and may be `direct` after a relay request.
-- `localOnly` is true when every candidate in the device's pairing link was a plain `http` address (LAN or loopback): no relay and no `https` tunnel URL. It is set only at pairing and cleared, together with setting `usesRelay`, by the first request that arrives through the relay. A record without the field reads as `false`.
+- `localOnly` is true when every candidate in the device's pairing link was marked LAN. Settings' explicit LAN flow uses the host's advertised LAN address and excludes both the request origin and the relay. It is set only at pairing and cleared, together with setting `usesRelay`, by the first request that arrives through the relay. A record without the field reads as `false`.
 - Relay demand counts any active (not revoked, not expired) client with `usesRelay === true` or `lastTransport === 'relay'`, and any still-redeemable pairing session with `usesRelay === true`.
 
 ## Decisions

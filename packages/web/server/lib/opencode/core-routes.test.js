@@ -561,6 +561,41 @@ describe('core-routes', () => {
     ]);
   });
 
+  it('issues local-only pairing from the host LAN address even behind an HTTPS origin', async () => {
+    const { app, dependencies } = createPairingRouteApp({
+      getPairingTransports: () => ({ lan: 'http://192.168.1.20:2606' }),
+      getRelayPairingCandidate: vi.fn(async () => null),
+    });
+
+    const response = await request(app)
+      .post('/api/client-auth/pairing/sessions')
+      .set('Host', 'runtime.example')
+      .set('X-Forwarded-Proto', 'https')
+      .send({ localOnly: true, includeRelay: false })
+      .expect(201);
+
+    expect(response.body.server.candidates).toEqual([{ type: 'lan', url: 'http://192.168.1.20:2606', priority: 10 }]);
+    expect(dependencies.clientPairingRuntime.createPairingSession).toHaveBeenCalledWith(
+      expect.objectContaining({ usesRelay: false, localOnly: true }),
+    );
+    expect(dependencies.getRelayPairingCandidate).not.toHaveBeenCalled();
+  });
+
+  it('does not create a local-only pairing when the server has no LAN address', async () => {
+    const { app, dependencies } = createPairingRouteApp({
+      getPairingTransports: () => ({ local: 'http://127.0.0.1:2606', lan: null }),
+    });
+
+    const response = await request(app)
+      .post('/api/client-auth/pairing/sessions')
+      .set('Host', 'localhost:2606')
+      .send({ localOnly: true, includeRelay: false })
+      .expect(409);
+
+    expect(response.body.code).toBe('pairing-lan-unavailable');
+    expect(dependencies.clientPairingRuntime.createPairingSession).not.toHaveBeenCalled();
+  });
+
   it('does not duplicate the request origin when it matches the caller-supplied serverUrl', async () => {
     const { app } = createPairingRouteApp();
 
