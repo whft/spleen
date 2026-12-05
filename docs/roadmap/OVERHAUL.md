@@ -21,7 +21,7 @@ Baseline: `29845f17b3ae8ebcb0aaff21da2bc01617059f96`, package version 1.9.1. The
 | 4. Design system and identity | Themes, shared UI, brand asset generator | Verify responsive light and dark core flows with keyboard navigation; capture real app screenshots; test an original vector mark at taskbar size and generate signed-off platform variants | Queued |
 | 5. Core redesign | Chat, workspace, settings, panels and native chrome | Verify composer, navigation, settings, notifications and failure states before replacing secondary panels; measure startup and long-chat performance | Queued |
 | 6. Commands and autonomous execution | Goals, scheduled tasks, workflows and execution coordinator | Route commands to runtime capabilities with validation. Prove scheduling, stop, restart, recovery, isolated side questions and evidence-backed completion | Queued |
-| 7. Swarms and persistent agents | Teams, agent platform and memory | Prove dependencies, file ownership, isolated worktrees, cancellation and review; reflect real worker events in the UI; validate persistent schedules and scoped memory | Queued |
+| 7. Swarms and persistent agents | Teams, agent platform, memory and Isolated Spaces | Prove dependencies, worktree isolation and cancellation. For the built-in Spleen Assistant, persist one profile and conversation bound to a user-selected Space, test restart and pause, and block execution when that Space is unavailable | Isolated assignment slice in progress |
 | 8. Research, plugins and personalization | Browser, skills catalog, extension SDK, agent memory | Verify citations against retrieved evidence, permission boundaries, inspectable writing profiles, project isolation, retention and export | Queued |
 | 9. Integrations | Discord and UnknownCheats modules | Verify supported OAuth/bot scope and a permitted forum reader or browser handoff. Treat retrieved posts and attachments as untrusted; do not automate offensive workflows | Queued |
 | 10. Mobile and remote | Relay, pairing UI and Capacitor shells | Test QR, fallback pairing, revocation and reconnect on a clean Windows profile and physical iPhone on Wi-Fi and cellular. Report sleeping host and missing relay states | Settings QR fix in progress |
@@ -33,6 +33,12 @@ Baseline: `29845f17b3ae8ebcb0aaff21da2bc01617059f96`, package version 1.9.1. The
 - Automatic free Zen failover accepts cache prices as free if it reads the wrong cost fields. The pinned OpenCode catalog uses nested cache prices on every tier. The first fix verifies all four prices before automatic selection.
 - A rejected engine switch leaves a falsely active failover record. Write the transition only after a successful settlement and test expiry and duplicate settlement. Primary-model restoration is a separate slice: its current helper has no production caller and deletes its record before a successful restore is known.
 - Settings produces a pairing URI the current mobile parser rejects. The v2 payload from the existing Remote Instances flow decodes with connection candidates. Use the shared codec and enforce Wi-Fi-only scope at credential creation. A physical iPhone test is still needed.
+
+## Spleen Assistant
+
+Keep identity, memory, schedules and approvals in Spleen. Use an explicitly configured provider to run the assistant and an explicitly selected Isolated Space for its work. A Space is a local or authorized remote runner with its own workspace. It must never silently switch to the operator's desktop. Show where the assistant runs and whether that host can work while the desktop is offline. Add graphical and hosted execution only when an isolated runner with those capabilities is available.
+
+Treat Grok as an optional backend, not the assistant itself. [Grok Build](https://docs.grok.com/build/overview) documents an official Agent Client Protocol connection; prove account access and session behavior before listing support. Do not depend on paid API access or reuse consumer login tokens.
 
 ## Handoff requirements
 
