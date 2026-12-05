@@ -19,7 +19,7 @@ const NAMED_ENTITIES = {
   ldquo: '“',
 };
 
-export const decodeHtml = (html) => {
+const decodeHtml = (html) => {
   if (typeof html !== 'string' || !html) return '';
   return html
     .replace(/&#(\d+);/g, (_m, dec) => String.fromCodePoint(Math.min(0x10ffff, Number.parseInt(dec, 10) || 32)))
@@ -27,14 +27,14 @@ export const decodeHtml = (html) => {
     .replace(/&([a-zA-Z]+);/g, (full, name) => NAMED_ENTITIES[name] ?? full);
 };
 
-export const stripTags = (html) => decodeHtml(
+const stripTags = (html) => decodeHtml(
   String(html || '')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|div|li|tr|h[1-6])>/gi, '\n')
     .replace(/<[^>]+>/g, ''),
 ).replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
-export const resolveUcUrl = (href) => {
+const resolveUcUrl = (href) => {
   if (!href || typeof href !== 'string') return null;
   try {
     const u = new URL(href.startsWith('http') ? href : (href.startsWith('/') ? `${UC_BASE_URL}${href}` : `${UC_BASE_URL}/forum/${href}`));

@@ -15,7 +15,7 @@ const DEFAULT_STATE = () => ({
   oauth: null,
 });
 
-export const maskToken = (token) => {
+const maskToken = (token) => {
   if (typeof token !== 'string' || !token.trim()) return null;
   const t = token.trim();
   if (t.length <= 8) return '••••••••';

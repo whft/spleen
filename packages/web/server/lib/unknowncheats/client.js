@@ -14,7 +14,7 @@ export class UnknownCheatsError extends Error {
   }
 }
 
-export const assertSafeUcUrl = (raw) => {
+const assertSafeUcUrl = (raw) => {
   const input = typeof raw === 'string' && raw.trim() ? raw.trim() : `${UC_ORIGIN}/forum/index.php`;
   const resolved = input.startsWith('http://') || input.startsWith('https://')
     ? input

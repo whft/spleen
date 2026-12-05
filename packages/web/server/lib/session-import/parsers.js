@@ -98,7 +98,7 @@ const deriveTitle = (messages, fallback) => {
   return fallback;
 };
 
-export const parseClaudeTranscript = (rawText, meta = {}) => {
+const parseClaudeTranscript = (rawText, meta = {}) => {
   const rows = parseJsonLines(rawText);
   const messages = [];
   let externalSessionId = asNonEmptyString(meta.sessionId) || null;
@@ -142,7 +142,7 @@ export const parseClaudeTranscript = (rawText, meta = {}) => {
   };
 };
 
-export const parseCodexTranscript = (rawText, meta = {}) => {
+const parseCodexTranscript = (rawText, meta = {}) => {
   const rows = parseJsonLines(rawText);
   const messages = [];
   let externalSessionId = asNonEmptyString(meta.sessionId) || null;
@@ -218,7 +218,7 @@ export const parseCodexTranscript = (rawText, meta = {}) => {
   };
 };
 
-export const parseCopilotTranscript = (rawText, meta = {}) => {
+const parseCopilotTranscript = (rawText, meta = {}) => {
   const single = safeJsonParse(String(rawText || '').trim());
   const rows = isRecord(single)
     ? (Array.isArray(single.messages) ? single.messages : Array.isArray(single.turns) ? single.turns : Array.isArray(single.events) ? single.events : [])
@@ -264,7 +264,7 @@ export const parseCopilotTranscript = (rawText, meta = {}) => {
   };
 };
 
-export const parseGeminiTranscript = (rawText, meta = {}) => {
+const parseGeminiTranscript = (rawText, meta = {}) => {
   const parsed = safeJsonParse(String(rawText || '').trim());
   const messages = [];
   let externalSessionId = asNonEmptyString(meta.sessionId) || null;
@@ -329,7 +329,7 @@ export const parseGeminiTranscript = (rawText, meta = {}) => {
   };
 };
 
-export const detectTranscriptProvider = (rawText, filePath = '') => {
+const detectTranscriptProvider = (rawText, filePath = '') => {
   const lower = String(filePath || '').toLowerCase();
   if (lower.includes('.claude') || lower.includes('claude')) return 'claude';
   if (lower.includes('.codex') || lower.includes('codex')) return 'codex';

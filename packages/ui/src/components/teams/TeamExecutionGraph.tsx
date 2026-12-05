@@ -2,7 +2,7 @@ import React from 'react';
 import { Icon } from '@/components/icon/Icon';
 import type { TeamDagTask, TeamMember } from './api';
 
-export interface TeamExecutionGraphProps {
+interface TeamExecutionGraphProps {
   teamName: string;
   teamStatus: string;
   members: TeamMember[];
@@ -149,5 +149,3 @@ export const TeamExecutionGraph: React.FC<TeamExecutionGraphProps> = React.memo(
     );
   },
 );
-
-export default TeamExecutionGraph;

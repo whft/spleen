@@ -8,18 +8,6 @@ export const COMPUTER_ENVIRONMENTS = Object.freeze({
   REMOTE_COMPUTER: 'remote_computer',
 });
 
-export const COMPUTER_PERMISSIONS = Object.freeze([
-  'observe_screen',
-  'control_input',
-  'read_accessibility',
-  'control_browser',
-  'clipboard_read',
-  'clipboard_write',
-  'file_upload',
-  'launch_app',
-  'external_side_effect',
-]);
-
 export const COMPUTER_ERROR_CODES = Object.freeze({
   ENVIRONMENT_UNAVAILABLE: 'ENVIRONMENT_UNAVAILABLE',
   PERMISSION_DENIED: 'PERMISSION_DENIED',

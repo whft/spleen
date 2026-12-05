@@ -6,9 +6,9 @@ import { useSessionUIStore } from '@/sync/session-ui-store';
 import { toast } from '@/components/ui';
 
 export type ImportProvider = 'all' | 'claude' | 'codex' | 'copilot' | 'gemini';
-export type ImportActionMode = 'import' | 'resume';
+type ImportActionMode = 'import' | 'resume';
 
-export type DiscoveredExternalSession = {
+type DiscoveredExternalSession = {
   provider: Exclude<ImportProvider, 'all'>;
   sessionId: string;
   title: string;
@@ -17,7 +17,7 @@ export type DiscoveredExternalSession = {
   updatedAt: string;
 };
 
-export type ImportPreviewResult = {
+type ImportPreviewResult = {
   ok: boolean;
   provider: string;
   providerLabel: string;
