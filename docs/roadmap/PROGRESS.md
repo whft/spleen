@@ -141,6 +141,15 @@ Found only by running the compiled sidecar, each fixed at the cause:
 - Internal docs: `docs/INDEX.md`, architecture, recovery, Windows dev, evidence
   and upstream pages, plus `packages/web/server/lib/session-recovery/DOCUMENTATION.md`.
 
+### Bot Studio: saved profiles (2026-12-05)
+
+- Settings > Bots lists saved Bots and edits one: name, one of six original 16x16 creatures, eight colors, instructions (4,000 characters), a model chosen from the connected catalog, and a reasoning level. Each Bot shows Ready, Needs a model, Checking models, Model unavailable or Reasoning level unavailable. Nothing substitutes a model.
+- Persistence is the `botProfiles` profile setting in `preferences.json`, sanitized on the server (`opencode/bot-profiles.js`: 24 Bots, one malformed entry dropped alone, an unreadable model becomes "not chosen") and locked against agent writes (`AGENT_LOCKED_SETTINGS`).
+- Proof in an isolated dev instance (own HOME, XDG and `SPLEEN_DATA_DIR`, ports 5273 and 3173, real OpenCode 2.4.3 CLI, session list for the real checkout empty): saved Scout on `opencode/big-pickle`, read it back from `settings.json` on disk (revision 1), stopped the server, started it on the same data directory, reloaded, Scout restored as Ready. A second profile pinned to `anthropic/claude-opus-5-5` showed Model unavailable and kept its model. Dark theme at 800px and 375px wide.
+- Found by running it, not by unit tests: `index.css` forces `fill: none !important` on every `rect` inside a button, so rect sprites rendered blank in the picker. Sprites are polygons now; `BotSprite.test.tsx` fails if a rect, circle or path returns.
+- Checks run: `bun test` for `lib/bots`, `components/bots`, `stores/useBotsStore` and `lib/i18n` (138 pass); `bun run type-check:ui` and `type-check:web` clean; `node --check` on the changed server files; `settings-helpers.test.js` and `service.test.js` 282 pass, 4 fail (npm missing for the tarball test, two symlink EPERM tests, a `/repo` versus `C:epo` path test), all Windows environment failures outside this change; `bun run check:changed`: type-check, lint and ratchet clean, dead code lists none of the new files.
+- Not done: `check:changed` still reports file size growth of 1, 4, 7 and 2 lines in `MobileApp.tsx`, `SettingsView.tsx`, `settings/search.ts` and `settings-helpers.js`, the registration lines every settings page needs in files already over 800 lines. Light theme, the native Tauri build and a task run are not verified. Closing Settings with Escape while the model picker is open drops an unsaved draft.
+
 ## In progress
 
 - Tauri Windows browser-automation provider (`browser-control/provider.js`) for full `spleen_web` agent DOM/screenshot parity without Electron's `<webview>`.

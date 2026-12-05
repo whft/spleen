@@ -1138,6 +1138,13 @@ const SETTINGS_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
     keywords: ['tone', 'concise', 'detailed', 'custom instructions'],
   },
   {
+    id: 'bots.new',
+    page: 'bots',
+    titleKey: 'bots.grid.new',
+    descriptionKey: 'bots.grid.newHint',
+    keywords: ['create', 'add', 'bot', 'persona', 'character'],
+  },
+  {
     id: 'agents.create',
     page: 'agents',
     titleKey: 'settings.agents.page.title.new',

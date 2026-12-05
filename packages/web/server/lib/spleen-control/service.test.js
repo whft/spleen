@@ -2383,7 +2383,7 @@ describe('agent settings, ui control, recovery, and team control actions', () =>
       .rejects.toMatchObject({ statusCode: 403 });
     expect(persisted).toHaveLength(0);
 
-    for (const key of ['agentComputerToolEnabled', 'permissionAutoAccept', 'permissionDefaultMode']) {
+    for (const key of ['agentComputerToolEnabled', 'permissionAutoAccept', 'permissionDefaultMode', 'botProfiles']) {
       await expect(service.execute('settings.update', { changes: { [key]: true } })).rejects.toMatchObject({ statusCode: 403 });
     }
     expect(persisted).toHaveLength(0);

@@ -41,6 +41,7 @@ import { ProvidersPage } from '@/components/sections/providers/ProvidersPage';
 import { UsageSidebar } from '@/components/sections/usage/UsageSidebar';
 import { UsagePage } from '@/components/sections/usage/UsagePage';
 import { MemoryPage } from '@/components/sections/memory/MemoryPage';
+import { BotsPage } from '@/components/sections/bots/BotsPage';
 import { ComputerUsePage } from '@/components/sections/computer-use/ComputerUsePage';
 import { MagicPromptsSidebar } from '@/components/sections/magic-prompts/MagicPromptsSidebar';
 import { MagicPromptsPage } from '@/components/sections/magic-prompts/MagicPromptsPage';
@@ -141,6 +142,7 @@ const pageOrder: SettingsPageSlug[] = [
   'extensions',
   'usage',
   'memory',
+  'bots',
   'computer-use',
   'about',
   // 'projects' group — Workspace
@@ -690,6 +692,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
         return <UsagePage />;
       case 'memory':
         return <MemoryPage />;
+      case 'bots':
+        return <BotsPage />;
       case 'computer-use':
         return <ComputerUsePage />;
       case 'about':

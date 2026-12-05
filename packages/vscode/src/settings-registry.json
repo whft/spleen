@@ -647,6 +647,9 @@
     "draftStarters": {
       "scope": "profile"
     },
+    "botProfiles": {
+      "scope": "profile"
+    },
     "draftStartersVisible": {
       "scope": "profile"
     },
