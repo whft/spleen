@@ -6,6 +6,7 @@ import express from 'express';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { createProviderGate } from '../execution-coordinator/provider-gate.js';
 import { createLimitFailoverRuntime } from './runtime.js';
 import { classifyLimitFailure, DEFAULT_EXHAUSTION_MS, isLimitError, parseLimitResetAt, parseModelSetting } from './policy.js';
 
@@ -19,7 +20,7 @@ afterEach(async () => {
   await Promise.all(temporaryDirectories.splice(0).map((directory) => fs.rm(directory, { recursive: true, force: true })));
 });
 
-const createRuntime = ({ settings = { accountSwitchProviders: ['anthropic'] }, now = () => NOW } = {}) => {
+const createRuntime = ({ settings = { accountSwitchProviders: ['anthropic'] }, now = () => NOW, providerGate = null } = {}) => {
   const broadcastUiEvent = vi.fn();
   const runtime = createLimitFailoverRuntime({
     fsPromises: fs,
@@ -27,6 +28,7 @@ const createRuntime = ({ settings = { accountSwitchProviders: ['anthropic'] }, n
     instanceDir: os.tmpdir(),
     readSettings: async () => settings,
     authorizeRequest: (req) => req.headers.authorization === 'Bearer token',
+    providerGate,
     broadcastUiEvent,
     now,
   });
@@ -231,8 +233,8 @@ describe('limit failover decisions', () => {
 });
 
 describe('limit failover route', () => {
-  const createApp = () => {
-    const { runtime } = createRuntime();
+  const createApp = (options) => {
+    const { runtime } = createRuntime(options);
     const app = express();
     runtime.registerRoutes(app, express);
     return app;
@@ -257,6 +259,48 @@ describe('limit failover route', () => {
       .send(quotaReport())
       .expect(200);
     expect(response.body).toMatchObject({ action: 'activate-credential', credentialID: ACCOUNT_B.id });
+  });
+
+  const free = { input: 0, output: 0, cache: { read: 0, write: 0 } };
+  it.each([
+    { label: 'cache reads cost money', cost: [{ ...free, cache: { read: 0.1, write: 0 } }], action: 'none' },
+    { label: 'a larger context tier charges for cache writes', cost: [free, { ...free, tier: { type: 'context', size: 200_000 }, cache: { read: 0, write: 0.5 } }], action: 'none' },
+    { label: 'cache pricing is missing', cost: [{ input: 0, output: 0 }], action: 'none' },
+    { label: 'a token price is null', cost: [{ ...free, input: null }], action: 'none' },
+    { label: 'all tier prices are numeric zero', cost: [free, { ...free, tier: { type: 'context', size: 200_000 } }], action: 'switch-model' },
+  ])('only authorizes verified-free failover when $label', async ({ cost, action }) => {
+    const settings = { freeZenFailoverEnabled: true };
+    const providerGate = createProviderGate({
+      now: () => NOW,
+      readSettings: async () => settings,
+      readModelCatalog: async () => [{
+        providerID: 'opencode',
+        id: 'candidate',
+        modelID: 'candidate',
+        cost,
+      }],
+    });
+    try {
+      const response = await request(createApp({ settings, providerGate }))
+        .post('/api/spleen/limit-failover')
+        .set('authorization', 'Bearer token')
+        .send(quotaReport({
+          providerID: 'opencode',
+          modelID: 'primary',
+          error: { type: 'provider.free-limit', message: 'free usage limit reached' },
+          credentials: [],
+          activeCredentialID: undefined,
+        }))
+        .expect(200);
+      if (action === 'none') {
+        expect(response.body).toEqual({ action: 'none' });
+        expect(providerGate.listActiveFailovers()).toEqual([]);
+      } else {
+        expect(response.body).toMatchObject({ action, model: { providerID: 'opencode', id: 'candidate' } });
+      }
+    } finally {
+      providerGate.close();
+    }
   });
 
   it('settles a ticket only for the managed child, once', async () => {
