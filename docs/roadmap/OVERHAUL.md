@@ -1,5 +1,7 @@
 # Spleen overhaul roadmap
 
+See the [feature benchmark and build backlog](FEATURE-BENCHMARK.md) for first-party references, keep/redo decisions, and acceptance gates.
+
 Baseline: `29845f17b3ae8ebcb0aaff21da2bc01617059f96`, package version 1.9.1. The public repository is the source for this workstream. The Windows checkout and its uncommitted changes are outside this baseline. Work lands on feature branches and remains unmerged pending maintainer review.
 
 ## Baseline evidence
