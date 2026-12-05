@@ -596,7 +596,9 @@ export const createSessionRecoveryRuntime = ({
           break;
         }
         const gate = executionCoordinator?.providerGate ?? null;
-        const activeCooldown = (!manualConsumed && decision.afterLimit && decision.providerID && gate?.getCooldown) ? gate.getCooldown(decision.providerID, '', '', now()) : null;
+        const activeCooldown = !manualConsumed && decision.afterLimit && decision.providerID
+          ? gate?.getCooldown({ providerID: decision.providerID, at: now() })
+          : null;
         if (activeCooldown && Number(activeCooldown.resetAt) > now()) {
           store.schedule(sessionID, { state: 'waiting_provider', attempts: Number(row.attempts) || 0, nextWakeAt: Number(activeCooldown.resetAt), at: now(), error: 'provider cooldown active' });
           break;

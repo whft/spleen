@@ -3,6 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { createExecutionCoordinator } from '../execution-coordinator/coordinator.js';
+import { createProviderGate } from '../execution-coordinator/provider-gate.js';
 import { createSessionRecoveryRuntime } from './runtime.js';
 import { buildResumePrompt, decideRecovery, summarizeTail } from './reconciler.js';
 import { createRecoveryStore } from './store.js';
@@ -502,6 +504,65 @@ describe('recovery runtime', () => {
     expect(backend.prompts[0].body.metadata.spleenRecovery.attempt).toBe(0);
     expect(store.get('ses_limit').state).toBe('recovering');
     runtime.stop();
+  });
+
+  it('defers automatic recovery until the shared provider cooldown expires', async () => {
+    let now = 5_000;
+    const resetAt = 10_000;
+    const store = openStore(tempDb());
+    const gate = createProviderGate({ now: () => now });
+    const coordinator = createExecutionCoordinator({ providerGate: gate, now: () => now });
+    const sessions = new Map();
+
+    for (const [sessionID, providerID, type] of [
+      ['ses_limit', 'opencode-go', 'provider.go-limit'],
+      ['ses_other', 'opencode', 'provider.free-limit'],
+    ]) {
+      sessions.set(sessionID, {
+        info: { id: sessionID, outcome: 'failed', model: { providerID, id: 'model' } },
+        messages: [
+          userMessage('u1', 'finish the feature'),
+          assistantMessage('a1', [], {
+            completed: true,
+            completedAt: 1_000,
+            error: { type, message: 'usage limit reached', status: 429, retryAfterMs: 1_000 },
+          }),
+        ],
+      });
+      store.beginExecution({ sessionID, directory: 'C:/work', seq: 1, at: 500 });
+      store.schedule(sessionID, { state: 'waiting_provider', attempts: 0, nextWakeAt: 2_000, error: 'provider limit', at: 1_000 });
+    }
+
+    gate.recordLimit({ providerID: 'opencode-go', resetAt });
+    const backend = fakeBackend({ sessions });
+    const runtime = createSessionRecoveryRuntime({
+      store,
+      openCodeFetch: backend.fetchImpl,
+      executionCoordinator: coordinator,
+      now: () => now,
+      owner: 'shared-limit-resume',
+      startGraceMs: 0,
+    });
+
+    try {
+      runtime.start();
+      await runtime.reconcile();
+      expect(backend.prompts.map(({ sessionID }) => sessionID)).toEqual(['ses_other']);
+      expect(store.get('ses_limit')).toMatchObject({
+        state: 'waiting_provider',
+        next_wake_at: resetAt,
+        attempts: 0,
+        last_error: 'provider cooldown active',
+      });
+
+      now = resetAt;
+      await runtime.reconcile();
+      expect(backend.prompts.map(({ sessionID }) => sessionID)).toEqual(['ses_other', 'ses_limit']);
+      expect(store.get('ses_limit').state).toBe('recovering');
+    } finally {
+      runtime.stop();
+      gate.close();
+    }
   });
 
   it('counts a 429 on the continuation prompt as a provider wait', async () => {

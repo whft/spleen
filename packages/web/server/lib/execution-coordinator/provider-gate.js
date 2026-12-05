@@ -44,12 +44,6 @@ const makeScopeKey = (providerID, modelID = '', credentialID = '') => {
   return `${p}::${m}::${c}`;
 };
 
-const isZeroNumber = (value) => {
-  if (value === undefined || value === null) return true;
-  const num = Number(value);
-  return Number.isFinite(num) && num === 0;
-};
-
 const FREE_ZEN_POOL_PROVIDERS = Object.freeze(['opencode', 'opencode-zen']);
 
 export const isVerifiedZeroCostZenModel = (model, allowedProviders = FREE_ZEN_POOL_PROVIDERS) => {
@@ -60,30 +54,14 @@ export const isVerifiedZeroCostZenModel = (model, allowedProviders = FREE_ZEN_PO
   if (!isOpenCodeZenProvider(providerID, allowedProviders)) return false;
   if (model.enabled === false || model.status === 'deprecated') return false;
 
-  const cost = model.cost;
-  if (Array.isArray(cost)) {
-    if (cost.length === 0) return false;
-    return cost.every((tier) => (
-      isRecord(tier)
-      && Number.isFinite(Number(tier.input))
-      && Number(tier.input) === 0
-      && Number.isFinite(Number(tier.output))
-      && Number(tier.output) === 0
-      && isZeroNumber(tier.cacheRead)
-      && isZeroNumber(tier.cacheWrite)
-    ));
-  }
-  if (isRecord(cost)) {
-    return (
-      Number.isFinite(Number(cost.input))
-      && Number(cost.input) === 0
-      && Number.isFinite(Number(cost.output))
-      && Number(cost.output) === 0
-      && isZeroNumber(cost.cacheRead)
-      && isZeroNumber(cost.cacheWrite)
-    );
-  }
-  return false;
+  const tiers = model.cost;
+  return Array.isArray(tiers) && tiers.length > 0 && tiers.every((tier) => (
+    isRecord(tier)
+    && tier.input === 0
+    && tier.output === 0
+    && tier.cache?.read === 0
+    && tier.cache?.write === 0
+  ));
 };
 
 export const createProviderGate = ({
