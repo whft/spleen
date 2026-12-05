@@ -5,7 +5,8 @@ Baseline: `29845f17b3ae8ebcb0aaff21da2bc01617059f96`, package version 1.9.1. The
 ## Baseline evidence
 
 - [CI for the baseline](https://github.com/whft/spleen/actions/runs/47380129495) passed frozen dependency install, brand check, web and UI types, recovery and desktop contracts, and logo tests on Linux. Windows CI staged the web assets, sidecar and pinned CLI, then ran `cargo check`.
-- The cloud run of `node scripts/docs/validate-docs.mjs` passed with 732 pages and 61 sidebar links. CI results do not establish a clean Windows install, physical iPhone pairing, a full test run, or recovery against a live provider.
+- On the Linux cloud checkout, Bun 1.4.4 installed the frozen lockfile and the session-recovery suite passed all 40 tests. Separate targeted runtime, pairing, import, integration and desktop-contract runs passed. `node scripts/docs/validate-docs.mjs` passed with 732 pages and 61 sidebar links.
+- `bun run build:web` was killed during Vite transformation on the cloud baseline (exit 137). The exact-HEAD Windows CI run passed its checks. No clean Windows installation, physical iPhone pairing, full test run or live provider recovery is verified here.
 - The source already has a Tauri host, web sidecar, OpenCode integration, an execution coordinator, session recovery, scheduled tasks, goals, teams, agent memory, external session import, a relay, and Capacitor shells. Preserve these contracts while replacing individual implementations.
 - The external-session Resume handler currently imports the transcript, bypasses duplicate protection and returns a suggested command. It does not reopen the provider session. Keep import and native reopen separate.
 - `docs/roadmap/PROGRESS.md` records earlier Windows work. Those receipts describe earlier revisions and are not acceptance evidence for this branch.
@@ -23,9 +24,15 @@ Baseline: `29845f17b3ae8ebcb0aaff21da2bc01617059f96`, package version 1.9.1. The
 | 7. Swarms and persistent agents | Teams, agent platform and memory | Prove dependencies, file ownership, isolated worktrees, cancellation and review; reflect real worker events in the UI; validate persistent schedules and scoped memory | Queued |
 | 8. Research, plugins and personalization | Browser, skills catalog, extension SDK, agent memory | Verify citations against retrieved evidence, permission boundaries, inspectable writing profiles, project isolation, retention and export | Queued |
 | 9. Integrations | Discord and UnknownCheats modules | Verify supported OAuth/bot scope and a permitted forum reader or browser handoff. Treat retrieved posts and attachments as untrusted; do not automate offensive workflows | Queued |
-| 10. Mobile and remote | Relay, pairing UI and Capacitor shells | Test QR, fallback pairing, revocation and reconnect on a clean Windows profile and physical iPhone on Wi-Fi and cellular. Report sleeping host and missing relay states | Queued |
+| 10. Mobile and remote | Relay, pairing UI and Capacitor shells | Test QR, fallback pairing, revocation and reconnect on a clean Windows profile and physical iPhone on Wi-Fi and cellular. Report sleeping host and missing relay states | Settings QR fix in progress |
 | 11. Execution targets and operator tools | Windows host, browser, Computer Use, external import, control APIs | Verify local and remote ownership, one active desktop controller, precise stop, safe transcript import and true native resume. Inventory Mission Control, inbox and artifact coverage | Queued |
 | 12. Release gate | CI, packager, docs and test harness | Run full tests and secret redaction/privacy checks; verify Windows installer, update and migration; capture real screenshots and document unresolved issues | Queued |
+
+## Reproduced defects
+
+- Automatic free Zen failover accepts cache prices as free if it reads the wrong cost fields. The pinned OpenCode catalog uses nested cache prices on every tier. The first fix verifies all four prices before automatic selection.
+- A rejected engine switch leaves a falsely active failover record. Write the transition only after a successful settlement and test expiry and duplicate settlement. Primary-model restoration is a separate slice: its current helper has no production caller and deletes its record before a successful restore is known.
+- Settings produces a pairing URI the current mobile parser rejects. The v2 payload from the existing Remote Instances flow decodes with connection candidates. Use the shared codec and enforce Wi-Fi-only scope at credential creation. A physical iPhone test is still needed.
 
 ## Handoff requirements
 
