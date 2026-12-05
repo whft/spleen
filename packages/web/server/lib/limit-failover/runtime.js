@@ -60,10 +60,12 @@ const accounts = async (ctx, providerID) => {
 export default {
   id: ${JSON.stringify(PLUGIN_ID)},
   setup: async (ctx) => {
+    const retryingSessions = new Set()
     await ctx.session.hook("retry", async (event) => {
       if (!isLikelyLimitError(event.error)) return
       const target = callback()
-      if (!target) return
+      if (!target || retryingSessions.has(event.sessionID)) return
+      retryingSessions.add(event.sessionID)
       try {
         const response = await fetch(target.url, {
           method: "POST",
@@ -116,6 +118,8 @@ export default {
         await settle(true)
       } catch {
         // OpenCode's own decision stands when the server cannot be reached.
+      } finally {
+        retryingSessions.delete(event.sessionID)
       }
     })
   },
@@ -154,9 +158,16 @@ export const createLimitFailoverRuntime = ({
   const switchedAt = new Map();
   const settledAt = new Map();
   const tickets = new Map();
+  const modelTickets = new Map();
+
+  const removeTicket = (id, ticket) => {
+    tickets.delete(id);
+    if (modelTickets.get(ticket.sessionID) === id) modelTickets.delete(ticket.sessionID);
+  };
 
   const openTicket = (at, ticket) => {
     const id = randomUUID();
+    if (ticket.credentialID === null) modelTickets.set(ticket.sessionID, id);
     tickets.set(id, { ...ticket, openedAt: at });
     return id;
   };
@@ -169,7 +180,7 @@ export const createLimitFailoverRuntime = ({
       if (when <= at - SWITCH_GRACE_MS) settledAt.delete(key);
     }
     for (const [id, ticket] of tickets) {
-      if (ticket.openedAt <= at - SWITCH_GRACE_MS) tickets.delete(id);
+      if (ticket.openedAt <= at - SWITCH_GRACE_MS) removeTicket(id, ticket);
     }
   };
 
@@ -245,6 +256,8 @@ export const createLimitFailoverRuntime = ({
       }
     }
 
+    if (modelTickets.has(report.sessionID)) return { action: 'none' };
+
     const fallback = parseModelSetting(settings?.fallbackModel, settings?.fallbackVariant);
     if (fallback && !(fallback.providerID === report.providerID && fallback.id === report.modelID)) {
       const ticket = openTicket(at, {
@@ -264,16 +277,22 @@ export const createLimitFailoverRuntime = ({
 
     if (providerGate?.selectFailoverModel) {
       const freeChoice = await Promise.resolve(providerGate.selectFailoverModel({
-        sessionID: report.sessionID,
         providerID: report.providerID,
         modelID: report.modelID,
         error: report.error,
         at,
       })).catch(() => null);
       if (freeChoice?.model && freeChoice.verifiedZeroCost === true) {
-        const ticket = openTicket(at, {
+        const ticket = openTicket(now(), {
           sessionID: report.sessionID,
           credentialID: null,
+          modelFailover: {
+            sessionID: report.sessionID,
+            providerID: report.providerID,
+            modelID: report.modelID,
+            model: freeChoice.model,
+            restoreAfter: freeChoice.restoreAfter,
+          },
           announcement: {
             kind: 'free-zen-model',
             sessionId: report.sessionID,
@@ -290,10 +309,13 @@ export const createLimitFailoverRuntime = ({
   };
 
   const settle = (ticketID, applied) => {
+    const at = now();
+    forgetOldSettlements(at);
     const ticket = tickets.get(ticketID);
     if (!ticket) return false;
-    tickets.delete(ticketID);
+    removeTicket(ticketID, ticket);
     if (applied) {
+      if (ticket.modelFailover) providerGate.recordModelFailover({ ...ticket.modelFailover, at });
       broadcastUiEvent({ type: 'spleen:limit-failover', properties: ticket.announcement });
       Promise.resolve(onFailoverApplied(ticket.announcement)).catch(() => {});
     } else if (ticket.credentialID) {

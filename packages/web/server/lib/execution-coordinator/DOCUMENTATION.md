@@ -18,7 +18,7 @@ Authoritative per-session execution coordinator, non-blocking lane scheduler, an
 3. **Shared Provider Gate & Free Zen Model Failover (`provider-gate.js`)**
    - Persists per-`(providerID, modelID, credentialID)` rate-limit and quota reset windows in SQLite across restarts.
    - Requires numeric zero for input, output, cache reads, and cache writes in every cost tier returned by OpenCode's model catalog. A paid or unknown price disqualifies the model from automatic free Zen failover. This does not affect a user-configured `fallbackModel`.
-   - Tracks temporary session model failovers and restores the primary model once its cooldown window resets.
+   - Records temporary automatic free-model failovers only after successful settlement of the current ticket. The primary-model restoration helper is not yet called in production.
 
 ## Decisions
 
