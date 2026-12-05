@@ -218,7 +218,7 @@ const notificationPropertiesSchema = z.object({
   toastOnly: z.boolean().optional(),
 });
 
-export const recoverySessionSchema = z.object({
+const recoverySessionSchema = z.object({
   sessionID: z.string().min(1),
   parentSessionID: z.string().nullable().optional().catch(null),
   directory: z.string().nullable().optional().catch(null),
@@ -247,7 +247,7 @@ const uiControlSchema = z.object({
   message: z.string().optional(),
   level: z.enum(['info', 'success', 'warning', 'error']).optional(),
 });
-export type UiControlPayload = z.infer<typeof uiControlSchema>;
+type UiControlPayload = z.infer<typeof uiControlSchema>;
 
 const settingsChangedSchema = z.object({
   keys: z.array(z.string()).catch([]),

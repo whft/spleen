@@ -15,7 +15,7 @@ type StoredOnboarding = {
   completedTours: TourTrackId[];
 };
 
-export type SetupCheckStatus = 'ready' | 'action' | 'optional';
+type SetupCheckStatus = 'ready' | 'action' | 'optional';
 
 export type SetupCheckItem = {
   id: string;

@@ -3,8 +3,6 @@ import { isLimitError } from '../limit-failover/policy.js';
 import { detectBlockedTasks, extractMentions, getReadyTasks, summarizeDag, validateDag } from './graph.js';
 import { TEAM_PRESETS } from './presets.js';
 
-export { TEAM_PRESETS };
-
 const LINK_RELATIONS = new Set(['reference', 'supervise', 'delegate']);
 const DEFAULT_LEASE_MS = 10 * 60_000;
 const MAX_BOARD_MESSAGES = 200;

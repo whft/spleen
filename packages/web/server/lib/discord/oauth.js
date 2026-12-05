@@ -6,7 +6,7 @@ const DISCORD_OAUTH_AUTHORIZE_URL = 'https://discord.com/oauth2/authorize';
 const DISCORD_API_BASE = 'https://discord.com/api/v10';
 const PENDING_STATE_TTL_MS = 10 * 60_000;
 
-export const createPkcePair = () => {
+const createPkcePair = () => {
   const codeVerifier = crypto.randomBytes(32).toString('base64url');
   const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
   return { codeVerifier, codeChallenge, codeChallengeMethod: 'S256' };

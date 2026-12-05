@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { recoveryStatusSchema, type RecoveryStatusPayload } from '@/lib/spleenEvents';
 
-export type RecoverySessionEntry = RecoveryStatusPayload['sessions'][number];
+type RecoverySessionEntry = RecoveryStatusPayload['sessions'][number];
 
 const ACTIVE_RECOVERY_STATES = new Set(['waiting_provider', 'recovering', 'waiting_parent', 'needs_review']);
 

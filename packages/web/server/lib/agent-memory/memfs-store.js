@@ -5,11 +5,11 @@ import { asNonEmptyString } from '../shared/guards.js';
 import { loadSqliteOpener } from '../message-search/sqlite.js';
 import { looksLikeInjection } from './threat-patterns.js';
 
-export const MEMORY_TIERS = Object.freeze(['working', 'episodic', 'semantic', 'procedural', 'artifact']);
-export const MEMORY_SCOPES = Object.freeze(['global', 'project', 'team', 'agent']);
-export const VERIFICATION_STATUSES = Object.freeze(['unverified', 'verified', 'contradicted', 'stale']);
-export const ORIGIN_CLASSES = Object.freeze(['owner', 'agent', 'untrusted', 'system']);
-export const SESSION_KINDS = Object.freeze(['interactive', 'scheduled', 'subagent', 'team']);
+const MEMORY_TIERS = Object.freeze(['working', 'episodic', 'semantic', 'procedural', 'artifact']);
+const MEMORY_SCOPES = Object.freeze(['global', 'project', 'team', 'agent']);
+const VERIFICATION_STATUSES = Object.freeze(['unverified', 'verified', 'contradicted', 'stale']);
+const ORIGIN_CLASSES = Object.freeze(['owner', 'agent', 'untrusted', 'system']);
+const SESSION_KINDS = Object.freeze(['interactive', 'scheduled', 'subagent', 'team']);
 
 const DAY_MS = 24 * 60 * 60_000;
 

@@ -6,7 +6,7 @@ const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
 export const COMPONENTS_V2_FLAG = 1 << 15;
 const COMPONENTS_V2_TYPES = new Set([9, 10, 11, 12, 13, 14, 17]);
 
-export const hasComponentsV2 = (components) => {
+const hasComponentsV2 = (components) => {
   if (!Array.isArray(components)) return false;
   for (const item of components) {
     if (!isRecord(item)) continue;
