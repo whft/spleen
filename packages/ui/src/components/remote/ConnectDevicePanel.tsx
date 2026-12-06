@@ -3,9 +3,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SettingsSection } from '@/components/sections/shared/SettingsSection';
 import { useRemoteConnect } from '@/hooks/useRemoteConnect';
+import { useI18n } from '@/lib/i18n';
 
 export const ConnectDevicePanel: React.FC = () => {
   const remote = useRemoteConnect();
+  const { t } = useI18n();
   const [showGuide, setShowGuide] = React.useState(true);
   const [copied, setCopied] = React.useState(false);
 
@@ -22,7 +24,7 @@ export const ConnectDevicePanel: React.FC = () => {
   return (
     <SettingsSection
       title="Connect a Device (Phone & Remote Access)"
-      description="Pair Spleen Mobile (Android/iOS) or a browser PWA with your desktop workspace using single-use expiring QR credentials. Desktop and phone share the same authoritative runtime state."
+      description={t('settings.pairing.intro')}
     >
       <div className="space-y-4">
         {showGuide ? (
@@ -41,7 +43,7 @@ export const ConnectDevicePanel: React.FC = () => {
               </div>
               <div className="rounded-md border border-border/50 bg-background/40 p-2">
                 <div className="typography-micro font-medium text-foreground">2. Open Spleen Mobile</div>
-                <div className="typography-micro text-muted-foreground">Install the Spleen Android APK / iOS build or open the pairing URL in your phone browser (PWA).</div>
+                <div className="typography-micro text-muted-foreground">{t('settings.pairing.appGuide')}</div>
               </div>
               <div className="rounded-md border border-border/50 bg-background/40 p-2">
                 <div className="typography-micro font-medium text-foreground">
@@ -71,10 +73,12 @@ export const ConnectDevicePanel: React.FC = () => {
           >
             <div className="flex items-center justify-between gap-2">
               <span className="typography-ui-label font-semibold text-foreground">Local Network (Same Wi-Fi)</span>
-              <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro text-primary">Ready Out-of-Box</span>
+              {remote.transports.localUrls.length > 0 ? (
+                <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro text-primary">Ready Out-of-Box</span>
+              ) : null}
             </div>
             <p className="mt-1 typography-micro text-muted-foreground">
-              Direct encrypted LAN connection between your phone and this PC. Zero external relay or cloud dependency.
+              {t('settings.pairing.lanDescription')}
             </p>
             {remote.transports.localUrls.length > 0 ? (
               <div className="mt-2 font-mono text-[11px] text-muted-foreground truncate">
@@ -165,7 +169,7 @@ export const ConnectDevicePanel: React.FC = () => {
                   <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro font-mono">Fingerprint: {remote.activePairing.fingerprint}</span>
                 </div>
                 <p className="typography-micro text-muted-foreground">
-                  Scan this QR code with Spleen Mobile or copy the pairing link to open in your phone browser. Your computer must stay awake and running while agents execute remotely.
+                  {t('settings.pairing.scanInstructions')}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button size="xs" variant="outline" onClick={() => void copyLink()}>

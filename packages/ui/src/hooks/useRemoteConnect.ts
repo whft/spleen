@@ -1,7 +1,10 @@
 import React from 'react';
 import QRCode from 'qrcode';
 import { runtimeFetch } from '@/lib/runtime-fetch';
-import { getRuntimeUrlResolver } from '@/lib/runtime-url';
+import { z } from 'zod';
+import { isLoopbackUrl } from '@/lib/browser/url';
+import { encodePairingConnectionPayload, normalizePairingConnectionPayload } from '@/lib/connectionPayload';
+import { useI18n } from '@/lib/i18n';
 
 export type RemoteDeviceRecord = {
   id: string;
@@ -44,7 +47,29 @@ const isPlaceholderRelay = (url: string | null | undefined): boolean => {
   return url.includes('.invalid') || url.includes('example');
 };
 
+const pairingResponseSchema = z.object({
+  pairing: z.object({
+    id: z.string().trim().min(1),
+    secret: z.string().optional(),
+    fingerprint: z.string().nullish(),
+    expiresAt: z.string().optional(),
+    localOnly: z.boolean().optional(),
+  }),
+  server: z.object({
+    label: z.string().optional(),
+    candidates: z.array(z.unknown()),
+  }).optional(),
+});
+
+const pairingTransportSchema = z.object({ lan: z.string().url().nullish() });
+
+const pairingErrorSchema = z.object({ code: z.literal('pairing-lan-unavailable') });
+
+const retirePairing = (id: string) =>
+  runtimeFetch(`/api/client-auth/pairing/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
 export function useRemoteConnect() {
+  const { t } = useI18n();
   const [devices, setDevices] = React.useState<RemoteDeviceRecord[]>([]);
   const [transports, setTransports] = React.useState<PairingTransportInfo>({
     localUrls: [],
@@ -69,11 +94,10 @@ export function useRemoteConnect() {
   const [error, setError] = React.useState<string | null>(null);
 
   const refresh = React.useCallback(async () => {
-    const resolver = getRuntimeUrlResolver();
     const [clientsRes, transportsRes, relayRes] = await Promise.all([
-      runtimeFetch(resolver.api('/api/client-auth/clients')).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      runtimeFetch(resolver.api('/api/client-auth/pairing/transports')).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      runtimeFetch(resolver.api('/api/spleen/relay/status')).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      runtimeFetch('/api/client-auth/clients').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      runtimeFetch('/api/client-auth/pairing/transports').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      runtimeFetch('/api/spleen/relay/status').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
 
     if (Array.isArray(clientsRes?.clients)) {
@@ -91,12 +115,8 @@ export function useRemoteConnect() {
       isPlaceholder: placeholder,
     });
 
-    const localUrls: string[] = [];
-    if (Array.isArray(transportsRes?.localUrls)) {
-      for (const u of transportsRes.localUrls) {
-        if (u) localUrls.push(String(u));
-      }
-    }
+    const lan = pairingTransportSchema.safeParse(transportsRes).data?.lan;
+    const localUrls = lan ? [lan] : [];
     setTransports({
       localUrls,
       publicUrl: transportsRes?.publicUrl || null,
@@ -113,59 +133,77 @@ export function useRemoteConnect() {
   const startPairing = React.useCallback(async (selectedMode: 'lan' | 'anywhere') => {
     setBusy(true);
     setError(null);
+    let issuedId: string | undefined;
     try {
-      const resolver = getRuntimeUrlResolver();
-      const response = await runtimeFetch(resolver.api('/api/client-auth/pairing/sessions'), {
+      const localOnly = selectedMode === 'lan';
+      const response = await runtimeFetch('/api/client-auth/pairing/sessions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          label: deviceLabel.trim() || (selectedMode === 'lan' ? 'Mobile (Local Wi-Fi)' : 'Mobile (Remote)'),
+          label: deviceLabel.trim() || (localOnly ? 'Mobile (Local Wi-Fi)' : 'Mobile (Remote)'),
           allowedClientKinds: ['mobile', 'desktop'],
-          localOnly: selectedMode === 'lan',
+          localOnly,
+          includeRelay: localOnly ? false : undefined,
+          includeDirect: true,
         }),
       });
-      const data = await response.json().catch(() => null);
-      if (!response.ok || !data) {
-        throw new Error(data?.error || 'Could not create pairing session');
+      const data: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        setError(pairingErrorSchema.safeParse(data).success
+          ? t('settings.pairing.lanUnavailable')
+          : t('desktopHostSwitcher.error.pairingFailed', { status: response.status }));
+        return;
       }
-      const pairingObj = data.pairing || data.session || data;
-      const pairingUrl = String(
-        pairingObj.pairingUrl
-        || pairingObj.url
-        || pairingObj.deepLink
-        || data.pairingUrl
-        || data.url
-        || data.deepLink
-        || (pairingObj.secret ? `spleen://pair?id=${encodeURIComponent(String(pairingObj.id || ''))}&secret=${encodeURIComponent(String(pairingObj.secret))}` : '')
-      );
-      const qrDataUrl = pairingUrl
-        ? await QRCode.toDataURL(pairingUrl, { width: 220, margin: 1, color: { dark: '#0B1020', light: '#FFFFFF' } })
-        : '';
+
+      const created = pairingResponseSchema.safeParse(data);
+      if (!created.success) throw new Error('Invalid pairing response');
+      const { pairing, server } = created.data;
+      issuedId = pairing.id;
+      const payload = normalizePairingConnectionPayload({
+        v: 2,
+        pairingId: pairing.id,
+        secret: pairing.secret,
+        label: server?.label,
+        fingerprint: pairing.fingerprint,
+        expiresAt: pairing.expiresAt,
+        candidates: server?.candidates,
+      });
+      const candidates = payload?.candidates.filter((candidate) => candidate.type === 'relay' || !isLoopbackUrl(candidate.url)) ?? [];
+      const available = localOnly
+        ? pairing.localOnly === true && candidates.length > 0 && candidates.every((candidate) => candidate.type === 'lan')
+        : candidates.some((candidate) => candidate.type !== 'lan');
+      if (!payload || !available) {
+        await retirePairing(issuedId).catch(() => null);
+        setError(t(localOnly ? 'settings.pairing.lanUnavailable' : 'settings.pairing.anywhereUnavailable'));
+        return;
+      }
+
+      const pairingUrl = encodePairingConnectionPayload({ ...payload, candidates });
+      const qrDataUrl = await QRCode.toDataURL(pairingUrl, { width: 1024, margin: 2, errorCorrectionLevel: 'L' });
       setActivePairing({
-        id: String(pairingObj.id || data.id || ''),
-        fingerprint: String(pairingObj.fingerprint || data.fingerprint || ''),
-        expiresAt: String(pairingObj.expiresAt || data.expiresAt || ''),
+        id: payload.pairingId,
+        fingerprint: payload.fingerprint ?? '',
+        expiresAt: payload.expiresAt ?? '',
         pairingUrl,
         qrDataUrl,
         mode: selectedMode,
       });
+      issuedId = undefined;
       await refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create pairing session');
+    } catch {
+      if (issuedId) await retirePairing(issuedId).catch(() => null);
+      setError(t('desktopHostSwitcher.error.pairingInvalidResponse'));
     } finally {
       setBusy(false);
     }
-  }, [deviceLabel, refresh]);
+  }, [deviceLabel, refresh, t]);
 
   const cancelPairing = React.useCallback(async () => {
     if (!activePairing?.id) {
       setActivePairing(null);
       return;
     }
-    const resolver = getRuntimeUrlResolver();
-    await runtimeFetch(resolver.api(`/api/client-auth/pairing/sessions/${encodeURIComponent(activePairing.id)}`), {
-      method: 'DELETE',
-    }).catch(() => null);
+    await retirePairing(activePairing.id).catch(() => null);
     setActivePairing(null);
     await refresh();
   }, [activePairing, refresh]);
@@ -173,8 +211,7 @@ export function useRemoteConnect() {
   const revokeDevice = React.useCallback(async (clientId: string) => {
     setBusy(true);
     try {
-      const resolver = getRuntimeUrlResolver();
-      await runtimeFetch(resolver.api(`/api/client-auth/clients/${encodeURIComponent(clientId)}`), {
+      await runtimeFetch(`/api/client-auth/clients/${encodeURIComponent(clientId)}`, {
         method: 'DELETE',
       });
       await refresh();
@@ -192,8 +229,7 @@ export function useRemoteConnect() {
     setBusy(true);
     setError(null);
     try {
-      const resolver = getRuntimeUrlResolver();
-      const res = await runtimeFetch(resolver.api('/api/spleen/relay/enable'), {
+      const res = await runtimeFetch('/api/spleen/relay/enable', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ relayUrl: trimmed }),

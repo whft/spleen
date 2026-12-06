@@ -4,7 +4,7 @@ import { registerThemeCatalogRoutes } from './theme-catalog.js';
 import { collectLocalFileDiagnostics } from '../diagnostics/local-files.js';
 import { serverDiagnosticJournal } from '../diagnostics/server-journal.js';
 import { getBearerTokenFromRequest } from '../ui-auth/ui-auth.js';
-import { candidateUrlType, isLocalOnlyCandidateSet, isLoopbackCandidateUrl, normalizeCandidateUrl } from './pairing-candidates.js';
+import { isLocalOnlyCandidateSet, normalizeCandidateUrl, resolvePairingServerCandidates } from './pairing-candidates.js';
 
 export const registerHttpResponseDiagnostics = (app, journal = serverDiagnosticJournal) => {
   app.use((req, res, next) => {
@@ -537,30 +537,6 @@ export const registerAuthAndAccessRoutes = (app, dependencies) => {
     pairingRedeemAttempts.delete(`${requestIp(req)}:${pairingIdFromRequest(req)}`);
   };
 
-  const pairingServerCandidates = async (req, { preferredServerUrl, includeRelay, includeDirect = true } = {}) => {
-    const candidates = [];
-    if (includeDirect) {
-      const preferred = normalizeCandidateUrl(preferredServerUrl);
-      const origin = normalizeCandidateUrl(requestOrigin(req));
-      const direct = preferred || origin;
-      if (direct) {
-        candidates.push({ type: candidateUrlType(direct), url: direct, priority: 10 });
-      }
-      if (origin && direct && origin !== direct && !isLoopbackCandidateUrl(origin)) {
-        candidates.push({ type: candidateUrlType(origin), url: origin, priority: 20 });
-      }
-    }
-    if (includeRelay !== false) {
-      try {
-        const relayCandidate = await getRelayPairingCandidate({ ensureEnabled: includeRelay === true });
-        if (relayCandidate) candidates.push(relayCandidate);
-      } catch {
-        // A relay enable/status failure must not break direct pairing.
-      }
-    }
-    return candidates;
-  };
-
   const sendPairingRedeemError = (res, error) => {
     const statusCode = typeof error?.statusCode === 'number' ? error.statusCode : 400;
     res.status(statusCode).json({ error: 'Invalid or expired pairing session' });
@@ -809,11 +785,19 @@ export const registerAuthAndAccessRoutes = (app, dependencies) => {
 
   app.post('/api/client-auth/pairing/sessions', express.json({ limit: '64kb' }), async (req, res, next) => {
     await runWithClientCreateAuth(req, res, next, async (authContext) => {
-      const candidates = await pairingServerCandidates(req, {
+      const localOnly = req.body?.localOnly === true;
+      const candidates = await resolvePairingServerCandidates({
+        origin: requestOrigin(req),
         preferredServerUrl: req.body?.serverUrl,
-        includeRelay: typeof req.body?.includeRelay === 'boolean' ? req.body.includeRelay : undefined,
+        includeRelay: req.body?.includeRelay,
         includeDirect: req.body?.includeDirect !== false,
+        lanUrl: localOnly ? normalizeCandidateUrl(getPairingTransports(req)?.lan) : null,
+        localOnly,
+        getRelayPairingCandidate,
       });
+      if (localOnly && candidates.length === 0) {
+        return res.status(409).json({ code: 'pairing-lan-unavailable', error: 'No LAN pairing address is available' });
+      }
       const usesRelay = candidates.some((candidate) => candidate.type === 'relay');
       const result = await clientPairingRuntime.createPairingSession({
         label: req.body?.label,
