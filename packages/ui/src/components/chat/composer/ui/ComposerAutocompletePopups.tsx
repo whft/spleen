@@ -54,6 +54,7 @@ interface ComposerAutocompletePopupsProps {
     onSessionSelect?: (session: Session) => void;
     onExtensionMentionSelect?: (mention: GuestMention) => void;
     currentSessionId: string | null;
+    turnRunning: boolean;
     onEmojiSelect: (emoji: string) => void;
     onClose: () => void;
 }
@@ -85,6 +86,7 @@ function AutocompletePopup(props: ComposerAutocompletePopupsProps & { open: Auto
                     onCommandSelect={props.onCommandSelect}
                     onClose={onClose}
                     style={style}
+                    turnRunning={props.turnRunning}
                 />
             );
         case 'skill':

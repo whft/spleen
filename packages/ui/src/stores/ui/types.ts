@@ -139,6 +139,7 @@ export interface UIStore {
   pendingFileFocusPath: string | null;
   isMobile: boolean;
   isCommandPaletteOpen: boolean;
+  commandPaletteQuery: string;
   isHelpDialogOpen: boolean;
   isProjectActionsDialogOpen: boolean;
   isAboutDialogOpen: boolean;
@@ -398,7 +399,7 @@ export interface UIStore {
   consumePendingDiffFile: () => string | null;
   setIsMobile: (isMobile: boolean) => void;
   toggleCommandPalette: () => void;
-  setCommandPaletteOpen: (open: boolean) => void;
+  setCommandPaletteOpen: (open: boolean, query?: string) => void;
   toggleHelpDialog: () => void;
   setHelpDialogOpen: (open: boolean) => void;
   setProjectActionsDialogOpen: (open: boolean) => void;

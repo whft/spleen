@@ -50,6 +50,7 @@ export const createInitialUIState = (): Pick<UIStore,
   | 'pendingFileFocusPath'
   | 'isMobile'
   | 'isCommandPaletteOpen'
+  | 'commandPaletteQuery'
   | 'isHelpDialogOpen'
   | 'isProjectActionsDialogOpen'
   | 'isAboutDialogOpen'
@@ -277,6 +278,7 @@ export const createInitialUIState = (): Pick<UIStore,
   pendingFileFocusPath: null,
   isMobile: false,
   isCommandPaletteOpen: false,
+  commandPaletteQuery: '',
   isHelpDialogOpen: false,
   isProjectActionsDialogOpen: false,
   isAboutDialogOpen: false,

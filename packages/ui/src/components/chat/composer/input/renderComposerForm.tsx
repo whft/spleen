@@ -362,6 +362,7 @@ export function renderComposerForm({
                         onSessionSelect={isVSCode ? undefined : handleSessionSelect}
                         onExtensionMentionSelect={isVSCode || isBtwActive ? undefined : handleExtensionMentionSelect}
                         currentSessionId={currentSessionId}
+                        turnRunning={canAbort}
                         onEmojiSelect={handleEmojiSelect}
                         onClose={closeAutocomplete}
                     />

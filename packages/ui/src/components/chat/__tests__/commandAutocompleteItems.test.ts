@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { commandMatchesSearch, mergeCommandAutocompleteItems, rankCommandAutocompleteItems } from '../commandAutocompleteItems';
+import { commandMatchesSearch, mergeCommandAutocompleteItems, rankCommandAutocompleteItems, sinkUnavailableCommands } from '../commandAutocompleteItems';
 
 interface Item {
   name: string;
@@ -116,5 +116,20 @@ describe('rankCommandAutocompleteItems', () => {
     expect(rankCommandAutocompleteItems(commands, '').map((command) => command.name)).toEqual([
       'apple-design', 'opsx-apply',
     ]);
+  });
+});
+
+describe('sinkUnavailableCommands', () => {
+  const stop = { name: 'stop', unavailableReason: 'Nothing is running in this chat' };
+  const compact = { name: 'compact' };
+  const status = { name: 'status' };
+
+  test('commands that cannot run sink below the ones that can', () => {
+    expect(sinkUnavailableCommands([stop, compact, status], 'st')).toEqual([compact, status, stop]);
+  });
+
+  test('the command whose name was typed in full keeps its place, so Enter reaches its reason', () => {
+    expect(sinkUnavailableCommands([stop, compact], 'stop')).toEqual([stop, compact]);
+    expect(sinkUnavailableCommands([stop, compact], ' STOP ')).toEqual([stop, compact]);
   });
 });

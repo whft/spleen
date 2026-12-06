@@ -82,3 +82,12 @@ export function rankCommandAutocompleteItems<T extends CommandAutocompleteSearch
   const matchedNames = new Set(rankedByName);
   return [...rankedByName, ...filtered.filter((command) => !matchedNames.has(command))];
 }
+
+export function sinkUnavailableCommands<T extends CommandAutocompleteSearchItem & { unavailableReason?: string }>(
+  ranked: T[],
+  query: string,
+): T[] {
+  const typed = query.trim().toLowerCase();
+  const stays = (command: T) => !command.unavailableReason || command.name.toLowerCase() === typed;
+  return [...ranked.filter(stays), ...ranked.filter((command) => !stays(command))];
+}

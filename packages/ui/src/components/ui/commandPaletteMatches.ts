@@ -31,3 +31,10 @@ export const projectRowMatchRanges = (
     pathRanges: rangesWithin(ranges, pathStart, pathStart + project.path.length),
   };
 };
+
+const WORD_SEPARATOR = /[^\p{L}\p{N}]+/u;
+export const matchesWordStarts = (text: string, query: string): boolean => {
+  const words = text.toLowerCase().split(WORD_SEPARATOR).filter(Boolean);
+  const tokens = query.toLowerCase().split(WORD_SEPARATOR).filter(Boolean);
+  return tokens.length > 0 && tokens.every((token) => words.some((word) => word.startsWith(token)));
+};
