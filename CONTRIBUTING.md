@@ -126,8 +126,8 @@ bun run test         # Must pass
 bun run build        # Must succeed
 ```
 
-`bun run test` runs every suite in the repository: shared UI, VS Code, Electron,
-web/server, and the root scripts. The UI, VS Code, and Electron suites keep
+`bun run test` runs every suite in the repository: shared UI, VS Code, desktop,
+web/server, and the root scripts. The UI, VS Code, and desktop suites keep
 module-level singletons, so `scripts/run-isolated-tests.mjs` gives each test file
 its own process instead of letting load order decide the result. Run a single
 file directly while iterating (`bun test <file>`).
@@ -204,7 +204,7 @@ Every pull request must explain:
   mobile), the operating system, and what you saw. Reading the diff, passing
   types, and green CI are not a live run.
 - **Run it where it lives:** a change to a runtime's own code is run in that
-  runtime before the pull request opens: `packages/electron` and the mini chat
+  runtime before the pull request opens: `packages/desktop` and the mini chat
   on desktop, `packages/vscode` in VS Code, `packages/mobile` and the mobile UI
   on a phone or the iOS Simulator. A change to the relay (`lib/relay` in the
   UI and the server) is run through the relay from both a desktop client and
@@ -350,8 +350,10 @@ Reopening a closed PR is fine if it becomes relevant again.
 packages/
   ui/        Shared React components, hooks, stores, and theme system
   web/       Web server (Express) + frontend (Vite) + CLI
-  electron/  Electron desktop shell
+  desktop/   Tauri 2 Windows desktop shell and Rust IPC host
   vscode/    VS Code extension (extension host + webview)
+  mobile/    Capacitor iOS/Android shell
+  sdk/       Guest extension iframe contract
 ```
 
 See [AGENTS.md](./AGENTS.md) for detailed architecture reference.
