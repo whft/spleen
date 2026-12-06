@@ -39,6 +39,7 @@ import { spleenToolsLayoutI18n } from './spleen-tools-layout.i18n';
 import { spleenToolOutputI18n } from './spleen-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
+import { botsI18n } from './bots.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
 import { snippetsI18n } from './snippets.i18n';
@@ -3969,6 +3970,7 @@ export const dict: Record<I18nKey, string> = {
   ...spleenToolOutputI18n.ar,
   ...opencodeToolOutputI18n.ar,
   ...agentStatusI18n.ar,
+  ...botsI18n.ar,
   ...androidWidgetsI18n.ar,
   ...snippetsI18n.ar,
   ...sidebarWorkI18n.ar,

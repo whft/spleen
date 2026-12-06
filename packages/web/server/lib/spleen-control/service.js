@@ -28,7 +28,7 @@ const UI_CONTROL_COMMANDS = new Set(['open_surface', 'close_surface', 'open_sett
 // Switches and approval modes the agent must not be able to change for itself.
 const AGENT_LOCKED_SETTINGS = new Set([
   'agentComputerToolEnabled', 'agentSecretToolEnabled', 'agentTerminalToolEnabled',
-  'permissionAutoAccept', 'permissionDefaultMode', 'agentWorkflowAutoApprove',
+  'permissionAutoAccept', 'permissionDefaultMode', 'agentWorkflowAutoApprove', 'botProfiles',
 ]);
 
 const isSecretRegistryKey = (key, spec) => Boolean(spec?.secret || /password|token/i.test(key));

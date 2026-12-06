@@ -3,6 +3,7 @@ import { asNonEmptyString } from '../shared/guards.js';
 import { createMemFsStore } from '../agent-memory/memfs-store.js';
 import { createMemoryCurator } from '../agent-memory/curator.js';
 import { registerMemFsRoutes } from '../agent-memory/memfs-routes.js';
+import { createBotRunnerService, createBotRunnerStore, registerBotRunnerRoutes } from '../bot-runner/index.js';
 import { createComputerUseStore, createComputerUseRuntime, registerComputerUseRoutes } from '../computer-use/index.js';
 import { createSessionImportService, registerSessionImportRoutes } from '../session-import/index.js';
 
@@ -25,6 +26,8 @@ export const bootstrapAgentPlatform = (app, {
   computerUse.reconcileOnStartup();
 
   registerComputerUseRoutes(app, { computerUse, requireAuthorized, isEnabled: isComputerUseEnabled });
+  const botRunnerStore = createBotRunnerStore({ dbPath: path.join(dataDir, 'bot-runner.sqlite3') });
+  registerBotRunnerRoutes(app, { botRunner: createBotRunnerService({ store: botRunnerStore }), requireAuthorized });
   const sessionImportService = createSessionImportService({
     dbPath: path.join(dataDir, 'session-imports.sqlite3'),
     sessionService,
@@ -66,6 +69,7 @@ export const bootstrapAgentPlatform = (app, {
   const stop = () => {
     try { memfsStore.close(); } catch {}
     try { computerUseStore.close(); } catch {}
+    try { botRunnerStore.close(); } catch {}
   };
 
   return {

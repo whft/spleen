@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sanitizeBotProfiles } from './bot-profiles.js';
 import { isOverviewFeatureAvailable } from '../overview/feature-flag.js';
 import { isPermissionMode } from '../permission-auto-accept/modes.js';
 import { asNonEmptyString } from '../shared/guards.js';
@@ -534,6 +535,7 @@ export const createSettingsHelpers = (dependencies) => {
       }
       result.draftStarters = starters;
     }
+    if (Array.isArray(candidate.botProfiles)) result.botProfiles = sanitizeBotProfiles(candidate.botProfiles);
     if (typeof candidate.draftStartersVisible === 'boolean') {
       result.draftStartersVisible = candidate.draftStartersVisible;
     }
