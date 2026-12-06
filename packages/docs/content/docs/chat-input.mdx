@@ -33,6 +33,16 @@ In chat, type `/` as the **first** character of the message to bring up commands
 
 The built-in `init` and `review` commands can be reset but not deleted. Spleen also ships commands such as `/explore` and `/summary`; see [Magic Prompts](/magic-prompts/) for the full list.
 
+### Commands that control the chat
+
+Three commands answer at once, also while the agent is working, and never go to the model or the queue:
+
+- `/help` opens the command palette on the slash commands. `/help stop` opens it already searching for `stop`.
+- `/status` shows whether the chat is idle, working or retrying, with the model it would send with. While it works, the toast has a Stop button. It never interrupts anything.
+- `/stop` stops the turn that is running. When nothing is running it says so and does nothing.
+
+A command that cannot run right now stays in the list, greyed out, with the reason where its description would be, for example "Open a chat first". The command palette lists the same commands when your search starts with `/`.
+
 ## Skills
 
 Type `$` anywhere in a message to bring up the skill picker, then choose one. The agent loads that skill's instructions for the response. See [Skills](/skills/) to write your own.

@@ -64,6 +64,7 @@ import { diffFindI18n } from './diff-find.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
+import { commandsI18n } from './commands.i18n';
 import { workflowsI18n } from './workflows.i18n';
 import { subagentsI18n } from './subagents.i18n';
 import { recoveryI18n } from './recovery.i18n';
@@ -260,6 +261,7 @@ export const dict: Record<I18nKey, string> = {
   ...markdownOutlineI18n['pl'],
   ...markdownGithubI18n['pl'],
   ...autocompleteScopeI18n['pl'],
+  ...commandsI18n['pl'],
   ...workflowsI18n['pl'],
   ...subagentsI18n['pl'],
   ...recoveryI18n['pl'],

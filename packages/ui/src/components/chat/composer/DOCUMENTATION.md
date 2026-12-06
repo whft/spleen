@@ -1248,6 +1248,14 @@ command can leave the queue untouched and delivery can take only part of it.
   shows an error toast. Queueing runs it instead of queueing, like a local
   command. `CommandAutocomplete` lists the same entries with the extension's
   name as their badge, and the language highlights them as known `/tokens`.
+- The commands Spleen runs itself are entries of `lib/commands/registry.ts`
+  (see its `DOCUMENTATION.md`); `CommandAutocomplete` and the command palette
+  list them from it, with the reason beside one that cannot run now. `/help`,
+  `/status` and `/stop` plan as `runtime`: `useComposerSubmission` runs them
+  right after the BTW transition and before the auth, model and space checks,
+  without dismissing waiting permissions or forms, and never queues them.
+  They keep the composer's attached files and linked context. `/stop` stops the
+  turn of the session the Stop button would (the BTW fork while BTW is active).
 - Local slash commands are planned by `submit/slashCommands.ts` before any
   attached context is consumed. Commands that act on session or UI state
   (`/undo`, `/redo`, `/compact`, `/timeline`, `/handoff-review`, `/fork`) take

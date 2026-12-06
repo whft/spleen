@@ -1,6 +1,7 @@
 
 import type { I18nKey } from '@/lib/i18n';
 import type { MagicPromptId } from '@/lib/magicPrompts';
+import { findSpleenCommand, SPLEEN_COMMANDS } from '@/lib/commands/registry';
 
 type CommandRequirement = 'session' | 'session-or-draft';
 
@@ -107,7 +108,7 @@ export interface ParsedSlashCommand {
 
 export type LocalSlashCommandPlan = {
     command: ParsedSlashCommand;
-    kind: 'action' | 'prompt';
+    kind: 'action' | 'prompt' | 'runtime';
     attachedContext: 'none' | 'retain' | 'send';
 };
 
@@ -120,18 +121,11 @@ const LOCAL_ACTION_COMMANDS = new Set([
     'fork',
 ]);
 
-export const SESSION_IMPORT_COMMANDS = new Set([
-    'import',
-    'resume',
-    'import-claude',
-    'resume-claude',
-    'import-codex',
-    'resume-codex',
-    'import-copilot',
-    'resume-copilot',
-    'import-gemini',
-    'resume-gemini',
-]);
+export const SESSION_IMPORT_COMMANDS = new Set(
+    SPLEEN_COMMANDS.filter((command) => /^spleen\.(import|resume)/.test(command.id)).map((command) => command.name),
+);
+
+const RUNTIME_COMMAND_IDS = new Set(['spleen.help', 'spleen.status', 'spleen.stop']);
 
 export function parseSlashCommand(text: string): ParsedSlashCommand | null {
     const trimmed = text.trimStart();
@@ -156,6 +150,11 @@ export function planLocalSlashCommand(
     if (inputMode !== 'normal') return null;
     const command = parseSlashCommand(text);
     if (!command) return null;
+
+    const registered = findSpleenCommand(command.name);
+    if (registered && RUNTIME_COMMAND_IDS.has(registered.id)) {
+        return { command, kind: 'runtime', attachedContext: hasAttachedContext ? 'retain' : 'none' };
+    }
 
     if (SESSION_IMPORT_COMMANDS.has(command.name)) {
         return {
