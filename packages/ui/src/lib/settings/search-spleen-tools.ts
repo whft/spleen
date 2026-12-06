@@ -153,4 +153,11 @@ export const SPLEEN_TOOLS_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
     keywords: ['workflow', 'workflows', 'approve', 'approval', 'auto', 'automatic', 'start', 'without asking', 'unattended', 'overnight'],
     isAvailable: (ctx) => !ctx.isVSCode && useUIStore.getState().agentWorkflowFeatureAvailable && useUIStore.getState().agentWorkflowToolEnabled,
   },
+  {
+    id: 'bots.new',
+    page: 'bots',
+    titleKey: 'bots.grid.new',
+    descriptionKey: 'bots.grid.newHint',
+    keywords: ['create', 'add', 'bot', 'persona', 'character'],
+  },
 ];

@@ -13,6 +13,7 @@ import { ProjectActionRunIndicator } from './ProjectActionRunIndicator';
 import { resolveProjectActionIconName } from '@/lib/projectActions';
 import { OpenInAppButton } from '@/components/desktop/OpenInAppButton';
 import { useProjectActionsContext } from '@/hooks/useProjectActionsContext';
+import { PlatformHeaderControls } from '@/components/workspace/PlatformHeaderControls';
 
 const HeaderProjectActionComponent: React.FC<{ buttonClassName: string }> = ({ buttonClassName }) => {
   const { t } = useI18n();
@@ -116,11 +117,15 @@ export const HeaderProjectAction = React.memo(HeaderProjectActionComponent);
 
 const HeaderProjectControlsComponent: React.FC<{ buttonClassName: string }> = ({ buttonClassName }) => {
   const projectActionsContext = useProjectActionsContext();
-  if (!projectActionsContext) return null;
   return (
     <>
-      <OpenInAppButton directory={projectActionsContext.directory} buttonClassName={buttonClassName} />
-      <HeaderProjectAction buttonClassName={buttonClassName} />
+      <PlatformHeaderControls buttonClassName={buttonClassName} />
+      {projectActionsContext ? (
+        <>
+          <OpenInAppButton directory={projectActionsContext.directory} buttonClassName={buttonClassName} />
+          <HeaderProjectAction buttonClassName={buttonClassName} />
+        </>
+      ) : null}
     </>
   );
 };

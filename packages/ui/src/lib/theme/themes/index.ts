@@ -8,6 +8,8 @@ import spleenLightRaw from './spleen-light.json';
 import spleenDarkRaw from './spleen-dark.json';
 import frameLightRaw from './frame-light.json';
 import frameDarkRaw from './frame-dark.json';
+import obsidianLightRaw from './obsidian-light.json';
+import obsidianDarkRaw from './obsidian-dark.json';
 
 const flexokiLightTheme = withPrColors(requireTheme(flexokiLightRaw));
 const flexokiDarkTheme = withPrColors(requireTheme(flexokiDarkRaw));
@@ -15,13 +17,24 @@ const spleenLightTheme = withPrColors(requireTheme(spleenLightRaw));
 const spleenDarkTheme = withPrColors(requireTheme(spleenDarkRaw));
 const frameLightTheme = withPrColors(requireTheme(frameLightRaw));
 const frameDarkTheme = withPrColors(requireTheme(frameDarkRaw));
+const obsidianLightTheme = withPrColors(requireTheme(obsidianLightRaw));
+const obsidianDarkTheme = withPrColors(requireTheme(obsidianDarkRaw));
 
-export const DEFAULT_LIGHT_THEME_ID = 'frame-light' as const;
-export const DEFAULT_DARK_THEME_ID = 'frame-dark' as const;
+export const DEFAULT_LIGHT_THEME_ID = 'obsidian-light' as const;
+export const DEFAULT_DARK_THEME_ID = 'obsidian-dark' as const;
 
-const BUILT_IN_IDS = new Set(['frame-light', 'frame-dark', 'spleen-light', 'spleen-dark']);
+const BUILT_IN_IDS = new Set([
+  'obsidian-light',
+  'obsidian-dark',
+  'frame-light',
+  'frame-dark',
+  'spleen-light',
+  'spleen-dark',
+]);
 
 export const themes: Theme[] = [
+  obsidianLightTheme,
+  obsidianDarkTheme,
   frameLightTheme,
   frameDarkTheme,
   spleenLightTheme,

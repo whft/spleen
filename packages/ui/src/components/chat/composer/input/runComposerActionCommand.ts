@@ -17,6 +17,10 @@ import { createChatDraftIdentity, type ChatDraftIdentity } from '@/lib/chatDraft
 import { toast } from '@/components/ui';
 import { planLocalSlashCommand, SESSION_IMPORT_COMMANDS } from '../../composer/submit/slashCommands';
 import { useSessionImportStore, type ImportProvider } from '@/hooks/useSessionImportDialog';
+import { createNewSwarm, useSwarmWorkspaceStore } from '@/hooks/useSwarmWorkspace';
+import { createOrchestratorPlan, useHostedPlatformStore } from '@/hooks/useHostedPlatform';
+import { useInstructionsInspectorStore } from '@/hooks/useInstructionsInspector';
+import { useMissionHubStore } from '@/hooks/useMissionHub';
 import { runForkCommand } from '../../composer/submit/forkCommand';
 import type { ChatInputProps } from './chatInputProps';
 import type { createComposerSubmitErrorMessage } from './createComposerSubmitErrorMessage';
@@ -88,6 +92,51 @@ export async function runComposerActionCommand({
                     filePathOrId: importTarget.arg,
                     directory: currentDirectory || '',
                 });
+                return;
+            }
+            if (actionName === 'swarm') {
+                const rawArg = commandPlan.command.argument.trim();
+                if (rawArg.toLowerCase() === 'board') {
+                    useSwarmWorkspaceStore.getState().setState({ open: true, activeTab: 'board' });
+                } else if (rawArg.toLowerCase() === 'graph' || rawArg.toLowerCase() === 'hive') {
+                    useSwarmWorkspaceStore.getState().setState({ open: true, activeTab: 'graph' });
+                } else if (rawArg) {
+                    await createNewSwarm(rawArg, currentDirectory || undefined, ['type-check', 'unit-tests']);
+                } else {
+                    useSwarmWorkspaceStore.getState().setOpen(true);
+                }
+                return;
+            }
+            if (actionName === 'model') {
+                useHostedPlatformStore.getState().setModelPickerOpen(true);
+                return;
+            }
+            if (actionName === 'quota') {
+                useHostedPlatformStore.getState().setQuotaDrawerOpen(true);
+                return;
+            }
+            if (actionName === 'plan') {
+                const goalArg = commandPlan.command.argument.trim();
+                if (goalArg) {
+                    await createOrchestratorPlan(goalArg, currentDirectory || undefined);
+                } else {
+                    useHostedPlatformStore.getState().setOrchestratorOpen(true);
+                }
+                return;
+            }
+            if (actionName === 'agents' || actionName === 'rules') {
+                useInstructionsInspectorStore.getState().openInspector({
+                    workspaceDir: currentDirectory || undefined,
+                    mode: 'edit',
+                });
+                return;
+            }
+            if (actionName === 'mission') {
+                useMissionHubStore.getState().setOpen(true, 'workflows');
+                return;
+            }
+            if (actionName === 'research') {
+                useMissionHubStore.getState().setOpen(true, 'research');
                 return;
             }
             if (actionName === 'undo') {

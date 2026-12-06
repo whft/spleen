@@ -1,6 +1,7 @@
 import type { ProjectEntry, TerminalShell } from '@/lib/api/types';
 import type { DesktopWindowControlsPosition, DesktopWindowControlsStyle } from '@/lib/desktop';
 import { getDirectoryShowHidden, setDirectoryShowHidden } from '@/lib/directoryShowHidden';
+import { parseBotProfiles, type BotProfile } from '@/lib/bots/profile';
 import { sanitizeStarterRefs, type DraftStarterRef } from '@/lib/draftStarters';
 import { getFilesViewShowGitignored, setFilesViewShowGitignored } from '@/lib/filesViewShowGitignored';
 import { UI_FONT_WEIGHT_OPTIONS, isMonoFontOption, isUiFontOption, type MonoFontOption, type UiFontOption } from '@/lib/fontOptions';
@@ -11,6 +12,7 @@ import { LIVE_BROWSER_TABS_MAX, LIVE_BROWSER_TABS_MIN } from '@/lib/browser/live
 import { normalizeMobileKeyboardMode } from '@/lib/mobileKeyboardMode';
 import { isTerminalShell } from '@/lib/terminalShell';
 import { sanitizeWorkStatusHiddenSections, sanitizeWorkStatusSectionOrder } from '@/components/chat/work-status/sections';
+import { useBotsStore } from '@/stores/useBotsStore';
 import { useInputHistoryStore } from '@/stores/useInputHistoryStore';
 import { useMessageQueueStore } from '@/stores/messageQueueStore';
 import { useSessionDisplayStore } from '@/stores/useSessionDisplayStore';
@@ -463,6 +465,18 @@ export const SETTINGS_REGISTRY = {
     ui: {
       read: () => useUIStore.getState().globalDraftStarters ?? undefined,
       write: (value, snapshot) => useUIStore.getState().setGlobalDraftStarters(withOfferedBuiltInStarters(value, snapshot)),
+      autoSave: false,
+    },
+  }),
+  botProfiles: field<BotProfile[]>({
+    scope: 'profile',
+    parse: (value) => (Array.isArray(value) ? parseBotProfiles(value) : undefined),
+    ui: {
+      read: () => {
+        const { loaded, profiles } = useBotsStore.getState();
+        return loaded ? profiles : undefined;
+      },
+      write: (value) => useBotsStore.getState().applyFromServer(value),
       autoSave: false,
     },
   }),

@@ -59,6 +59,8 @@ import { withRegisteredSharedPages } from '../../sharePages/received/takeShareLi
 import { buildChatInputHistorySubmissions } from '../../inputHistory';
 import type { ChatInputProps, SubmitOptions } from './chatInputProps';
 import { runComposerActionCommand } from './runComposerActionCommand';
+import { runRuntimeSlashCommand } from '@/lib/commands/runtimeCommands';
+import { expandOutgoingSnippets } from './expandOutgoingSnippets';
 import { collectInlineSkillMentions } from './composerMentionTokens';
 import { recordLinkedReferences } from './recordLinkedReferences';
 import { handleComposerSendFailure } from './handleComposerSendFailure';
@@ -140,6 +142,13 @@ export function useComposerSubmission({
     const { updateLinkedReferencesFor } = referenceDrafts;
 
     const getSubmitErrorMessage = createComposerSubmitErrorMessage(t);
+    const clearTypedMessage = () => {
+        setMessage('');
+        confirmedMentionsRef.current.clear();
+        persistDraftImmediately(chatDraftIdentity, '');
+        messageHistory.reset();
+        setPromptHistorySearch(null);
+    };
     const handleSubmit = async (options?: SubmitOptions) => {
         // Comment mode's only submit is attach; every other send path must be
         // inert while it is open.
@@ -247,6 +256,14 @@ export function useComposerSubmission({
             return;
         }
 
+        if (commandPlan?.kind === 'runtime') {
+            clearTypedMessage();
+            const model = providerIdToSend && modelIdToSend ? `${providerIdToSend}/${modelIdToSend}` : null;
+            const directory = currentSessionDirectoryForSync ?? currentDirectory;
+            runRuntimeSlashCommand(t, commandPlan.command, isBtwActive ? { sessionId: btwSessionId, directory: btwDirectory } : { sessionId: currentSessionId, directory, model });
+            return;
+        }
+
         // Opening BTW is local and still works while authentication is expired.
         if (useAuthSessionStore.getState().state !== 'ok') {
             toast.error(t('sessionAuth.expired.sendBlocked'));
@@ -272,11 +289,7 @@ export function useComposerSubmission({
             ? routeGuestSlashCommand(inputSnapshot.message, inputMode, guestCommands)
             : null;
         if (guestRoute) {
-            setMessage('');
-            confirmedMentionsRef.current.clear();
-            persistDraftImmediately(chatDraftIdentity, '');
-            messageHistory.reset();
-            setPromptHistorySearch(null);
+            clearTypedMessage();
             const outcome = await runGuestCommand(guestRoute);
             if (outcome.ok) {
                 if (outcome.item) {
@@ -579,12 +592,7 @@ export function useComposerSubmission({
 
         // Clear input (the queue was taken above)
         if (!queuedOnly) {
-            setMessage('');
-            confirmedMentionsRef.current.clear();
-            // Clear per-session draft on submit
-            persistDraftImmediately(chatDraftIdentity, '');
-            messageHistory.reset();
-            setPromptHistorySearch(null);
+            clearTypedMessage();
             if (attachedFiles.length > 0) {
                 clearAttachedFiles(chatDraftIdentity);
             }
@@ -636,26 +644,18 @@ export function useComposerSubmission({
             }
         }
 
-        const expandOutgoingSnippets = async () => {
-            try {
-                const expandText = useSnippetsStore.getState().expandText;
-                primaryText = await expandText(primaryText);
-                for (const part of additionalParts) {
-                    if (!part.synthetic) part.text = await expandText(part.text);
-                }
-            } catch (error) {
-                console.warn('[ChatInput] Failed to expand snippets, sending original text:', error);
-            }
+        const expandSnippets = async () => {
+            primaryText = await expandOutgoingSnippets(primaryText, additionalParts);
         };
         let pendingBtwSend: symbol | null = null;
         if (isBtwActive && btwPanel.pending && currentSessionId) {
-            pendingBtwSend = await preparePendingBtwSend(currentSessionId, submitRuntimeKey, expandOutgoingSnippets);
+            pendingBtwSend = await preparePendingBtwSend(currentSessionId, submitRuntimeKey, expandSnippets);
             if (!pendingBtwSend) {
                 if (getRuntimeKey() !== submitRuntimeKey) restoreComposerText();
                 return;
             }
         } else {
-            await expandOutgoingSnippets();
+            await expandSnippets();
         }
         const ownsPendingBtwSend = () => Boolean(pendingBtwSend && currentSessionId
             && useBtwStore.getState().byParent[currentSessionId]?.pendingSend === pendingBtwSend);

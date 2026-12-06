@@ -1,3 +1,4 @@
+import { devicePairingI18n } from './device-pairing.i18n';
 import { settingsDict } from './he.settings';
 import { linearIssuePickerI18n } from './linear-issue-picker.i18n';
 import { referencePickerI18n } from './reference-picker.i18n';
@@ -37,6 +38,7 @@ import { spleenToolsLayoutI18n } from './spleen-tools-layout.i18n';
 import { spleenToolOutputI18n } from './spleen-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
+import { botsI18n } from './bots.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
 import { snippetsI18n } from './snippets.i18n';
@@ -62,6 +64,7 @@ import { diffFindI18n } from './diff-find.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
+import { commandsI18n } from './commands.i18n';
 import { workflowsI18n } from './workflows.i18n';
 import { subagentsI18n } from './subagents.i18n';
 import { recoveryI18n } from './recovery.i18n';
@@ -3952,6 +3955,7 @@ export const dict = {
   ...usageStatsI18n.he,
   ...webSearchI18n.he,
   ...sessionWarmingI18n.he,
+  ...devicePairingI18n.he,
   ...connectionHeartbeatI18n.he,
   ...compactionSettingsI18n.he,
   ...heapSnapshotI18n.he,
@@ -3965,6 +3969,7 @@ export const dict = {
   ...spleenToolOutputI18n.he,
   ...opencodeToolOutputI18n.he,
   ...agentStatusI18n.he,
+  ...botsI18n.he,
   ...androidWidgetsI18n.he,
   ...snippetsI18n.he,
   ...sidebarWorkI18n.he,
@@ -3989,6 +3994,7 @@ export const dict = {
   ...markdownOutlineI18n['he'],
   ...markdownGithubI18n['he'],
   ...autocompleteScopeI18n['he'],
+  ...commandsI18n['he'],
   ...workflowsI18n['he'],
   ...subagentsI18n['he'],
   ...recoveryI18n['he'],

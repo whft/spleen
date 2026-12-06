@@ -116,36 +116,7 @@ import {
 import { ReceivedPagePanel } from '@/components/chat/sharePages/received/ReceivedPagePanel';
 import { focusChatInput } from '@/components/chat/composer/editor/dom';
 import { hasReceivedPages, useReceivedPagesStore } from '@/components/chat/sharePages/received/receivedPagesStore';
-
-const MOBILE_SETTINGS_PAGES = [
-  'general',
-  'isolated-spaces',
-  'appearance',
-  'chat',
-  'notifications',
-  'sessions',
-  'routing',
-  'projects',
-  'git',
-  'magic-prompts',
-  'snippets',
-  'behavior',
-  'agents',
-  'commands',
-  'mcp',
-  'plugins',
-  'skills.installed',
-  'skills.catalog',
-  'providers',
-  'web-search',
-  'usage',
-  'voice',
-  'memory',
-  'computer-use',
-  'integrations',
-  'extensions',
-  'about',
-] as const;
+import { MOBILE_SETTINGS_PAGES } from '@/lib/settings/mobilePages';
 
 type MobileAppProps = {
   apis: RuntimeAPIs;

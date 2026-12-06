@@ -7,7 +7,7 @@ const INSTRUCTIONS = [
   'Ask what should run and when, one short question at a time, then create or update it with the schedule tool and confirm the schedule back to them.',
 ].join(' ');
 
-export type AutomationSetupOutcome =
+type AutomationSetupOutcome =
   | { ok: true; sessionId: string }
   | { ok: false; reason: 'no-model' | 'create-failed' | 'send-failed' };
 

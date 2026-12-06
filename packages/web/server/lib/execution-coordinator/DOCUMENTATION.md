@@ -17,5 +17,11 @@ Authoritative per-session execution coordinator, non-blocking lane scheduler, an
 
 3. **Shared Provider Gate & Free Zen Model Failover (`provider-gate.js`)**
    - Persists per-`(providerID, modelID, credentialID)` rate-limit and quota reset windows in SQLite across restarts.
-   - Discovers verified `$0`-cost OpenCode Zen models from OpenCode's model catalog (`input === 0 && output === 0`), strictly refusing any model with non-zero or unknown pricing unless explicitly configured as the user's `fallbackModel`.
-   - Tracks temporary session model failovers and restores the primary model once its cooldown window resets.
+   - Requires numeric zero for input, output, cache reads, and cache writes in every cost tier returned by OpenCode's model catalog. A paid or unknown price disqualifies the model from automatic free Zen failover. This does not affect a user-configured `fallbackModel`.
+   - Records temporary automatic free-model failovers only after successful settlement of the current ticket. The primary-model restoration helper is not yet called in production.
+
+## Decisions
+
+### Why free failover requires all four prices in every tier
+
+OpenCode's `model.list` returns nested `cache.read` and `cache.write` prices. A zero token price alone does not prove the model is free, and an absent or malformed price cannot authorize a switch.

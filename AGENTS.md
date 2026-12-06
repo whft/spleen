@@ -10,7 +10,7 @@ This file contains only always-on repository rules and routing. Detailed workflo
 
 These steps are mandatory. Before editing, you **MUST**:
 
-1. Follow this root guide.
+1. Follow this root guide and check [`docs/engineering/TRACKER.md`](docs/engineering/TRACKER.md) for active agent ownership, branch dependencies, and architecture decisions ([`ADR-001`](docs/engineering/ADR-001-v2-architecture-consolidation.md)).
 2. Load every project skill whose `description` matches the change, and every
    reference those skills require. Any source change starts with
    `spleen-change-discipline`.

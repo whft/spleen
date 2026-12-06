@@ -10,12 +10,15 @@ import { useI18n } from '@/lib/i18n';
 import { useUIStore } from '@/stores/useUIStore';
 import { isVSCodeRuntime } from '@/lib/desktop';
 import { useMobileAutocompleteMaxHeight } from './useMobileAutocompleteMaxHeight';
-import { mergeCommandAutocompleteItems, rankCommandAutocompleteItems } from './commandAutocompleteItems';
+import { mergeCommandAutocompleteItems, rankCommandAutocompleteItems, sinkUnavailableCommands } from './commandAutocompleteItems';
 import { useGuestCommands } from '@/hooks/useGuestSurfaces';
 import { reservedComposerCommandNames } from './composer/submit/guestCommands';
 import { AutocompleteRowDetail } from './composer/ui/AutocompleteRowParts';
 import { useAutocompleteSelectionScroll } from './composer/ui/useAutocompleteSelectionScroll';
 import { useHeightMorph } from '@/lib/motion/useSizeMorph';
+import { toast } from '@/components/ui/toast';
+import { commandAvailability, SPLEEN_COMMANDS, type CommandContext } from '@/lib/commands/registry';
+import { commandDescription } from '@/lib/commands/present';
 
 // Skills are not here: they have their own `$` picker.
 type CommandSource = 'spleen' | 'opencode' | 'extension';
@@ -33,6 +36,7 @@ export interface CommandInfo {
   scope?: string;
   /** Name of the extension that contributed the command; shown as its badge. */
   extensionName?: string;
+  unavailableReason?: string;
 }
 
 export interface CommandAutocompleteHandle {
@@ -44,6 +48,7 @@ interface CommandAutocompleteProps {
   onCommandSelect: (command: CommandInfo) => void;
   onClose: () => void;
   style?: React.CSSProperties;
+  turnRunning?: boolean;
 }
 
 export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, CommandAutocompleteProps>(({
@@ -51,14 +56,14 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
   onCommandSelect,
   onClose,
   style,
+  turnRunning = false,
 }, ref) => {
   const { t } = useI18n();
   const currentSessionId = useChatSessionSelection().sessionId;
   const hasSession = Boolean(currentSessionId);
   const hasNewSessionDraft = useSessionUIStore((state) => Boolean(state.newSessionDraft?.open));
-  const canStartSessionCommand = hasSession || hasNewSessionDraft;
   const isMobile = useUIStore((state) => state.isMobile);
-  const canUseReviewHandoffFlow = hasSession && !isMobile && !isVSCodeRuntime();
+  const fullLayout = !isMobile && !isVSCodeRuntime();
 
   // Commands belong to the directory the composer sends to — the session's
   // own directory, or the Chats root for a chat draft — not to the project
@@ -130,79 +135,25 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
       scope: cmd.scope,
     }));
 
+    const commandContext: CommandContext = { hasSession, hasDraft: hasNewSessionDraft, turnRunning, fullLayout };
     const builtInCommands: CommandInfo[] = [
       ...(hasSession
         ? [{ id: 'spleen:init', name: 'init', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.initDescription'), isBuiltIn: true }]
         : []
       ),
-      ...(hasSession  // Show when session exists, not when hasMessages
-        ? [
-            { id: 'spleen:undo', name: 'undo', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.undoDescription'), isBuiltIn: true },
-            { id: 'spleen:redo', name: 'redo', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.redoDescription'), isBuiltIn: true },
-            { id: 'spleen:timeline', name: 'timeline', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.timelineDescription'), isBuiltIn: true },
-            { id: 'spleen:compact', name: 'compact', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.compactDescription'), isBuiltIn: true },
-          ]
-        : []
-      ),
-      ...(hasSession
-        ? [{ id: 'spleen:btw', name: 'btw', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.btwDescription'), isSpleen: true }]
-        : []
-      ),
-      ...(hasSession
-        ? [{ id: 'spleen:fork', name: 'fork', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.forkDescription'), isSpleen: true }]
-        : []
-      ),
-      ...(hasSession
-        ? [{ id: 'spleen:summary', name: 'summary', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.summaryDescription'), isSpleen: true }]
-        : []
-      ),
-      ...(canStartSessionCommand
-        ? [{ id: 'spleen:workspace-review', name: 'workspace-review', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.workspaceReviewDescription'), isSpleen: true }]
-        : []
-      ),
-      ...(canUseReviewHandoffFlow
-        ? [{ id: 'spleen:handoff-review', name: 'handoff-review', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.handoffReviewDescription'), isSpleen: true }]
-        : []
-      ),
-      ...(canStartSessionCommand
-        ? [{ id: 'spleen:plan-feature', name: 'plan-feature', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.featurePlanDescription'), isSpleen: true }]
-        : []
-      ),
-      ...(canStartSessionCommand
-        ? [{ id: 'spleen:craft-goal', name: 'craft-goal', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.craftGoalDescription'), isSpleen: true }]
-        : []
-      ),
-      ...(canStartSessionCommand
-        ? [{ id: 'spleen:schedule-task', name: 'schedule-task', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.scheduleTaskDescription'), isSpleen: true }]
-        : []
-      ),
-      ...(canStartSessionCommand
-        ? [{ id: 'spleen:catch-up', name: 'catch-up', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.catchUpDescription'), isSpleen: true }]
-        : []
-      ),
-      ...(canStartSessionCommand
-        ? [{ id: 'spleen:debug', name: 'debug', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.debugDescription'), isSpleen: true }]
-        : []
-      ),
-      ...(canStartSessionCommand
-        ? [{ id: 'spleen:weigh', name: 'weigh', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.weighDescription'), isSpleen: true }]
-        : []
-      ),
-      ...(canStartSessionCommand
-        ? [
-            { id: 'spleen:explore', name: 'explore', source: 'spleen' as const, description: t('chat.commandAutocomplete.command.exploreDescription'), isSpleen: true },
-            { id: 'spleen:import', name: 'import', source: 'spleen' as const, description: 'Import an external AI session (Claude Code, Codex, Copilot, Gemini)', isSpleen: true },
-            { id: 'spleen:import-claude', name: 'import-claude', source: 'spleen' as const, description: 'Import a Claude Code JSONL transcript (/import-claude [id-or-path])', isSpleen: true },
-            { id: 'spleen:resume-claude', name: 'resume-claude', source: 'spleen' as const, description: 'Resume a Claude Code session in Spleen (/resume-claude [id])', isSpleen: true },
-            { id: 'spleen:import-codex', name: 'import-codex', source: 'spleen' as const, description: 'Import an OpenAI Codex CLI session (/import-codex [id-or-path])', isSpleen: true },
-            { id: 'spleen:resume-codex', name: 'resume-codex', source: 'spleen' as const, description: 'Resume an OpenAI Codex CLI session (/resume-codex [id])', isSpleen: true },
-            { id: 'spleen:import-copilot', name: 'import-copilot', source: 'spleen' as const, description: 'Import a GitHub Copilot CLI session (/import-copilot [id])', isSpleen: true },
-            { id: 'spleen:resume-copilot', name: 'resume-copilot', source: 'spleen' as const, description: 'Resume a GitHub Copilot CLI session (/resume-copilot [id])', isSpleen: true },
-            { id: 'spleen:import-gemini', name: 'import-gemini', source: 'spleen' as const, description: 'Import a Google Gemini CLI session (/import-gemini [id])', isSpleen: true },
-            { id: 'spleen:resume-gemini', name: 'resume-gemini', source: 'spleen' as const, description: 'Resume a Google Gemini CLI session (/resume-gemini [id])', isSpleen: true },
-          ]
-        : []
-      ),
+      ...SPLEEN_COMMANDS.map((command): CommandInfo => {
+        const availability = commandAvailability(command, commandContext);
+        return {
+          id: command.id,
+          name: command.name,
+          source: 'spleen',
+          description: commandDescription(t, command),
+          searchAliases: command.aliases.length > 0 ? [...command.aliases] : undefined,
+          isBuiltIn: command.opencodeBuiltIn,
+          isSpleen: !command.opencodeBuiltIn,
+          unavailableReason: availability.available ? undefined : t(availability.reasonKey),
+        };
+      }),
     ];
     const extensionCommands: CommandInfo[] = guestCommands.map((entry) => ({
       id: `extension:${entry.guestId}:${entry.command.name}`,
@@ -215,11 +166,18 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
       ...mergeCommandAutocompleteItems(builtInCommands, customCommands),
       ...extensionCommands,
     ];
-  }, [hasSession, canStartSessionCommand, canUseReviewHandoffFlow, commandsWithMetadata, guestCommands, t]);
-  const commands = React.useMemo(
-    () => rankCommandAutocompleteItems(allCommands, searchQuery),
-    [allCommands, searchQuery],
-  );
+  }, [hasSession, hasNewSessionDraft, turnRunning, fullLayout, commandsWithMetadata, guestCommands, t]);
+  const commands = React.useMemo(() => {
+    return sinkUnavailableCommands(rankCommandAutocompleteItems(allCommands, searchQuery), searchQuery);
+  }, [allCommands, searchQuery]);
+
+  const selectCommand = React.useCallback((command: CommandInfo) => {
+    if (command.unavailableReason) {
+      toast.info(`/${command.name}: ${command.unavailableReason}`);
+      return;
+    }
+    onCommandSelect(command);
+  }, [onCommandSelect]);
 
   React.useEffect(() => {
     setSelectedIndex(0);
@@ -257,11 +215,11 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
         const safeIndex = ((selectedIndexRef.current % total) + total) % total;
         const command = commands[safeIndex];
         if (command) {
-          onCommandSelect(command);
+          selectCommand(command);
         }
       }
     }
-  }), [commands, onClose, onCommandSelect, onKeyboardNavigate]);
+  }), [commands, onClose, selectCommand, onKeyboardNavigate]);
 
 
   return (
@@ -279,8 +237,10 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
                   ref={(el) => { itemRefs.current[index] = el; }}
                   className={cn(
                     "flex items-center gap-2 px-2 py-1.5 cursor-pointer rounded-lg typography-ui-label",
-                    index === selectedIndex && "bg-interactive-selection"
+                    index === selectedIndex && "bg-interactive-selection",
+                    command.unavailableReason && "opacity-60"
                   )}
+                  aria-disabled={command.unavailableReason ? true : undefined}
                   // Block the focus transfer the tap would perform: the textarea
                   // must stay focused so selecting a command doesn't dismiss the
                   // soft keyboard (the blur raced the keyboard-hide trigger and
@@ -316,7 +276,7 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
                     event.preventDefault();
                     event.stopPropagation();
                     ignoreClickRef.current = true;
-                    onCommandSelect(command);
+                    selectCommand(command);
                   }}
                   onPointerCancel={() => {
                     pointerStartRef.current = null;
@@ -327,7 +287,7 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
                       ignoreClickRef.current = false;
                       return;
                     }
-                    onCommandSelect(command);
+                    selectCommand(command);
                   }}
                   onMouseMove={() => {
                     setSelectedIndex(index);
@@ -337,7 +297,7 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
                   <AutocompleteRowDetail
                     scope={command.isSpleen ? 'spleen' : command.isBuiltIn ? 'opencode' : command.scope === 'project' ? 'project' : command.scope ? 'user' : null}
                     extension={command.extensionName}
-                    description={command.description}
+                    description={command.unavailableReason ?? command.description}
                   />
                 </div>
               );

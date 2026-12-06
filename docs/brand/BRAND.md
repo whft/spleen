@@ -7,7 +7,7 @@ by hand.
 
 ## Mark
 
-The Fold is a 180-degree symmetric S with wide alabaster (`#FAFAFA`) ends and a titanium (`#90969E`) diagonal. The two open cuts keep the three pieces distinct at favicon size. The app tile uses `#09090B` with a `#262629` edge and a corner radius of 224/1000.
+The v2.0 Obsidian Prism mark is a 180-degree symmetric twin-blade geometric monogram in alabaster (`#FAFAFA`) framing an indigo (`#6366F1`) core prism diamond. Open cuts separate all three pieces cleanly at 16px taskbar and favicon sizes. The app tile uses deep obsidian (`#050507`) with a `#1E212B` edge and a corner radius of 224/1000.
 
 | Variant | Source | Use |
 |---|---|---|

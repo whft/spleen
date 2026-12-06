@@ -100,6 +100,11 @@ A hook here owns the lifetime of what it subscribes to. Mechanics that another m
 - The Shift flag follows `shiftKey` on every keyboard and pointer event rather than pairing Shift keydown with keyup, because a keyup can be swallowed. Window blur resets it.
 - The document root never scrolls. Chromium still scrolls hidden-overflow ancestors programmatically, most visibly to reveal a textarea caret, so root scroll is snapped back to zero.
 
+### Phone pairing
+
+- Settings renders a QR only after the server returns a candidate matching the selected connection scope. Its link uses the same versioned payload as the mobile scanner and address input. The QR keeps the short-lived secret in memory; the UI does not log it.
+- If a returned session has no usable candidate, the UI asks the host to cancel it. A client never turns a localhost origin into a phone address. Creating a pairing code cannot enable the relay; the user enables it from its own control.
+
 ### Desktop and mobile platform
 
 - The tray and dock badge admit only sessions with a sidebar row. Sessions from unconfigured directories cannot be opened or cleared from there, and pending approvals follow the same rule.

@@ -1,12 +1,10 @@
 
 import type { GuestCommandEntry, GuestCommandRoute } from '@/lib/guests/commands';
 
+import { SPLEEN_COMMAND_NAMES } from '@/lib/commands/registry';
 import { parseSlashCommand } from './slashCommands';
 
-const COMPOSER_LOCAL_COMMAND_NAMES = [
-    'init', 'review', 'undo', 'redo', 'timeline', 'compact', 'fork', 'btw', 'summary', 'workspace-review', 'handoff-review',
-    'plan-feature', 'craft-goal', 'schedule-task', 'catch-up', 'debug', 'weigh', 'explore',
-];
+const COMPOSER_LOCAL_COMMAND_NAMES = ['init', 'review', ...SPLEEN_COMMAND_NAMES];
 
 export function reservedComposerCommandNames(openCodeCommands: readonly { name: string }[]): Set<string> {
     const names = new Set<string>(COMPOSER_LOCAL_COMMAND_NAMES);

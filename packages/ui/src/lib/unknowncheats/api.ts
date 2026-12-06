@@ -66,23 +66,23 @@ export type UcHistoryEntry = {
   visitedAt: number;
 };
 
-export type UcLoginResponse =
+type UcLoginResponse =
   | { ok: true; gated: false; username: string; status: UcStatus }
   | { ok: false; gated: true; gate: UcGate; url?: string };
 
-export type UcHomeResponse =
+type UcHomeResponse =
   | { gated: true; gate: UcGate; url?: string }
   | { gated: false; title: string; currentUser?: { userId: string; username: string } | null; forums: UcForumItem[]; url?: string };
 
-export type UcForumResponse =
+type UcForumResponse =
   | { gated: true; gate: UcGate; url?: string }
   | { gated: false; title: string; url: string; page: number; totalPages: number; currentUser?: { userId: string; username: string } | null; threads: UcThreadSummary[] };
 
-export type UcThreadResponse =
+type UcThreadResponse =
   | { gated: true; gate: UcGate; url?: string }
   | { gated: false; id: string; title: string; url: string; page: number; totalPages: number; currentUser?: { userId: string; username: string } | null; posts: UcPost[] };
 
-export type UcSearchResponse =
+type UcSearchResponse =
   | { gated: true; gate: UcGate; url?: string }
   | { gated: false; title: string; page: number; totalPages: number; results: UcThreadSummary[] };
 

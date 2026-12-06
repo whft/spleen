@@ -39,7 +39,7 @@ describe('execution-coordinator', () => {
       modelID: 'big-pickle',
       enabled: true,
       status: 'active',
-      cost: [{ input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }],
+      cost: [{ input: 0, output: 0, cache: { read: 0, write: 0 } }],
     })).toBe(true);
 
     expect(isVerifiedZeroCostZenModel({
@@ -48,7 +48,7 @@ describe('execution-coordinator', () => {
       modelID: 'paid-claude',
       enabled: true,
       status: 'active',
-      cost: [{ input: 3, output: 15 }],
+      cost: [{ input: 3, output: 15, cache: { read: 0, write: 0 } }],
     })).toBe(false);
 
     expect(isVerifiedZeroCostZenModel({
@@ -66,7 +66,7 @@ describe('execution-coordinator', () => {
       modelID: 'claude-free',
       enabled: true,
       status: 'active',
-      cost: [{ input: 0, output: 0 }],
+      cost: [{ input: 0, output: 0, cache: { read: 0, write: 0 } }],
     })).toBe(false);
   });
 
@@ -84,7 +84,7 @@ describe('execution-coordinator', () => {
           enabled: true,
           status: 'active',
           limit: { context: 200_000, output: 16_000 },
-          cost: [{ input: 0, output: 0 }],
+          cost: [{ input: 0, output: 0, cache: { read: 0, write: 0 } }],
         },
         {
           providerID: 'opencode',
@@ -94,7 +94,7 @@ describe('execution-coordinator', () => {
           enabled: true,
           status: 'active',
           limit: { context: 500_000, output: 32_000 },
-          cost: [{ input: 2.5, output: 10 }],
+          cost: [{ input: 2.5, output: 10, cache: { read: 0, write: 0 } }],
         },
         {
           providerID: 'opencode',
@@ -104,13 +104,12 @@ describe('execution-coordinator', () => {
           enabled: true,
           status: 'active',
           limit: { context: 128_000, output: 16_000 },
-          cost: [{ input: 0, output: 0 }],
+          cost: [{ input: 0, output: 0, cache: { read: 0, write: 0 } }],
         },
       ],
     });
 
     const failover = await gate.selectFailoverModel({
-      sessionID: 'ses_test_1',
       providerID: 'opencode',
       modelID: 'big-pickle',
       error: { type: 'provider.free-limit', message: 'Free usage limit reached, try again in 5 minutes' },
@@ -122,6 +121,14 @@ describe('execution-coordinator', () => {
       model: { providerID: 'opencode', id: 'grok-code-fast-free' },
     });
     expect(gate.getCooldown({ providerID: 'opencode', modelID: 'big-pickle' }).blocked).toBe(true);
+    expect(gate.listActiveFailovers()).toEqual([]);
+    gate.recordModelFailover({
+      sessionID: 'ses_test_1',
+      providerID: 'opencode',
+      modelID: 'big-pickle',
+      model: failover.model,
+      restoreAfter: failover.restoreAfter,
+    });
     expect(gate.getRestorableModel('ses_test_1')).toBeNull();
 
     clock += 6 * 60_000;

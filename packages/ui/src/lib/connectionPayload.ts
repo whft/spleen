@@ -133,7 +133,7 @@ const normalizePairingCandidate = (value: unknown): PairingEndpointCandidate | n
   return null;
 };
 
-const normalizePairingPayload = (value: unknown): PairingConnectionPayload | null => {
+export const normalizePairingConnectionPayload = (value: unknown): PairingConnectionPayload | null => {
   if (!value || typeof value !== 'object') return null;
   const record = value as Record<string, unknown>;
   if (record.v !== 2) return null;
@@ -173,7 +173,7 @@ export const buildPairingConnectionPayload = (input: Omit<PairingConnectionPaylo
 });
 
 export const encodePairingConnectionPayload = (payload: PairingConnectionPayload): string => {
-  const normalized = normalizePairingPayload(payload);
+  const normalized = normalizePairingConnectionPayload(payload);
   if (!normalized) throw new Error('Invalid pairing connection payload');
   const params = new URLSearchParams();
   params.set('v', '2');
@@ -192,7 +192,7 @@ export const parsePairingConnectionPayload = (value: string): PairingConnectionP
     if (!encoded || encoded.length > MAX_PAIRING_PAYLOAD_LENGTH) return null;
     const decoded = base64UrlDecode(encoded);
     if (!decoded || decoded.length > MAX_PAIRING_PAYLOAD_LENGTH) return null;
-    return normalizePairingPayload(JSON.parse(decoded) as unknown);
+    return normalizePairingConnectionPayload(JSON.parse(decoded) as unknown);
   } catch {
     return null;
   }
@@ -217,7 +217,7 @@ export const parsePairingConnectionPayloadString = (value: string): PairingConne
   const decoded = base64UrlDecode(encoded);
   if (!decoded || decoded.length > MAX_PAIRING_PAYLOAD_LENGTH) return null;
   try {
-    return normalizePairingPayload(JSON.parse(decoded) as unknown);
+    return normalizePairingConnectionPayload(JSON.parse(decoded) as unknown);
   } catch {
     return null;
   }

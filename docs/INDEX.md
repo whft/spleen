@@ -5,7 +5,9 @@ they are not aspirational.
 
 | Page | Audience | Covers |
 |---|---|---|
-| [`roadmap/PROGRESS.md`](roadmap/PROGRESS.md) | Delivery | What is done, proven by which command, what is blocked |
+| [`engineering/TRACKER.md`](engineering/TRACKER.md) | Engineering, Release | Authoritative v2.0.0 tracker, agent ownership, PR order, and verification receipts |
+| [`engineering/ADR-001-v2-architecture-consolidation.md`](engineering/ADR-001-v2-architecture-consolidation.md) | Architecture | v2.0.0 consolidation decisions, server registration contract, and anti-slop rules |
+| [`roadmap/PROGRESS.md`](roadmap/PROGRESS.md) | Delivery | Historical delivery log for v0.1.0 through v1.6.0 |
 | [`architecture/ARCHITECTURE.md`](architecture/ARCHITECTURE.md) | Engineering | Tauri host, sidecar, OpenCode, data paths, boot and stop |
 | [`architecture/RECOVERY.md`](architecture/RECOVERY.md) | Engineering | Durable session recovery guarantees and limits |
 | [`operations/WINDOWS-DEV.md`](operations/WINDOWS-DEV.md) | Engineering | Build and run the desktop app on Windows |

@@ -33,6 +33,7 @@ import { modelVariantNames } from '@/lib/modelVariants';
 import { isAutoModel } from '@/lib/routing/autoModel';
 import { useRoutingStore } from '@/stores/useRoutingStore';
 import { JevAccessNote } from '@/components/sections/classification/JevAccessNote';
+import { GatewaySection } from '@/components/sections/gateway/GatewaySection';
 
 const DEFAULT_VARIANT_VALUE = '__default__';
 const SAVE_DEBOUNCE_MS = 500;
@@ -436,6 +437,7 @@ export const RoutingPage: React.FC = () => {
           </SettingsSection>
         </>
       )}
+      <GatewaySection />
     </SettingsPageLayout>
   );
 };

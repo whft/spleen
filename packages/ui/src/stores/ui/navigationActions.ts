@@ -114,11 +114,11 @@ export const createNavigationActions: UIStoreSlice<
   },
 
   toggleCommandPalette: () => {
-    set((state) => ({ isCommandPaletteOpen: !state.isCommandPaletteOpen }));
+    set((state) => ({ isCommandPaletteOpen: !state.isCommandPaletteOpen, commandPaletteQuery: '' }));
   },
 
-  setCommandPaletteOpen: (open) => {
-    set({ isCommandPaletteOpen: open });
+  setCommandPaletteOpen: (open, query = '') => {
+    set({ isCommandPaletteOpen: open, commandPaletteQuery: open ? query : '' });
   },
 
   toggleHelpDialog: () => {

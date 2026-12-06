@@ -68,7 +68,7 @@ import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useProjectsStore } from '@/stores/useProjectsStore';
 import { buildCommandPaletteFileSearchKey, scoreCommandPaletteFiles } from './commandPaletteFilesState';
-import { fileRowMatchRanges, projectRowMatchRanges, splitRelativePath } from './commandPaletteMatches';
+import { fileRowMatchRanges, matchesWordStarts, projectRowMatchRanges, splitRelativePath } from './commandPaletteMatches';
 import { openSessionLink } from '@/lib/router/openSessionFromRoute';
 import { useMessageSearch } from '@/hooks/useMessageSearch';
 import { readMessageSearchStatus, type MessageSearchHit, type MessageSearchServerStatus } from '@/lib/messageSearch';
@@ -87,6 +87,7 @@ import { getRuntimeUrlResolver } from '@/lib/runtime-url';
 import { useComposerConfigDirectory } from '@/hooks/useComposerConfigDirectory';
 import { selectCommandsForComposer, useCommandsStore } from '@/stores/useCommandsStore';
 import { reservedComposerCommandNames } from '@/components/chat/composer/submit/guestCommands';
+import { SlashCommandGroup } from './CommandPaletteSlashGroup';
 import { useInputStore } from '@/sync/input-store';
 import { useSessionMessageRecordsForExport } from '@/sync/use-sync';
 import { toast } from './toast';
@@ -113,13 +114,6 @@ const NO_RANGES: MatchRange[] = [];
 const MESSAGE_PREVIEW_LIMIT = 3;
 const MESSAGE_PAGE_SIZE = 30;
 const ARCHIVED_SESSION_LIMIT = 3;
-
-const WORD_SEPARATOR = /[^\p{L}\p{N}]+/u;
-const matchesWordStarts = (text: string, query: string): boolean => {
-  const words = text.toLowerCase().split(WORD_SEPARATOR).filter(Boolean);
-  const tokens = query.toLowerCase().split(WORD_SEPARATOR).filter(Boolean);
-  return tokens.length > 0 && tokens.every((token) => words.some((word) => word.startsWith(token)));
-};
 
 const LRM = '\u200E';
 
@@ -211,7 +205,7 @@ export const CommandPalette: React.FC = () => {
 
   React.useEffect(() => {
     if (isCommandPaletteOpen) {
-      setQuery('');
+      setQuery(useUIStore.getState().commandPaletteQuery);
       setView('all');
     }
   }, [isCommandPaletteOpen]);
@@ -1143,6 +1137,8 @@ export const CommandPalette: React.FC = () => {
             ) : (
             <>
             {messageContentBlocksGlobalEmpty ? null : <CommandEmpty>{t('commandPalette.empty.noResults')}</CommandEmpty>}
+
+            {query.trimStart().startsWith('/') ? <SlashCommandGroup query={query} setQuery={setQuery} run={run} /> : null}
 
             {groupOrder.map((groupKey) => {
               if (groupKey === 'messages') {
