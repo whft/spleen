@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-spleen-desktop-invoke"
+description = "Enables the spleen_desktop_invoke command without any pre-configured scope."
+commands.allow = ["spleen_desktop_invoke"]
+
+[[permission]]
+identifier = "deny-spleen-desktop-invoke"
+description = "Denies the spleen_desktop_invoke command without any pre-configured scope."
+commands.deny = ["spleen_desktop_invoke"]
