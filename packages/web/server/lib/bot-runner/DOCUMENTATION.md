@@ -35,6 +35,8 @@ The UI has to say whether a runner can work while this desktop is off. Only the 
 
 A remote runner should not hold UI credentials. The token proves a heartbeat comes from the registered runner, so availability cannot be set by anyone who can only reach the route.
 
-## Not built yet
+## Desktop Viewer & Takeover (`desktop-viewer.js`)
 
-A real isolated desktop runner, the watch-only viewer, frame delivery, takeover and return of control, and a UI. Nothing here captures or drives any screen.
+- Watch-only frames are accepted and served only when `verifyLease` succeeds for the matching `runnerId`, `sessionId`, `leaseSecret`, and `projectPath`. Cross-project reads are refused.
+- Pausing, switching projects, or triggering emergency stop immediately clears cached frames and revokes active takeovers.
+- Input takeover is strictly exclusive (one operator per runner) with a bounded expiring TTL (`maxTakeoverMs = 5m`). `dispatchInput` requires both a valid runner lease and an unexpired matching takeover token.
