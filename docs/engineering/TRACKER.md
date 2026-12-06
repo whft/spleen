@@ -35,6 +35,8 @@ States are strictly separated: **Planned** | **Implemented** | **Tested** | **In
 | 9 | [#10](https://github.com/whft/spleen/pull/10) | `feat/swarm-bee-workspace` | Dynamic Swarm & pixel bees | Integrated | Wired `/api/swarm-workspace/*` routes in `bootstrap.js`, rendered `PixelBeeSprite` in `TeamExecutionGraph`, added route & UI tests |
 | 10 | [#11](https://github.com/whft/spleen/pull/11) | `feat/mission-control-workflows` | Mission Control & Agent Inbox | Integrated | Added `listRuns()`, wired `/api/mission-control/*` routes in `bootstrap.js`, added route tests |
 | 11 | [#12](https://github.com/whft/spleen/pull/12) | `feat/deep-research-citations` | Deep Research & citations | Integrated | Wired `/api/deep-research/*` session routes in `bootstrap.js`, added route tests |
+| 12 | `ea7a5104` UI + Mission Hub | `coord/v2-integration` | Obsidian UI default, Hosted Models, Quota HUD, 4-tab Swarm Hive, `AGENTS.md` Inspector, Mission Hub | Integrated | Set `obsidian-dark`/`obsidian-light` as default themes; integrated Hosted Platform, Instructions Inspector, Orchestrator, SQLite WAL Swarm + Hexagon Hive, and live Mission Hub drawer (Mission Control, Deep Research, Bot Desktop) |
+| 13 | v2.0 Brand Overhaul | `coord/v2-integration` | Obsidian Prism brand mark across all platforms | Integrated | Upgraded master SVGs in `docs/brand/source/` and regenerated all 15 text files + 56 images (`icon.ico`, tray, NSIS installer, `SpleenLogo`, PWA, VS Code, mobile) via `bun run brand:generate` |
 | -- | [#4](https://github.com/whft/spleen/pull/4) | `codex/overhaul-checkpoint` | Overhaul roadmap doc | Superseded | Consolidated into this tracker (ADR-001) |
 | -- | [#13](https://github.com/whft/spleen/pull/13) | `feat/abstract-brand-mark` | Duplicate brand generator | Superseded | Duplicates canonical `scripts/brand/generate.mjs` and violates `docs/brand/BRAND.md` no-gradient rule (ADR-001) |
 
@@ -58,14 +60,13 @@ States are strictly separated: **Planned** | **Implemented** | **Tested** | **In
 
 | Gate | Command | Status | Evidence |
 | --- | --- | --- | --- |
-| Full pre-commit gate | `bun run check:changed` | **PASS** | `type-check`: 0 errors across 4,664 files (6 projects); `lint`: 0 errors; `dead-code` (`knip`): 0 findings; `ratchet`: 0 new findings; `file size`: 0 oversized file growth |
-| Brand & docs gates | `bun run brand:audit`, `bun run brand:generate --check`, `bun run docs:validate` | **PASS** | 9,106 tracked files clean; 15 brand text outputs match; 732 docs pages and 61 sidebar links valid |
-| Backend Vitest suites | `bun run --cwd packages/web vitest run server/lib/{session-recovery,execution-coordinator,limit-failover,bot-runner,model-gateway,swarm-workspace,mission-control,deep-research}/ server/lib/opencode/core-routes.test.js` | **PASS** | 18 test files, 185/185 tests passed |
-| Desktop contract tests | `bun run --cwd packages/desktop test` | **PASS** | All desktop contract tests passed |
-| UI unit tests (isolated) | 15 test files (`SpleenLogo`, `PixelBeeSprite`, `useRemoteConnect`, `commandAutocompleteItems`, `commands/*`, `bots/*`, `i18n/*`) | **PASS** | 15/15 files passed (91/91 tests) |
-| Native Windows build | `build:web`, `build:web-assets`, `build:sidecar`, `prepare:opencode-cli`, `cargo check --locked` | **PASS** | Built `web-dist`, compiled `spleen-server.exe` (`127,385,600` bytes), staged `opencode.exe`, Rust `cargo check --locked` passed with 0 errors |
-| Live platform HTTP proof | Loopback `bootstrapAgentPlatform` with real SQLite + bearer auth | **PASS** | Verified `401` unauthenticated denial, Bot runner + Desktop viewer + pause + emergency stop, Swarm `409` worktree conflict + DAG, Mission Control + Inbox + artifacts, Deep Research citation check + report, Model Gateway status, and clean Windows SQLite shutdown after fixing `sessionImportService.close()` leak |
-| Compiled sidecar proof | Live `spleen-server.exe` on `127.0.0.1:57081` | **PASS** | `/health` 200, unauthenticated `401` on all 5 new route groups, `/auth/session` 200, authenticated `200` on all 5 route groups + `/` web HTML, graceful `/api/system/shutdown` exit code `0` |
+| Full pre-commit gate | `bun run check:changed` | **PASS** | `type-check`: 0 errors across 4,688 files (6 projects); `lint`: 0 errors; `dead-code` (`knip`): 0 findings; `ratchet`: 0 new findings; `file size`: 0 oversized file growth |
+| Brand & docs gates | `bun run brand:audit`, `bun run brand:generate --check`, `bun run docs:validate` | **PASS** | 9,106+ tracked files clean; 15 text outputs + 56 v2.0 Obsidian Prism images matched; 732 docs pages valid |
+| Backend Vitest suites | `hosted-platform`, `instructions`, `orchestrator`, `swarm`, `session-recovery`, `execution-coordinator`, `limit-failover`, `bot-runner`, `model-gateway`, `swarm-workspace`, `mission-control`, `deep-research`, `core-routes` | **PASS** | 21 test files, 192/192 tests passed |
+| Desktop contract tests | `bun run --cwd packages/desktop test` | **PASS** | 7/7 tests passed (including v2.0 Obsidian Prism `#050507`/`#FAFAFA`/`#6366F1` app icon check) |
+| UI unit tests (isolated) | 18 test files (`definition`, `SpleenLogo`, `spleenIcons`, `platformComponents`, `PixelBeeSprite`, `useRemoteConnect`, `commandAutocompleteItems`, `commands/*`, `bots/*`, `i18n/*`) | **PASS** | 18/18 files passed (including WCAG >= 4.5:1 contrast for `obsidian-dark` & `obsidian-light`) |
+| Native Windows build | `build:web`, `build:web-assets`, `build:sidecar`, `cargo check --locked` | **PASS** | Built `web-dist` (1,410 entries + PWA), compiled `spleen-server.exe` (`127,525,888` bytes), Rust `cargo check --locked` passed with 0 errors |
+| Live visual browser QA | Compiled `spleen-server.exe` on `http://localhost:4827` | **PASS** | Zero console/React/HTTP errors; verified default Obsidian dark theme, v2.0 Obsidian Prism logo, all 6 header controls, Hosted Model Selector, 4-tab Swarm Workspace, and live Mission Hub workflow creation (`v2 Visual QA`) |
 
 ## 6. Release Readiness (`v2.0.0`)
 

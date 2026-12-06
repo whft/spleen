@@ -30,6 +30,10 @@ jobs:
       - name: Backend and desktop contract tests
         run: |
           bun run --cwd packages/web vitest run \
+            server/lib/hosted-platform/ \
+            server/lib/instructions/ \
+            server/lib/orchestrator/ \
+            server/lib/swarm/ \
             server/lib/session-recovery/ \
             server/lib/execution-coordinator/ \
             server/lib/limit-failover/ \
@@ -44,7 +48,10 @@ jobs:
         shell: bash
         run: |
           for test_file in \
+            packages/ui/src/lib/theme/definition.test.ts \
             packages/ui/src/components/ui/SpleenLogo.test.tsx \
+            packages/ui/src/components/icons/spleen/spleenIcons.test.tsx \
+            packages/ui/src/components/workspace/platformComponents.test.tsx \
             packages/ui/src/components/swarm/PixelBeeSprite.test.tsx \
             packages/ui/src/hooks/useRemoteConnect.test.tsx \
             packages/ui/src/components/chat/__tests__/commandAutocompleteItems.test.ts \

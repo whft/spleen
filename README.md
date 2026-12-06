@@ -51,7 +51,7 @@ No Electron runtime is shipped. The Windows desktop application bundles a native
 - **Memory**: **Settings -> Memory** lists what the agent remembers about you and about each project. **Pin** an entry to keep it exactly as it is; the agent and the automatic tidy-up cannot rewrite or delete a pinned entry.
 
 ### Look & Seasonal Touches
-- **Spleen** (default, `frame-dark` / `frame-light`) is a flat, tone-based layout: rounded content panel, uppercase section captions, two-column Settings cards, Noto Sans. **Spleen Classic** (`spleen-dark` / `spleen-light`) keeps the earlier glass look and stays selectable under **Settings -> Appearance**.
+- **Spleen Obsidian** (default in v2.0, `obsidian-dark` / `obsidian-light`) brings a near-black (`#050507` / `#0B0C10` / `#12141A`) Freebuff/Antigravity-inspired workspace with the v2.0 Obsidian Prism brand mark, 1px hairline boundaries, and top-header controls for **Hosted Model Selector** (`/model`), **Multi-Clock Quota HUD** (`/quota`), **4-Layer `AGENTS.md` Inspector** (`/agents`), **Planner/Executor Orchestrator** (`/plan`), **4-Tab Swarm Workspace & Hexagon Hive** (`Alt+S` / `/swarm`), and **Mission Hub** (`/mission`, `/research`). **Frame** (`frame-dark` / `frame-light`) and **Spleen Classic** (`spleen-dark` / `spleen-light`) remain selectable under **Settings -> Appearance**.
 - **Seasonal effects** (on by default, **Settings -> Appearance**): snow and a snow cap on the composer in December, sparkles at New Year and Lunar New Year, hearts in February, petals in spring, leaves in autumn and embers at Halloween (hemisphere-aware). Turn them off in one setting; see `packages/ui/src/lib/seasonal/DOCUMENTATION.md` to change or remove them.
 
 ### 2. First-Class Computer Use (Semantic-First)
