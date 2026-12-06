@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -18,18 +17,47 @@ jobs:
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
-      - name: Brand gate
-        run: bun run brand:audit
-      - name: Types
+      - name: Brand and documentation gates
         run: |
-          bun run type-check:ui
-          bun run type-check:web
-      - name: Recovery and desktop contract tests
+          bun run brand:audit
+          bun run brand:generate --check
+          bun run docs:validate
+      - name: Types, lint, and dead-code check
         run: |
-          bun run --cwd packages/web vitest run server/lib/session-recovery/
+          bun run type-check
+          bun run lint
+          bun run dead-code
+      - name: Backend and desktop contract tests
+        run: |
+          bun run --cwd packages/web vitest run \
+            server/lib/session-recovery/ \
+            server/lib/execution-coordinator/ \
+            server/lib/limit-failover/ \
+            server/lib/bot-runner/ \
+            server/lib/model-gateway/ \
+            server/lib/swarm-workspace/ \
+            server/lib/mission-control/ \
+            server/lib/deep-research/ \
+            server/lib/opencode/core-routes.test.js
           bun run --cwd packages/desktop test
-      - name: Spleen logo tests
-        run: bun test packages/ui/src/components/ui/SpleenLogo.test.tsx
+      - name: UI unit tests
+        run: |
+          bun test \
+            packages/ui/src/components/ui/SpleenLogo.test.tsx \
+            packages/ui/src/components/swarm/PixelBeeSprite.test.tsx \
+            packages/ui/src/hooks/useRemoteConnect.test.tsx \
+            packages/ui/src/components/chat/__tests__/commandAutocompleteItems.test.ts \
+            packages/ui/src/lib/commands/registry.test.ts \
+            packages/ui/src/lib/commands/runtimeCommands.test.ts \
+            packages/ui/src/lib/i18n/messages/commands.i18n.test.ts \
+            packages/ui/src/lib/i18n/messages/bots.i18n.test.ts \
+            packages/ui/src/lib/bots/profile.test.ts \
+            packages/ui/src/lib/bots/modelStatus.test.ts \
+            packages/ui/src/lib/bots/sprites.test.ts \
+            packages/ui/src/lib/bots/startTask.test.ts \
+            packages/ui/src/lib/bots/task.test.ts \
+            packages/ui/src/stores/useBotsStore.test.ts \
+            packages/ui/src/components/bots/BotSprite.test.tsx
 
   desktop:
     runs-on: windows-latest
