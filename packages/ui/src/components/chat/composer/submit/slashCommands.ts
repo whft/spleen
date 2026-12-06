@@ -121,6 +121,17 @@ const LOCAL_ACTION_COMMANDS = new Set([
     'fork',
 ]);
 
+const PLATFORM_VIEW_COMMANDS = new Set([
+    'swarm',
+    'model',
+    'plan',
+    'agents',
+    'rules',
+    'quota',
+    'mission',
+    'research',
+]);
+
 export const SESSION_IMPORT_COMMANDS = new Set(
     SPLEEN_COMMANDS.filter((command) => /^spleen\.(import|resume)/.test(command.id)).map((command) => command.name),
 );
@@ -156,7 +167,7 @@ export function planLocalSlashCommand(
         return { command, kind: 'runtime', attachedContext: hasAttachedContext ? 'retain' : 'none' };
     }
 
-    if (SESSION_IMPORT_COMMANDS.has(command.name)) {
+    if (SESSION_IMPORT_COMMANDS.has(command.name) || PLATFORM_VIEW_COMMANDS.has(command.name)) {
         return {
             command,
             kind: 'action',

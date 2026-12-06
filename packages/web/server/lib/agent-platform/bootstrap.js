@@ -6,6 +6,10 @@ import { registerMemFsRoutes } from '../agent-memory/memfs-routes.js';
 import { createBotRunnerService, createBotRunnerStore, registerBotRunnerRoutes } from '../bot-runner/index.js';
 import { createComputerUseStore, createComputerUseRuntime, registerComputerUseRoutes } from '../computer-use/index.js';
 import { createSessionImportService, registerSessionImportRoutes } from '../session-import/index.js';
+import { createHostedPlatform, registerHostedPlatformRoutes } from '../hosted-platform/index.js';
+import { createInstructionResolver, registerInstructionRoutes } from '../instructions/index.js';
+import { createSwarmEngine, registerSwarmRoutes } from '../swarm/index.js';
+import { createOrchestratorService, registerOrchestratorRoutes } from '../orchestrator/index.js';
 import { createModelGatewayRuntime } from '../model-gateway/runtime.js';
 import { registerModelGatewayRoutes } from '../model-gateway/routes.js';
 import { createSwarmCoordinator } from '../swarm-workspace/coordinator.js';
@@ -49,6 +53,31 @@ export const bootstrapAgentPlatform = (app, {
   registerSessionImportRoutes(app, { sessionImportService, requireAuthorized });
   registerMemFsRoutes(app, { memfsStore, curator: memoryCurator, requireAuthorized });
 
+  const hostedPlatform = createHostedPlatform({ dataDir });
+  registerHostedPlatformRoutes(app, { ...hostedPlatform, requireAuthorized });
+
+  const instructionResolver = createInstructionResolver({
+    dbPath: path.join(dataDir, 'instruction-snapshots.sqlite3'),
+  });
+  registerInstructionRoutes(app, { resolver: instructionResolver, requireAuthorized });
+
+  const swarmEngine = createSwarmEngine({
+    dbPath: path.join(dataDir, 'swarm-events.sqlite3'),
+    instructionResolver,
+    quotaEngine: hostedPlatform.quotaEngine,
+    broadcastEvent,
+  });
+  swarmEngine.reconcileOnStartup();
+  registerSwarmRoutes(app, { swarmEngine, requireAuthorized });
+
+  const orchestrator = createOrchestratorService({
+    dbPath: path.join(dataDir, 'orchestrator.sqlite3'),
+    instructionResolver,
+    hostedRouter: hostedPlatform.router,
+    quotaEngine: hostedPlatform.quotaEngine,
+  });
+  registerOrchestratorRoutes(app, { orchestrator, requireAuthorized });
+
   const handleControlAction = async (action, input = {}, context = {}) => {
     const dir = asNonEmptyString(input.directory) || asNonEmptyString(context?.contextDirectory) || process.cwd();
     const callerSessionId = asNonEmptyString(context?.contextSessionId);
@@ -76,6 +105,16 @@ export const bootstrapAgentPlatform = (app, {
       case 'memfs.rollback': return memfsStore.rollbackMemory(asNonEmptyString(input.memoryId) || asNonEmptyString(input.id), input.version);
       case 'memfs.curate': return memoryCurator.curateFromEpisode({ ...input, scopeId: asNonEmptyString(input.scopeId) ?? dir });
       case 'memfs.consolidate': return memoryCurator.consolidateMemories({ ...input, scopeId: asNonEmptyString(input.scopeId) ?? dir });
+      case 'swarm.create': return swarmEngine.createSwarm({ ...input, directory: dir });
+      case 'swarm.list': return { swarms: swarmEngine.listSwarms() };
+      case 'swarm.get': return swarmEngine.getSwarm(asNonEmptyString(input.swarmId) || asNonEmptyString(input.id));
+      case 'swarm.post': return swarmEngine.postToBoard({ ...input, swarmId: asNonEmptyString(input.swarmId) || asNonEmptyString(input.id) });
+      case 'swarm.verify': return swarmEngine.recordVerification({ ...input, swarmId: asNonEmptyString(input.swarmId) || asNonEmptyString(input.id) });
+      case 'swarm.replay': return swarmEngine.replayAt(asNonEmptyString(input.swarmId) || asNonEmptyString(input.id), Number(input.sequenceNumber || 1));
+      case 'instructions.resolve': return instructionResolver.resolveEffective({ ...input, workspaceDir: dir });
+      case 'hosted.catalog': return hostedPlatform.registry.getGroupedCatalog(input);
+      case 'hosted.quota': return hostedPlatform.quotaEngine.getSnapshot();
+      case 'orchestrator.plan': return orchestrator.createPlanRun({ ...input, directory: dir, sessionId: callerSessionId });
       default: return null;
     }
   };
@@ -85,6 +124,10 @@ export const bootstrapAgentPlatform = (app, {
     try { computerUseStore.close(); } catch {}
     try { botRunnerStore.close(); } catch {}
     try { sessionImportService.close(); } catch {}
+    try { hostedPlatform.close(); } catch {}
+    try { instructionResolver.close(); } catch {}
+    try { swarmEngine.close(); } catch {}
+    try { orchestrator.close(); } catch {}
     try { void modelGatewayRuntime.stop(); } catch {}
   };
 
@@ -93,6 +136,10 @@ export const bootstrapAgentPlatform = (app, {
     memoryCurator,
     computerUseStore,
     computerUse,
+    hostedPlatform,
+    instructionResolver,
+    swarmEngine,
+    orchestrator,
     handleControlAction,
     stop,
   };

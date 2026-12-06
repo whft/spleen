@@ -36,6 +36,8 @@ import nightowl_dark_Raw from './nightowl-dark.json';
 import nightowl_light_Raw from './nightowl-light.json';
 import nord_dark_Raw from './nord-dark.json';
 import nord_light_Raw from './nord-light.json';
+import obsidian_dark_Raw from './obsidian-dark.json';
+import obsidian_light_Raw from './obsidian-light.json';
 import osaka_jade_refined_dark_Raw from './osaka-jade-refined-dark.json';
 import osaka_jade_refined_light_Raw from './osaka-jade-refined-light.json';
 import patina_dark_Raw from './patina-dark.json';
@@ -100,6 +102,8 @@ export const presetThemes: Theme[] = [
   nightowl_light_Raw,
   nord_dark_Raw,
   nord_light_Raw,
+  obsidian_dark_Raw,
+  obsidian_light_Raw,
   osaka_jade_refined_dark_Raw,
   osaka_jade_refined_light_Raw,
   patina_dark_Raw,
