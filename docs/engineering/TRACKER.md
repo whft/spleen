@@ -68,9 +68,7 @@ States are strictly separated: **Planned** | **Implemented** | **Tested** | **In
 | Native Windows build | `build:web`, `build:web-assets`, `build:sidecar`, `cargo check --locked` | **PASS** | Built `web-dist` (1,410 entries + PWA), compiled `spleen-server.exe` (`127,525,888` bytes), Rust `cargo check --locked` passed with 0 errors |
 | Live visual browser QA | Compiled `spleen-server.exe` on `http://localhost:4827` | **PASS** | Zero console/React/HTTP errors; verified default Obsidian dark theme, v2.0 Obsidian Prism logo, all 6 header controls, Hosted Model Selector, 4-tab Swarm Workspace, and live Mission Hub workflow creation (`v2 Visual QA`) |
 
-## 6. Release Readiness (`v2.0.0`)
+## 6. Release Status (`v2.0.0`)
 
-- Ready for maintainer review on the consolidated Draft PR from `coord/v2-integration` to `main`.
-- After maintainer sign-off and merge to `main`:
-  1. Run `bun run version:bump 2.0.0` (updates all 7 `package.json`, `tauri.conf.json`, `Cargo.toml`, and lockfile).
-  2. Run `bun run release:prepare` and tag `v2.0.0` to trigger `.github/workflows/release.yml` for the signed Windows NSIS installer and `latest.json`.
+- PR [#15](https://github.com/whft/spleen/pull/15) passed GitHub Actions CI run [`47710150566`](https://github.com/whft/spleen/actions/runs/47710150566) (`web` 1m8s on Ubuntu, `desktop` 8m32s on Windows) and merged into `main` at `387eff1`.
+- All 9 manifests, `bun.lock`, and `Cargo.lock` bumped to `2.0.0` and tagged `v2.0.0` to build and publish the signed Windows NSIS installer and `latest.json` via `.github/workflows/release.yml`.
