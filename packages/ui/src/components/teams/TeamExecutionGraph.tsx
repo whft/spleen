@@ -1,5 +1,6 @@
 import React from 'react';
 import { Icon } from '@/components/icon/Icon';
+import { PixelBeeSprite, type BeeSpriteState } from '@/components/swarm/PixelBeeSprite';
 import type { TeamDagTask, TeamMember } from './api';
 
 interface TeamExecutionGraphProps {
@@ -30,6 +31,20 @@ const summarizeMemberTasks = (memberId: string, tasks: TeamDagTask[]) => {
   return { running, completed, pending, blockedOrFailed };
 };
 
+const resolveBeeState = (
+  member: TeamMember,
+  active: boolean,
+  blockedOrFailed: number,
+  completed: number,
+  pending: number,
+  isLead: boolean,
+): BeeSpriteState => {
+  if (blockedOrFailed > 0) return 'blocked';
+  if (active) return isLead ? 'reviewing' : 'coding';
+  if (completed > 0 && pending === 0) return 'complete';
+  return 'idle';
+};
+
 export const TeamExecutionGraph: React.FC<TeamExecutionGraphProps> = React.memo(
   ({ teamName, teamStatus, members, tasks, onSelectMember }) => {
     const leadIndex = Math.max(0, members.findIndex((m) => m.role === 'lead'));
@@ -44,6 +59,7 @@ export const TeamExecutionGraph: React.FC<TeamExecutionGraphProps> = React.memo(
     const renderNodeCard = (member: TeamMember, isLead: boolean) => {
       const active = isMemberActive(member, tasks);
       const stats = summarizeMemberTasks(member.id, tasks);
+      const beeState = resolveBeeState(member, active, stats.blockedOrFailed, stats.completed, stats.pending, isLead);
       return (
         <button
           key={member.id}
@@ -58,15 +74,7 @@ export const TeamExecutionGraph: React.FC<TeamExecutionGraphProps> = React.memo(
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
-              <span
-                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                  active
-                    ? 'bg-[var(--status-success)]'
-                    : stats.blockedOrFailed > 0
-                      ? 'bg-[var(--status-warning)]'
-                      : 'bg-muted-foreground/50'
-                }`}
-              />
+              <PixelBeeSprite state={beeState} size={16} className="shrink-0" />
               <span className="truncate text-xs font-medium text-foreground">{member.name}</span>
               <span className="shrink-0 rounded-full bg-surface-subtle px-2 py-0.5 font-mono text-[9px] text-muted-foreground">
                 {isLead ? 'supervisor' : member.role}

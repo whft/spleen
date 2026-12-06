@@ -1,11 +1,14 @@
+import express from 'express';
+
 const VALID_CLIENTS = new Set(['claude-code', 'codex', 'claude-desktop']);
 
 export function registerModelGatewayRoutes(app, { runtime, requireAuthorized } = {}) {
+  const json = express.json({ limit: '64kb' });
   const guard = async (req, res) => {
     if (requireAuthorized) {
       const ok = await requireAuthorized(req, res);
       if (!ok) {
-        res.status(401).json({ error: 'Unauthorized' });
+        if (!res.headersSent) res.status(401).json({ error: 'Unauthorized' });
         return false;
       }
     }
@@ -67,7 +70,7 @@ export function registerModelGatewayRoutes(app, { runtime, requireAuthorized } =
     }
   });
 
-  app.post('/api/model-gateway/config', async (req, res) => {
+  app.post('/api/model-gateway/config', json, async (req, res) => {
     if (!(await guard(req, res))) return;
     try {
       res.json(await runtime.updateConfig(req.body || {}));
@@ -76,7 +79,7 @@ export function registerModelGatewayRoutes(app, { runtime, requireAuthorized } =
     }
   });
 
-  app.post('/api/model-gateway/setup/:client', async (req, res) => {
+  app.post('/api/model-gateway/setup/:client', json, async (req, res) => {
     if (!(await guard(req, res))) return;
     const client = String(req.params?.client || '');
     if (!VALID_CLIENTS.has(client)) {

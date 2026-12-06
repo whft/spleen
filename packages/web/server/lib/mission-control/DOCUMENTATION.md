@@ -3,7 +3,9 @@
 ## Ownership
 
 Owns durable, bounded autonomous workflow runs (`plan -> build -> review`),
-run-linked artifacts, and the Agent Inbox for operator approvals and alerts.
+run-linked artifacts, the Agent Inbox for operator approvals and alerts, and the
+authenticated `/api/mission-control/*` routes registered by
+`agent-platform/bootstrap.js`.
 
 ## Invariants
 

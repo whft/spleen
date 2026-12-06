@@ -4,7 +4,8 @@
 
 Owns dynamic swarm coordination state: worker registration, isolated worktree
 slot conflict checks, shared message board, task dependency graph (DAG), verifier
-failure handling, and emergency stop transitions.
+failure handling, emergency stop transitions, and the authenticated
+`/api/swarm-workspace/*` routes registered by `agent-platform/bootstrap.js`.
 
 ## Invariants
 

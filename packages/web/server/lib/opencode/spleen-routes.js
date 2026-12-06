@@ -1,8 +1,6 @@
 import { publicEnterprisePolicy } from '../enterprise-mode.js';
 import { withUserEnv } from '../injected-env.js';
 import { isOpenCodeOlderThan } from './compatibility.js';
-import { createModelGatewayRuntime } from '../model-gateway/runtime.js';
-import { registerModelGatewayRoutes } from '../model-gateway/routes.js';
 
 const SYSTEMD_SERVICE_UNIT_PATTERN = /^[A-Za-z0-9:_.@-]+\.service$/;
 
@@ -534,7 +532,4 @@ export const registerSpleenRoutes = (app, dependencies) => {
       }
     }
   });
-
-  const modelGatewayRuntime = createModelGatewayRuntime();
-  registerModelGatewayRoutes(app, { runtime: modelGatewayRuntime });
 };

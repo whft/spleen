@@ -163,6 +163,10 @@ export function createMissionControlEngine({ now = () => Date.now() } = {}) {
     return run ? cloneRun(run) : null;
   }
 
+  function listRuns() {
+    return Array.from(runs.values()).map((r) => cloneRun(r));
+  }
+
   function listInbox({ onlyPending = false } = {}) {
     const items = Array.from(inbox.values());
     return (onlyPending ? items.filter((i) => i.status === 'pending') : items).map((i) => ({ ...i }));
@@ -181,6 +185,7 @@ export function createMissionControlEngine({ now = () => Date.now() } = {}) {
     resolveInboxItem,
     stopRun,
     getRunStatus,
+    listRuns,
     listInbox,
     listArtifacts,
   };

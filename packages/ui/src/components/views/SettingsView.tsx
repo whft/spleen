@@ -42,6 +42,7 @@ import { UsageSidebar } from '@/components/sections/usage/UsageSidebar';
 import { UsagePage } from '@/components/sections/usage/UsagePage';
 import { MemoryPage } from '@/components/sections/memory/MemoryPage';
 import { BotsPage } from '@/components/sections/bots/BotsPage';
+import { SETTINGS_PAGE_ORDER as pageOrder } from '@/lib/settings/pageOrder';
 import { ComputerUsePage } from '@/components/sections/computer-use/ComputerUsePage';
 import { MagicPromptsSidebar } from '@/components/sections/magic-prompts/MagicPromptsSidebar';
 import { MagicPromptsPage } from '@/components/sections/magic-prompts/MagicPromptsPage';
@@ -127,44 +128,6 @@ interface SettingsViewProps {
   registerBackHandler?: (handler: (() => boolean) | null) => void;
   initialMobileStage?: MobileStage;
 }
-
-const pageOrder: SettingsPageSlug[] = [
-  // 'general' group — Spleen
-  'general',
-  'appearance',
-  'chat',
-  'notifications',
-  'sessions',
-  'routing',
-  'shortcuts',
-  'voice',
-  'integrations',
-  'extensions',
-  'usage',
-  'memory',
-  'bots',
-  'computer-use',
-  'about',
-  // 'projects' group — Workspace
-  'projects',
-  'remote-instances',
-  'tunnel',
-  'git',
-  'isolated-spaces',
-  // 'opencode' group — OpenCode
-  'providers',
-  'web-search',
-  'agents',
-  'behavior',
-  'commands',
-  'mcp',
-  'plugins',
-  // 'content' group — Library
-  'magic-prompts',
-  'snippets',
-  'skills.installed',
-  'skills.catalog',
-];
 
 const NAV_GROUP_ORDER = ['general', 'projects', 'opencode', 'content'] as const;
 

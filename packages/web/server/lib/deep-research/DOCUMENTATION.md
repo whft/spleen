@@ -3,8 +3,9 @@
 ## Ownership
 
 Owns bounded Deep Research sessions: source collection, URL canonicalization and
-deduplication, strict citation-id verification on findings, and grounded
-Markdown report synthesis.
+deduplication, strict citation-id verification on findings, grounded Markdown
+report synthesis, and the authenticated `/api/deep-research/*` routes registered
+by `agent-platform/bootstrap.js`.
 
 ## Invariants
 

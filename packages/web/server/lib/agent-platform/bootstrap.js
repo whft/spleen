@@ -6,6 +6,13 @@ import { registerMemFsRoutes } from '../agent-memory/memfs-routes.js';
 import { createBotRunnerService, createBotRunnerStore, registerBotRunnerRoutes } from '../bot-runner/index.js';
 import { createComputerUseStore, createComputerUseRuntime, registerComputerUseRoutes } from '../computer-use/index.js';
 import { createSessionImportService, registerSessionImportRoutes } from '../session-import/index.js';
+import { createModelGatewayRuntime } from '../model-gateway/runtime.js';
+import { registerModelGatewayRoutes } from '../model-gateway/routes.js';
+import { createSwarmCoordinator } from '../swarm-workspace/coordinator.js';
+import { registerSwarmWorkspaceRoutes } from '../swarm-workspace/routes.js';
+import { createMissionControlEngine } from '../mission-control/engine.js';
+import { registerMissionControlRoutes } from '../mission-control/routes.js';
+import { registerDeepResearchRoutes } from '../deep-research/routes.js';
 
 export const bootstrapAgentPlatform = (app, {
   dataDir,
@@ -28,6 +35,13 @@ export const bootstrapAgentPlatform = (app, {
   registerComputerUseRoutes(app, { computerUse, requireAuthorized, isEnabled: isComputerUseEnabled });
   const botRunnerStore = createBotRunnerStore({ dbPath: path.join(dataDir, 'bot-runner.sqlite3') });
   registerBotRunnerRoutes(app, { botRunner: createBotRunnerService({ store: botRunnerStore }), requireAuthorized });
+  const modelGatewayRuntime = createModelGatewayRuntime();
+  registerModelGatewayRoutes(app, { runtime: modelGatewayRuntime, requireAuthorized });
+  const swarmCoordinator = createSwarmCoordinator();
+  registerSwarmWorkspaceRoutes(app, { coordinator: swarmCoordinator, requireAuthorized });
+  const missionControlEngine = createMissionControlEngine();
+  registerMissionControlRoutes(app, { engine: missionControlEngine, requireAuthorized });
+  registerDeepResearchRoutes(app, { requireAuthorized });
   const sessionImportService = createSessionImportService({
     dbPath: path.join(dataDir, 'session-imports.sqlite3'),
     sessionService,
@@ -70,6 +84,7 @@ export const bootstrapAgentPlatform = (app, {
     try { memfsStore.close(); } catch {}
     try { computerUseStore.close(); } catch {}
     try { botRunnerStore.close(); } catch {}
+    try { void modelGatewayRuntime.stop(); } catch {}
   };
 
   return {
