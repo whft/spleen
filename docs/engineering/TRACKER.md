@@ -22,48 +22,54 @@ Coordination rule: never edit `C:\Users\Admin\Documents\Spleen` directly or run 
 
 States are strictly separated: **Planned** | **Implemented** | **Tested** | **Integrated** | **Released**.
 
-| Order | PR | Branch | Feature Area | State | Integration Notes & Acceptance Criteria |
+| Order | PR | Branch | Feature Area | State | Integration Notes & Verification |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [#1](https://github.com/whft/spleen/pull/1) | `limi/knip-baseline-cleanup` | Dead-code baseline | Tested | Must land first so `bun run dead-code` (knip) is clean before adding new modules |
-| 2 | [#2](https://github.com/whft/spleen/pull/2) | `limi/recovery-after-cleanup` | Usage recovery & Zen pricing | Tested | Depends on #1; verifies `$0` Zen pricing and honors provider cooldowns |
-| 3 | [#5](https://github.com/whft/spleen/pull/5) | `codex/recovery-settlement` | Failover settlement | Tested | Depends on #2; records free model switches only after live settlement |
-| 4 | [#3](https://github.com/whft/spleen/pull/3) | `limi/pairing-after-cleanup` | Remote phone pairing QR | Tested | Depends on #1; reliable local-network QR payload, 16 locales, unit + hook tests |
-| 5 | [#6](https://github.com/whft/spleen/pull/6) | `claude/command-registry` | Typed command registry | Tested | `/help`, `/status`, `/stop`, composer autocomplete, command palette, 16 locales |
-| 6 | [#7](https://github.com/whft/spleen/pull/7) | `claude/bot-runner` | Bot Studio & runner registry | Tested | Saved Bot profiles, restart-safe store, first Bot task receipt, server-enforced runner leases |
-| 7 | [#9](https://github.com/whft/spleen/pull/9) | `feat/bot-desktop-viewer` | Bot Desktop viewer & takeover | Tested | Depends on #7; server-enforced watch-only frame stream, frame clearing on pause/switch/stop, exclusive expiring input lease |
-| 8 | [#8](https://github.com/whft/spleen/pull/8) | `feat/model-gateway` | OpenCode Zen Model Gateway | Tested | Managed gateway runtime, `/api/model-gateway/*` routes, Settings > Routing > Gateway panel. Integration fixes clean shutdown hook in server lifecycle |
-| 9 | [#10](https://github.com/whft/spleen/pull/10) | `feat/swarm-bee-workspace` | Dynamic Swarm & pixel bees | Implemented (unwired) | Core coordinator and `PixelBeeSprite.tsx` were dead code on branch. Integration wires `/api/swarm-workspace/*` routes into `bootstrap.js` and renders `PixelBeeSprite` in UI |
-| 10 | [#11](https://github.com/whft/spleen/pull/11) | `feat/mission-control-workflows` | Mission Control & Agent Inbox | Implemented (unwired) | Core workflow engine was dead code on branch. Integration wires `/api/mission-control/*` routes into `bootstrap.js` and registers `/mission` command |
-| 11 | [#12](https://github.com/whft/spleen/pull/12) | `feat/deep-research-citations` | Deep Research & citations | Implemented (unwired) | Core session synthesizer was dead code on branch. Integration wires `/api/deep-research/*` routes into `bootstrap.js` with route integration tests |
-| -- | [#4](https://github.com/whft/spleen/pull/4) | `codex/overhaul-checkpoint` | Overhaul roadmap doc | Superseded | Checkpoints absorbed into this tracker (see ADR-001) |
-| -- | [#13](https://github.com/whft/spleen/pull/13) | `feat/abstract-brand-mark` | Duplicate brand generator | Superseded | Duplicates canonical `scripts/brand/generate.mjs` and adds gradient SVG conflicting with `docs/brand/BRAND.md` (see ADR-001) |
+| 1 | [#1](https://github.com/whft/spleen/pull/1) | `limi/knip-baseline-cleanup` | Dead-code baseline | Integrated | Merged first; `bun run dead-code` (`knip`) exits 0 with 0 findings |
+| 2 | [#2](https://github.com/whft/spleen/pull/2) | `limi/recovery-after-cleanup` | Usage recovery & Zen pricing | Integrated | Merged on #1; `$0` Zen verification and cooldown tests pass |
+| 3 | [#5](https://github.com/whft/spleen/pull/5) | `codex/recovery-settlement` | Failover settlement | Integrated | Merged on #2; post-settlement failover recording tests pass |
+| 4 | [#3](https://github.com/whft/spleen/pull/3) | `limi/pairing-after-cleanup` | Remote phone pairing QR | Integrated | Merged on #1; 52 `core-routes` + 4 `useRemoteConnect` tests pass |
+| 5 | [#6](https://github.com/whft/spleen/pull/6) | `claude/command-registry` | Typed command registry | Integrated | `/help`, `/status`, `/stop`, autocomplete, palette, 16 locales pass |
+| 6 | [#7](https://github.com/whft/spleen/pull/7) | `claude/bot-runner` | Bot Studio & runner registry | Integrated | Extracted `mobilePages.ts`, `pageOrder.ts`, `draft-starters.js`, moved `bots.new` to `search-spleen-tools.ts` so 800-line size gate passes |
+| 7 | [#9](https://github.com/whft/spleen/pull/9) | `feat/bot-desktop-viewer` | Bot Desktop viewer & takeover | Integrated | Watch-only frame stream, frame clearing on pause/switch/stop, exclusive takeover lease verified live and in 37 `bot-runner` tests |
+| 8 | [#8](https://github.com/whft/spleen/pull/8) | `feat/model-gateway` | OpenCode Zen Model Gateway | Integrated | Moved registration to `agent-platform/bootstrap.js` with `requireAuthorized`, `!res.headersSent` guard, and `stop()` shutdown hook |
+| 9 | [#10](https://github.com/whft/spleen/pull/10) | `feat/swarm-bee-workspace` | Dynamic Swarm & pixel bees | Integrated | Wired `/api/swarm-workspace/*` routes in `bootstrap.js`, rendered `PixelBeeSprite` in `TeamExecutionGraph`, added route & UI tests |
+| 10 | [#11](https://github.com/whft/spleen/pull/11) | `feat/mission-control-workflows` | Mission Control & Agent Inbox | Integrated | Added `listRuns()`, wired `/api/mission-control/*` routes in `bootstrap.js`, added route tests |
+| 11 | [#12](https://github.com/whft/spleen/pull/12) | `feat/deep-research-citations` | Deep Research & citations | Integrated | Wired `/api/deep-research/*` session routes in `bootstrap.js`, added route tests |
+| -- | [#4](https://github.com/whft/spleen/pull/4) | `codex/overhaul-checkpoint` | Overhaul roadmap doc | Superseded | Consolidated into this tracker (ADR-001) |
+| -- | [#13](https://github.com/whft/spleen/pull/13) | `feat/abstract-brand-mark` | Duplicate brand generator | Superseded | Duplicates canonical `scripts/brand/generate.mjs` and violates `docs/brand/BRAND.md` no-gradient rule (ADR-001) |
 
 ## 3. Standalone Companion & Uncommitted Work Inventory
 
 - **Standalone Model Gateway** (`C:\Users\Admin\Documents\model-gateway`):
-  - Built and compiled to `dist/model-gateway.exe` (`115.4 MB`).
-  - All 12 evals verified by conversation `7881bdfe`: Anthropic/Responses/Chat translation, live `claude -p` tool run, live `codex exec` tool run, Claude Desktop setup/undo, live Zen free-model discovery, paid-model `403` guard, `429` cooldown + post-cooldown resume, `127.0.0.1` + bearer `401` auth, byte-identical setup/undo, secret redaction, and Spleen runtime integration.
+  - Compiled executable verified on disk: `dist/model-gateway.exe` (`115,387,904` bytes).
+  - Eval 1 translation suite re-verified (`4/4` pass); full 12/12 eval suite verified by conversation `7881bdfe`.
 - **Uncommitted `main` working tree in `C:\Users\Admin\Documents\Spleen`**:
   - Created 2026-12-04 (`HANDOFF.md`, `DESIGN.md`, `IMPLEMENTATION_PLAN.md`, `obsidian-dark`/`obsidian-light` themes, `packages/web/server/lib/{hosted-platform,instructions,orchestrator,swarm}/`, `packages/ui/src/components/{icons/spleen,instructions,models,quota,swarm,workspace}/`).
-  - Left untouched so maintainer can review or branch separately without conflict with `coord/v2-integration`.
+  - Preserved untouched throughout integration (`git rev-parse --short HEAD === 29845f1`, identical working tree diff).
 
 ## 4. Known Issues and Blockers
 
-1. **Windows Authenticode code signing**: Tauri updater signing (`TAURI_SIGNING_PRIVATE_KEY`) is configured in GitHub Secrets, while Authenticode SmartScreen certificate (`TAURI_BUNDLE_SIGNING_IDENTITY`) remains an owner action.
-2. **GitHub Projects v2 CLI scope**: Local `gh` token lacks `read:project`/`project` scope. Issue #14, Milestone `v2.0.0`, labels, and this file serve as the authoritative tracker until `gh auth refresh -s project` is run if a board view is desired.
-3. **Packaged `model-gateway.exe` distribution**: `runtime.js` resolves `MODEL_GATEWAY_BIN` first, then sibling/dev paths. Bundling `model-gateway.exe` inside the NSIS installer is deferred until `model-gateway` has its own tagged release artifact or workspace package.
+1. **Windows Authenticode code signing**: Tauri updater signing (`TAURI_SIGNING_PRIVATE_KEY`) is configured in GitHub Secrets; Authenticode SmartScreen certificate (`TAURI_BUNDLE_SIGNING_IDENTITY`) remains an owner action.
+2. **GitHub Projects v2 CLI scope**: Local `gh` token lacks `read:project`/`project` scope. Issue #14, Milestone `v2.0.0`, structured labels, and this file serve as the authoritative tracker unless `gh auth refresh -s project` is run.
+3. **Packaged `model-gateway.exe` distribution**: `runtime.js` checks `MODEL_GATEWAY_BIN` first, then sibling/dev paths. Bundling `model-gateway.exe` inside the NSIS installer waits for `model-gateway` to be versioned in its own repo or workspace package.
+4. **Pre-existing Windows-only test portability**: Two untouched pre-existing test files (`settings-helpers.test.js` calling `npm` without `.cmd` and `spleen-control/service.test.js` assuming POSIX `/repo` and unprivileged symlinks) fail on Windows without Developer Mode; both pass on Linux CI.
 
-## 5. Verification Evidence Log
-
-Updated after each integration phase completes on `coord/v2-integration`.
+## 5. Verification Evidence Log (`coord/v2-integration`, 2026-12-06)
 
 | Gate | Command | Status | Evidence |
 | --- | --- | --- | --- |
-| Dead-code baseline | `bun run dead-code` | Pending | Updated after Phase 5 |
-| Type checking | `bun run type-check` | Pending | Updated after Phase 5 |
-| Linting | `bun run lint` | Pending | Updated after Phase 5 |
-| Anti-slop & size ratchet | `bun run check:changed` | Pending | Updated after Phase 5 |
-| Brand & docs gates | `bun run brand:audit`, `bun run brand:generate --check`, `bun run docs:validate` | Pending | Updated after Phase 5 |
-| Backend, UI & desktop tests | Vitest + Bun test suites | Pending | Updated after Phase 5 |
-| Native Windows build | `build:web`, `build:web-assets`, `build:sidecar`, `cargo check --locked` | Pending | Updated after Phase 5 |
-| Live loopback runtime proof | Live Express server exercising all integrated routes + clean shutdown | Pending | Updated after Phase 5 |
+| Full pre-commit gate | `bun run check:changed` | **PASS** | `type-check`: 0 errors across 4,664 files (6 projects); `lint`: 0 errors; `dead-code` (`knip`): 0 findings; `ratchet`: 0 new findings; `file size`: 0 oversized file growth |
+| Brand & docs gates | `bun run brand:audit`, `bun run brand:generate --check`, `bun run docs:validate` | **PASS** | 9,106 tracked files clean; 15 brand text outputs match; 732 docs pages and 61 sidebar links valid |
+| Backend Vitest suites | `bun run --cwd packages/web vitest run server/lib/{session-recovery,execution-coordinator,limit-failover,bot-runner,model-gateway,swarm-workspace,mission-control,deep-research}/ server/lib/opencode/core-routes.test.js` | **PASS** | 18 test files, 185/185 tests passed |
+| Desktop contract tests | `bun run --cwd packages/desktop test` | **PASS** | All desktop contract tests passed |
+| UI unit tests (isolated) | 15 test files (`SpleenLogo`, `PixelBeeSprite`, `useRemoteConnect`, `commandAutocompleteItems`, `commands/*`, `bots/*`, `i18n/*`) | **PASS** | 15/15 files passed (91/91 tests) |
+| Native Windows build | `build:web`, `build:web-assets`, `build:sidecar`, `prepare:opencode-cli`, `cargo check --locked` | **PASS** | Built `web-dist`, compiled `spleen-server.exe` (`127,385,600` bytes), staged `opencode.exe`, Rust `cargo check --locked` passed with 0 errors |
+| Live platform HTTP proof | Loopback `bootstrapAgentPlatform` with real SQLite + bearer auth | **PASS** | Verified `401` unauthenticated denial, Bot runner + Desktop viewer + pause + emergency stop, Swarm `409` worktree conflict + DAG, Mission Control + Inbox + artifacts, Deep Research citation check + report, Model Gateway status, and clean Windows SQLite shutdown after fixing `sessionImportService.close()` leak |
+| Compiled sidecar proof | Live `spleen-server.exe` on `127.0.0.1:57081` | **PASS** | `/health` 200, unauthenticated `401` on all 5 new route groups, `/auth/session` 200, authenticated `200` on all 5 route groups + `/` web HTML, graceful `/api/system/shutdown` exit code `0` |
+
+## 6. Release Readiness (`v2.0.0`)
+
+- Ready for maintainer review on the consolidated Draft PR from `coord/v2-integration` to `main`.
+- After maintainer sign-off and merge to `main`:
+  1. Run `bun run version:bump 2.0.0` (updates all 7 `package.json`, `tauri.conf.json`, `Cargo.toml`, and lockfile).
+  2. Run `bun run release:prepare` and tag `v2.0.0` to trigger `.github/workflows/release.yml` for the signed Windows NSIS installer and `latest.json`.
