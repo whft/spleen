@@ -1,6 +1,6 @@
 export type TourTrackId = 'essentials' | 'computer-use' | 'remote-access' | 'session-import';
 
-export type TourStep = {
+type TourStep = {
   id: string;
   title: string;
   description: string;
@@ -9,7 +9,7 @@ export type TourStep = {
   optional?: boolean;
 };
 
-export type TourTrack = {
+type TourTrack = {
   id: TourTrackId;
   title: string;
   subtitle: string;

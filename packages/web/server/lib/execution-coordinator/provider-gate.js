@@ -44,12 +44,6 @@ const makeScopeKey = (providerID, modelID = '', credentialID = '') => {
   return `${p}::${m}::${c}`;
 };
 
-const isZeroNumber = (value) => {
-  if (value === undefined || value === null) return true;
-  const num = Number(value);
-  return Number.isFinite(num) && num === 0;
-};
-
 const FREE_ZEN_POOL_PROVIDERS = Object.freeze(['opencode', 'opencode-zen']);
 
 export const isVerifiedZeroCostZenModel = (model, allowedProviders = FREE_ZEN_POOL_PROVIDERS) => {
@@ -60,30 +54,14 @@ export const isVerifiedZeroCostZenModel = (model, allowedProviders = FREE_ZEN_PO
   if (!isOpenCodeZenProvider(providerID, allowedProviders)) return false;
   if (model.enabled === false || model.status === 'deprecated') return false;
 
-  const cost = model.cost;
-  if (Array.isArray(cost)) {
-    if (cost.length === 0) return false;
-    return cost.every((tier) => (
-      isRecord(tier)
-      && Number.isFinite(Number(tier.input))
-      && Number(tier.input) === 0
-      && Number.isFinite(Number(tier.output))
-      && Number(tier.output) === 0
-      && isZeroNumber(tier.cacheRead)
-      && isZeroNumber(tier.cacheWrite)
-    ));
-  }
-  if (isRecord(cost)) {
-    return (
-      Number.isFinite(Number(cost.input))
-      && Number(cost.input) === 0
-      && Number.isFinite(Number(cost.output))
-      && Number(cost.output) === 0
-      && isZeroNumber(cost.cacheRead)
-      && isZeroNumber(cost.cacheWrite)
-    );
-  }
-  return false;
+  const tiers = model.cost;
+  return Array.isArray(tiers) && tiers.length > 0 && tiers.every((tier) => (
+    isRecord(tier)
+    && tier.input === 0
+    && tier.output === 0
+    && tier.cache?.read === 0
+    && tier.cache?.write === 0
+  ));
 };
 
 export const createProviderGate = ({
@@ -237,7 +215,6 @@ export const createProviderGate = ({
   };
 
   const selectFailoverModel = async ({
-    sessionID = '',
     providerID = '',
     modelID = '',
     directory = '',
@@ -291,29 +268,25 @@ export const createProviderGate = ({
     });
     if (!candidate) return null;
 
-    const cleanSession = asNonEmptyString(sessionID);
-    if (cleanSession && asNonEmptyString(providerID) && asNonEmptyString(modelID)) {
-      const existingSwitch = db.get('SELECT * FROM session_model_failovers WHERE session_id = ?', [cleanSession]);
-      const origProvider = existingSwitch ? existingSwitch.original_provider_id : providerID;
-      const origModel = existingSwitch ? existingSwitch.original_model_id : modelID;
-      db.run(
-        `INSERT INTO session_model_failovers (session_id, original_provider_id, original_model_id, active_provider_id, active_model_id, restore_after, switched_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(session_id) DO UPDATE SET
-           active_provider_id = excluded.active_provider_id,
-           active_model_id = excluded.active_model_id,
-           restore_after = excluded.restore_after,
-           switched_at = excluded.switched_at`,
-        [cleanSession, origProvider, origModel, candidate.providerID, candidate.id, restoreAfter, at],
-      );
-    }
-
     return {
       model: { providerID: candidate.providerID, id: candidate.id },
       kind: 'free-zen-pool',
       verifiedZeroCost: true,
       restoreAfter,
     };
+  };
+
+  const recordModelFailover = ({ sessionID, providerID, modelID, model, restoreAfter, at = now() }) => {
+    db.run(
+      `INSERT INTO session_model_failovers (session_id, original_provider_id, original_model_id, active_provider_id, active_model_id, restore_after, switched_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(session_id) DO UPDATE SET
+         active_provider_id = excluded.active_provider_id,
+         active_model_id = excluded.active_model_id,
+         restore_after = excluded.restore_after,
+         switched_at = excluded.switched_at`,
+      [sessionID, providerID, modelID, model.providerID, model.id, restoreAfter, at],
+    );
   };
 
   const getRestorableModel = (sessionID, at = now()) => {
@@ -367,6 +340,7 @@ export const createProviderGate = ({
     clearCooldown,
     discoverFreeZenModels,
     selectFailoverModel,
+    recordModelFailover,
     getRestorableModel,
     listCooldowns,
     listActiveFailovers,

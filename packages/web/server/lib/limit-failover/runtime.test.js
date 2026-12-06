@@ -6,6 +6,7 @@ import express from 'express';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { createProviderGate } from '../execution-coordinator/provider-gate.js';
 import { createLimitFailoverRuntime } from './runtime.js';
 import { classifyLimitFailure, DEFAULT_EXHAUSTION_MS, isLimitError, parseLimitResetAt, parseModelSetting } from './policy.js';
 
@@ -19,7 +20,7 @@ afterEach(async () => {
   await Promise.all(temporaryDirectories.splice(0).map((directory) => fs.rm(directory, { recursive: true, force: true })));
 });
 
-const createRuntime = ({ settings = { accountSwitchProviders: ['anthropic'] }, now = () => NOW } = {}) => {
+const createRuntime = ({ settings = { accountSwitchProviders: ['anthropic'] }, now = () => NOW, providerGate = null } = {}) => {
   const broadcastUiEvent = vi.fn();
   const runtime = createLimitFailoverRuntime({
     fsPromises: fs,
@@ -27,6 +28,7 @@ const createRuntime = ({ settings = { accountSwitchProviders: ['anthropic'] }, n
     instanceDir: os.tmpdir(),
     readSettings: async () => settings,
     authorizeRequest: (req) => req.headers.authorization === 'Bearer token',
+    providerGate,
     broadcastUiEvent,
     now,
   });
@@ -231,8 +233,8 @@ describe('limit failover decisions', () => {
 });
 
 describe('limit failover route', () => {
-  const createApp = () => {
-    const { runtime } = createRuntime();
+  const createApp = (options) => {
+    const { runtime } = createRuntime(options);
     const app = express();
     runtime.registerRoutes(app, express);
     return app;
@@ -257,6 +259,138 @@ describe('limit failover route', () => {
       .send(quotaReport())
       .expect(200);
     expect(response.body).toMatchObject({ action: 'activate-credential', credentialID: ACCOUNT_B.id });
+  });
+
+  const free = { input: 0, output: 0, cache: { read: 0, write: 0 } };
+  it.each([
+    { label: 'cache reads cost money', cost: [{ ...free, cache: { read: 0.1, write: 0 } }], action: 'none' },
+    { label: 'a larger context tier charges for cache writes', cost: [free, { ...free, tier: { type: 'context', size: 200_000 }, cache: { read: 0, write: 0.5 } }], action: 'none' },
+    { label: 'cache pricing is missing', cost: [{ input: 0, output: 0 }], action: 'none' },
+    { label: 'a token price is null', cost: [{ ...free, input: null }], action: 'none' },
+    { label: 'all tier prices are numeric zero', cost: [free, { ...free, tier: { type: 'context', size: 200_000 } }], action: 'switch-model' },
+  ])('only authorizes verified-free failover when $label', async ({ cost, action }) => {
+    const settings = { freeZenFailoverEnabled: true };
+    const providerGate = createProviderGate({
+      now: () => NOW,
+      readSettings: async () => settings,
+      readModelCatalog: async () => [{
+        providerID: 'opencode',
+        id: 'candidate',
+        modelID: 'candidate',
+        cost,
+      }],
+    });
+    try {
+      const response = await request(createApp({ settings, providerGate }))
+        .post('/api/spleen/limit-failover')
+        .set('authorization', 'Bearer token')
+        .send(quotaReport({
+          providerID: 'opencode',
+          modelID: 'primary',
+          error: { type: 'provider.free-limit', message: 'free usage limit reached' },
+          credentials: [],
+          activeCredentialID: undefined,
+        }))
+        .expect(200);
+      if (action === 'none') {
+        expect(response.body).toEqual({ action: 'none' });
+        expect(providerGate.listActiveFailovers()).toEqual([]);
+      } else {
+        expect(response.body).toMatchObject({ action, model: { providerID: 'opencode', id: 'candidate' } });
+      }
+    } finally {
+      providerGate.close();
+    }
+  });
+
+  it.each(['rejected', 'expired', 'stale', 'applied'])('persists only a current successful model settlement: %s', async (outcome) => {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'spleen-failover-db-'));
+    temporaryDirectories.push(directory);
+    const dbPath = path.join(directory, 'provider-gate.sqlite');
+    let at = NOW;
+    let candidate = 'first-choice';
+    const now = () => at;
+    const settings = { freeZenFailoverEnabled: true };
+    const openGate = () => createProviderGate({
+      dbPath,
+      now,
+      readSettings: async () => settings,
+      readModelCatalog: async () => [{ providerID: 'opencode', id: candidate, cost: [free] }],
+    });
+    const providerGate = openGate();
+    const { runtime, broadcastUiEvent } = createRuntime({ settings, providerGate, now });
+    const app = express();
+    runtime.registerRoutes(app, express);
+    const decide = async (action = 'switch-model') => {
+      const { body } = await request(app)
+        .post('/api/spleen/limit-failover')
+        .set('authorization', 'Bearer token')
+        .send(quotaReport({
+          providerID: 'opencode',
+          modelID: 'primary',
+          error: { type: 'provider.free-limit', message: 'free usage limit reached' },
+          credentials: [],
+          activeCredentialID: undefined,
+        }))
+        .expect(200);
+      if (action === 'none') {
+        expect(body).toEqual({ action });
+        return null;
+      }
+      expect(body).toMatchObject({ action, model: { providerID: 'opencode', id: candidate } });
+      expect(body.ticket).toEqual(expect.any(String));
+      return body.ticket;
+    };
+    const settle = async (ticket, applied, settled) => {
+      await request(app)
+        .post('/api/spleen/limit-failover/settle')
+        .set('authorization', 'Bearer token')
+        .send({ ticket, applied })
+        .expect(200, { settled });
+    };
+
+    try {
+      const first = await decide();
+      if (outcome === 'rejected') await settle(first, false, true);
+      if (outcome === 'expired') {
+        at += 60_000;
+        await settle(first, true, false);
+      }
+      if (outcome === 'stale') {
+        await decide('none');
+        at += 60_000;
+        candidate = 'latest-choice';
+        const latest = await decide();
+        await settle(latest, true, true);
+        await settle(first, true, false);
+      }
+      if (outcome === 'applied') {
+        expect(providerGate.listActiveFailovers()).toEqual([]);
+        at += 1_000;
+        await settle(first, true, true);
+      }
+      await settle(first, true, false);
+      expect(broadcastUiEvent).toHaveBeenCalledTimes(outcome === 'applied' || outcome === 'stale' ? 1 : 0);
+      expect(providerGate.getCooldown({ providerID: 'opencode', modelID: 'primary' }).blocked).toBe(true);
+    } finally {
+      providerGate.close();
+    }
+
+    const reopened = openGate();
+    try {
+      if (outcome === 'applied' || outcome === 'stale') {
+        expect(reopened.listActiveFailovers()).toEqual([expect.objectContaining({
+          sessionID: 'ses_1',
+          originalModelID: 'primary',
+          activeModelID: candidate,
+          switchedAt: at,
+        })]);
+      } else {
+        expect(reopened.listActiveFailovers()).toEqual([]);
+      }
+    } finally {
+      reopened.close();
+    }
   });
 
   it('settles a ticket only for the managed child, once', async () => {
@@ -378,6 +512,64 @@ describe('limit failover plugin', () => {
       expect(event.decision).toEqual({ retry: false });
       expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ ticket: 't2', applied: false });
     });
+  });
+
+  it('keeps only one same-session engine switch in flight even after its ticket expires', async () => {
+    let at = NOW;
+    let candidate = 'first-choice';
+    const now = () => at;
+    const settings = { freeZenFailoverEnabled: true };
+    const providerGate = createProviderGate({
+      now,
+      readSettings: async () => settings,
+      readModelCatalog: async () => [{ providerID: 'opencode', id: candidate, cost: [{ input: 0, output: 0, cache: { read: 0, write: 0 } }] }],
+    });
+    const app = express();
+    const { runtime } = createRuntime({ settings, providerGate, now });
+    runtime.registerRoutes(app, express);
+    const server = app.listen(0, '127.0.0.1');
+    try {
+      await new Promise((resolve) => server.once('listening', resolve));
+      const plugin = await loadPlugin();
+      const { ctx, hooks } = createContext();
+      const entered = Promise.withResolvers();
+      const release = Promise.withResolvers();
+      let engineModel = 'primary';
+      ctx.session.switchModel.mockImplementation(async ({ model }) => {
+        if (model.id === 'first-choice') {
+          entered.resolve();
+          await release.promise;
+        }
+        engineModel = model.id;
+      });
+      await plugin.setup(ctx);
+      const event = () => ({ ...retryEvent('provider.free-limit'), model: { providerID: 'opencode', id: engineModel } });
+      await withCallbackEnv(async () => {
+        process.env.SPLEEN_AGENT_TOOL_URL = `http://127.0.0.1:${server.address().port}`;
+        const first = hooks.retry(event());
+        try {
+          await Promise.race([entered.promise, first.then(() => { throw new Error('Switch did not reach the engine'); })]);
+          at += 60_000;
+          candidate = 'latest-choice';
+          const overlap = event();
+          await hooks.retry(overlap);
+          expect(overlap.decision).toEqual({ retry: false });
+          expect(engineModel).toBe('primary');
+          expect(ctx.session.switchModel).toHaveBeenCalledTimes(1);
+        } finally {
+          release.resolve();
+          await first;
+        }
+        expect(engineModel).toBe('first-choice');
+        expect(providerGate.listActiveFailovers()).toEqual([]);
+        await hooks.retry(event());
+        expect(engineModel).toBe('latest-choice');
+        expect(providerGate.listActiveFailovers()).toEqual([expect.objectContaining({ activeModelID: engineModel })]);
+      });
+    } finally {
+      await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+      providerGate.close();
+    }
   });
 
   it('switches the session model when told to', async () => {

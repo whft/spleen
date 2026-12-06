@@ -1060,7 +1060,7 @@ export const fetchDesktopInstalledApps = async (
   }
 };
 
-export type UcVerificationCookieResult = {
+type UcVerificationCookieResult = {
   ok: boolean;
   cookieHeader: string;
   count: number;

@@ -56,7 +56,7 @@ const toBigIntBits = (value) => {
   return 0n;
 };
 
-export const decodePermissionNames = (bits) => {
+const decodePermissionNames = (bits) => {
   const names = [];
   for (const [name, flag] of Object.entries(DISCORD_PERMISSION_FLAGS)) {
     if ((bits & flag) === flag) names.push(name);
@@ -189,7 +189,7 @@ export const READ_ONLY_DISCORD_ACTIONS = new Set([
   'discord.entitlements',
 ]);
 
-export const DESTRUCTIVE_DISCORD_ACTIONS = new Set([
+const DESTRUCTIVE_DISCORD_ACTIONS = new Set([
   'discord.deleteChannel',
   'discord.deleteRole',
   'discord.kickMember',
@@ -206,7 +206,7 @@ export const DESTRUCTIVE_DISCORD_ACTIONS = new Set([
   'discord.deleteEvent',
 ]);
 
-export const MODERATION_OR_ADMIN_ACTIONS = new Set([
+const MODERATION_OR_ADMIN_ACTIONS = new Set([
   ...DESTRUCTIVE_DISCORD_ACTIONS,
   'discord.createChannel',
   'discord.updateChannel',
@@ -229,7 +229,7 @@ export const MODERATION_OR_ADMIN_ACTIONS = new Set([
 
 const VALID_POLICY_MODES = new Set(['full', 'limited-write', 'read-only']);
 
-export const normalizeSafetyPolicy = (raw) => {
+const normalizeSafetyPolicy = (raw) => {
   const src = isRecord(raw) ? raw : {};
   const mode = asNonEmptyString(src.policyMode);
   return {

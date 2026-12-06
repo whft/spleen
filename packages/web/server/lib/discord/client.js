@@ -30,7 +30,7 @@ export class DiscordApiError extends Error {
   }
 }
 
-export const cdnAvatarUrl = (user) => {
+const cdnAvatarUrl = (user) => {
   if (!user?.id) return null;
   if (user.avatar) {
     const ext = String(user.avatar).startsWith('a_') ? 'gif' : 'png';

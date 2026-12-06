@@ -127,7 +127,7 @@ export type DiscordRole = {
   permissions: string;
 };
 
-export type DiscordStreamEvent =
+type DiscordStreamEvent =
   | { type: 'stream:ready'; data: { connected: boolean } }
   | { type: 'gateway:ready'; data: { user: DiscordUser | null } }
   | { type: 'gateway:resumed'; data: Record<string, unknown> }

@@ -1,6 +1,6 @@
 import { asNonEmptyString, isRecord } from '../shared/guards.js';
 
-export const DEFAULT_LANE_LIMITS = Object.freeze({
+const DEFAULT_LANE_LIMITS = Object.freeze({
   interactive: 8,
   recovery: 4,
   team: 6,
