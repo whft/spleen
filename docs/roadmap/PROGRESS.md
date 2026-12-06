@@ -158,6 +158,14 @@ epo` path test), all Windows environment failures outside this change; `bun run 
 - Proof in the isolated dev instance (real OpenCode CLI, throwaway project folder): the first run showed "differs: Model" because the server reports reasoning level `default` where the profile has none. That is the same level, so the comparison now treats them as equal, with a test. The second run showed "The server reports the same Bot, project and model."
 - Not verified: a model reply. The sidecar in this sandbox cannot reach `models.opencode.ai` (ECONNREFUSED in its log), so the session stays on retry. The run path and receipt are proven; a completed answer is not. Light theme and the native Tauri build are still unverified.
 
+### Bot Studio: native Windows build proof (2026-12-06)
+
+- Built the debug, unsigned Tauri host from this branch: `bun run build:web`, `bun run --cwd packages/desktop build` (web assets, `spleen-server.exe` sidecar, pinned OpenCode CLI 2.4.4), then `tauri:build -- --debug --no-bundle` with a proof config that only sets `identifier` to `dev.spleen.desktop.proof` and turns updater artifacts off. Rust 1.98.1 MSVC finished in 1m 25s, `target/debug/spleen.exe`, exit 0.
+- Isolation: the host takes its data folders from `APPDATA` and `LOCALAPPDATA` and the engine's home from `USERPROFILE`, so the proof ran with those, `HOME` and the `XDG_*` folders pointed at a scratch directory. The proof identifier keeps its single-instance lock apart from an installed Spleen. `tauri-plugin-log` needs `%USERPROFILE%\AppData\Local` to exist, so that folder was created under the scratch home.
+- Proof in the native window (driven through its accessibility tree): Settings > Bots > New Bot, named "Tauri proof", picked the moth and the blue palette and `opencode/big-pickle`, saved. The scratch `settings.json` held that one profile at revision 1. Quit the host (the sidecar exited with it), launched it again on the same scratch data, and the roster showed "Tauri proof, opencode/big-pickle, Ready" on a new sidecar port. The installed Spleen kept running untouched.
+- Environment notes: run `prepare-opencode-cli.mjs` from PowerShell or cmd. Under Git Bash the script's `tar` is GNU tar, which reads `C:\...` as a remote host and fails; Windows `tar.exe` works. `packages/desktop/src-tauri/permissions/` is generated output, untracked, and was not staged.
+- Not verified: the NSIS installer, a signed build, a clean machine, and a Bot task run inside the native window (the sidecar in this sandbox cannot reach `models.opencode.ai`).
+
 ## In progress
 
 - Tauri Windows browser-automation provider (`browser-control/provider.js`) for full `spleen_web` agent DOM/screenshot parity without Electron's `<webview>`.
