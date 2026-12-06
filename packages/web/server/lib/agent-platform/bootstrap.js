@@ -84,6 +84,7 @@ export const bootstrapAgentPlatform = (app, {
     try { memfsStore.close(); } catch {}
     try { computerUseStore.close(); } catch {}
     try { botRunnerStore.close(); } catch {}
+    try { sessionImportService.close(); } catch {}
     try { void modelGatewayRuntime.stop(); } catch {}
   };
 

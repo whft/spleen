@@ -40,9 +40,10 @@ jobs:
             server/lib/deep-research/ \
             server/lib/opencode/core-routes.test.js
           bun run --cwd packages/desktop test
-      - name: UI unit tests
+      - name: UI unit tests (isolated per file)
+        shell: bash
         run: |
-          bun test \
+          for test_file in \
             packages/ui/src/components/ui/SpleenLogo.test.tsx \
             packages/ui/src/components/swarm/PixelBeeSprite.test.tsx \
             packages/ui/src/hooks/useRemoteConnect.test.tsx \
@@ -57,7 +58,9 @@ jobs:
             packages/ui/src/lib/bots/startTask.test.ts \
             packages/ui/src/lib/bots/task.test.ts \
             packages/ui/src/stores/useBotsStore.test.ts \
-            packages/ui/src/components/bots/BotSprite.test.tsx
+            packages/ui/src/components/bots/BotSprite.test.tsx; do
+            bun test "$test_file"
+          done
 
   desktop:
     runs-on: windows-latest
