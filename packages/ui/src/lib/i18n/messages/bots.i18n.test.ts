@@ -16,6 +16,11 @@ const SAME_AS_ENGLISH = new Set([
   'bots.model.title',
   'bots.model.label',
   'bots.model.reasoning',
+  'bots.task.project',
+  'bots.receipt.bot',
+  'bots.receipt.project',
+  'bots.receipt.model',
+  'bots.receipt.session',
 ]);
 
 describe('Bot Studio translations', () => {
@@ -30,7 +35,7 @@ describe('Bot Studio translations', () => {
         if (locale !== 'en' && !SAME_AS_ENGLISH.has(key)) {
           expect(`${locale} ${key}: ${text}`).not.toBe(`${locale} ${key}: ${englishText}`);
         }
-        for (const placeholder of englishText.match(/\{(?:name|number|count|max|model|variant)\}/g) ?? []) {
+        for (const placeholder of englishText.match(/\{(?:name|number|count|max|model|variant|revision|fields)\}/g) ?? []) {
           expect(`${locale} ${key}: ${text}`).toContain(placeholder);
         }
       }

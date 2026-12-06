@@ -2,6 +2,7 @@ import React from 'react';
 
 import { BotPreview } from '@/components/bots/BotPreview';
 import { BotSprite } from '@/components/bots/BotSprite';
+import { BotTask } from '@/components/bots/BotTask';
 import { useBotModelStatus } from '@/components/bots/useBotModelStatus';
 import { ModelSelector } from '@/components/sections/agents/ModelSelector';
 import { SettingsBackButton } from '@/components/sections/shared/SettingsCards';
@@ -240,6 +241,8 @@ export const BotEditor: React.FC<BotEditorProps> = ({ initial, onClose }) => {
               ) : null}
             </div>
           </SettingsSection>
+
+          <BotTask profile={stored} dirty={dirty} />
         </div>
 
         <aside className="min-w-0 @3xl:sticky @3xl:top-4 @3xl:self-start" aria-label={t('bots.preview.label')}>
