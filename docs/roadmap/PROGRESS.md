@@ -166,6 +166,13 @@ epo` path test), all Windows environment failures outside this change; `bun run 
 - Environment notes: run `prepare-opencode-cli.mjs` from PowerShell or cmd. Under Git Bash the script's `tar` is GNU tar, which reads `C:\...` as a remote host and fails; Windows `tar.exe` works. `packages/desktop/src-tauri/permissions/` is generated output, untracked, and was not staged.
 - Not verified: the NSIS installer, a signed build, a clean machine, and a Bot task run inside the native window (the sidecar in this sandbox cannot reach `models.opencode.ai`).
 
+### Bot runner registry (2026-12-06)
+
+- New server module `lib/bot-runner/` with routes under `/api/bot-runner/*`, mounted from `agent-platform/bootstrap.js` and persisted in `bot-runner.sqlite3`. It decides whether a Bot may use a registered runner; it does not run anything yet. No screen is captured or driven.
+- Enforced on the server: a runner counts as online only for 30 seconds after an authenticated heartbeat, and an offline runner is refused with no fallback to this desktop. A runner belongs to one Bot. A lease is for one project folder inside the runner's allowed list, compared as whole folders after normalizing slash style and drive-letter case, and relative, `..`, UNC, drive-root and special-segment paths are refused. One lease per runner, renewed, verified and released only by the holder (lease secret plus session id). An action in another project is refused even when the runner allows both. Narrowing a runner's projects revokes a lease that no longer fits. Emergency stop revokes every lease, blocks new ones until resume, and survives a restart. No agent action reaches the module.
+- Checks run: 34 tests in `service.test.js` and `routes.test.js`, including cross-project, name-prefix, traversal, wrong-holder, expired, offline, stopped and auth-guard denials. Each of three deliberate breaks (no owner check, no folder-boundary check, no session check) failed two tests and the restored files passed 34 of 34. `bun run type-check:web` clean, `node --check` on the new and changed files, `agent-platform` and `computer-use` tests pass.
+- Not done: a real isolated desktop runner, the watch-only viewer, frame delivery, takeover and return of control, a UI to register and pick a runner, and tying `startBotTask` to a lease. Path checks are lexical, so the runner must resolve symlinks itself. `spleen-control` tests fail on Windows path and symlink expectations (`/repo` versus `epo`, symlink EPERM), which is existing environment behavior unrelated to this module.
+
 ## In progress
 
 - Tauri Windows browser-automation provider (`browser-control/provider.js`) for full `spleen_web` agent DOM/screenshot parity without Electron's `<webview>`.
