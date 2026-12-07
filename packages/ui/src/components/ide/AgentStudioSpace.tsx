@@ -1,6 +1,6 @@
 import React from 'react';
 import { Input } from '@/components/ui/input';
-import { Icon } from '@/components/icon/Icon';
+import { IdeIcon } from './IdeIcon';
 import { SpleenIntelligenceLogo } from '@/components/ui/SpleenIntelligenceLogo';
 import {
   cancelActiveSwarm,
@@ -72,7 +72,7 @@ export const AgentStudioSpace: React.FC = () => {
               const found = swarms.find((s) => s.swarmId === e.target.value) ?? null;
               setState({ activeSwarmId: found?.swarmId ?? null, activeSwarm: found });
             }}
-            className="max-w-[220px] truncate rounded-md border border-border bg-[var(--surface-elevated)] px-2 py-1 typography-ui-label text-foreground"
+            className="h-7 max-w-[220px] truncate rounded-lg border border-border bg-[var(--surface-elevated)] px-2.5 typography-ui-label text-foreground"
           >
             {swarms.length === 0 ? <option value="">No swarms</option> : null}
             {swarms.map((s) => (
@@ -93,13 +93,13 @@ export const AgentStudioSpace: React.FC = () => {
                 }
               }}
               placeholder="/swarm <task> — split into workers…"
-              className="h-7 bg-[var(--surface-elevated)] typography-ui-label"
+              className="h-7 rounded-lg bg-[var(--surface-elevated)] typography-ui-label"
             />
             <button
               type="button"
               disabled={!newTask.trim() || launching}
               onClick={() => void handleLaunchSwarm()}
-              className="rounded-md bg-[#2f81f7] px-2.5 py-1 typography-micro font-medium text-white hover:bg-[#58a6ff] disabled:opacity-40"
+              className="h-7 rounded-lg bg-primary px-3 typography-micro font-medium text-primary-foreground hover:opacity-90 disabled:opacity-40"
             >
               Launch
             </button>
@@ -194,18 +194,18 @@ export const AgentStudioSpace: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => void transitionSwarmMember(activeSwarm.swarmId, selectedMember.memberId, 'active')}
-                      className="inline-flex items-center gap-1 rounded-md border border-border bg-[var(--surface-background)] px-2 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
                     >
-                      <Icon name="play" className="size-3" />
+                      <IdeIcon name="play" size={12} />
                       <span>Resume</span>
                     </button>
                   ) : (
                     <button
                       type="button"
                       onClick={() => void transitionSwarmMember(activeSwarm.swarmId, selectedMember.memberId, 'paused')}
-                      className="inline-flex items-center gap-1 rounded-md border border-border bg-[var(--surface-background)] px-2 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
                     >
-                      <Icon name="pause" className="size-3" />
+                      <IdeIcon name="stop" size={12} />
                       <span>Pause</span>
                     </button>
                   )}

@@ -211,7 +211,7 @@ export const ModelProviderBrowser: React.FC = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search models, providers, or capabilities…"
-              className="h-8 rounded-xl bg-[var(--surface-elevated)] ps-8 typography-ui-label"
+              className="h-8 rounded-lg bg-[var(--surface-elevated)] ps-8 typography-ui-label"
             />
           </div>
           <div className="flex flex-wrap items-center gap-1">
@@ -231,7 +231,7 @@ export const ModelProviderBrowser: React.FC = () => {
                 type="button"
                 onClick={() => setFilter(id)}
                 className={cn(
-                  'rounded-xl px-2.5 py-1 typography-micro font-medium transition-colors',
+                  'rounded-lg px-2.5 py-1 typography-micro font-medium transition-colors',
                   filter === id
                     ? 'bg-[var(--interactive-selection)] text-foreground'
                     : 'text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground',
@@ -303,7 +303,7 @@ export const ModelProviderBrowser: React.FC = () => {
                   {filteredLocalModels.length}
                 </span>
               </div>
-              <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-[var(--surface-background)]">
+              <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-[var(--surface-background)]">
                 {filteredLocalModels.slice(0, 30).map((model) => {
                   const isSelected = selectedModelId === model.id;
                   const providerLabel = resolveProviderKey(model.developerId, model.displayName, KNOWN_PROVIDER_KEYS);
@@ -347,7 +347,7 @@ export const ModelProviderBrowser: React.FC = () => {
                   <h3 className="typography-micro font-medium text-muted-foreground">{section.label}</h3>
                   <span className="tabular-nums typography-micro text-muted-foreground">{items.length}</span>
                 </div>
-                <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-[var(--surface-background)]">
+                <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-[var(--surface-background)]">
                   {items.map((model) => {
                     const isSelected = selectedModelId === model.id;
                     const isFree = model.pricing.verifiedFree || model.access.tier === 'free';
@@ -436,7 +436,7 @@ export const ModelProviderBrowser: React.FC = () => {
             onClick={openIntegrations}
             className="typography-micro font-medium text-primary hover:underline"
           >
-            Open Providers →
+            Configure providers
           </button>
         </div>
       </DialogContent>

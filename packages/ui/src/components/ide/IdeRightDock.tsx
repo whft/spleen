@@ -59,7 +59,7 @@ export const IdeRightDock: React.FC = () => {
             aria-pressed={selected}
             onClick={() => handleDockClick(entry.id)}
             className={cn(
-              'flex size-8 items-center justify-center rounded-xl transition-colors',
+              'flex size-7 items-center justify-center rounded-lg transition-colors',
               selected
                 ? 'bg-[var(--interactive-selection)] text-foreground ring-1 ring-border'
                 : 'text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground',
@@ -81,7 +81,7 @@ export const IdeRightDock: React.FC = () => {
     <aside
       aria-label="Workspace Tools and Readers Dock"
       data-testid="ide-right-dock"
-      className="flex w-11 shrink-0 flex-col items-center gap-1.5 border-s border-border bg-[var(--surface-muted)] py-2.5"
+      className="flex w-10 shrink-0 flex-col items-center gap-1.5 border-s border-border bg-[var(--surface-muted)] py-2.5"
     >
       {CORE_DOCK_ENTRIES.map(renderDockButton)}
       {visibleReaders.length > 0 ? <div className="my-1 h-px w-5 bg-border" /> : null}

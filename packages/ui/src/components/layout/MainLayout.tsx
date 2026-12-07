@@ -134,6 +134,8 @@ export const MainLayout: React.FC = () => {
     React.useEffect(() => subscribeRuntimeEndpointChanged(() => useUIStore.getState().setOpenGuestPage(null)), []);
     React.useEffect(() => followZonePlacementOfOtherWindows(), []);
     const isIdeSpaceOverlayOpen = useIdeStore((state) => state.activeSpace !== 'conversations');
+    const workspacePaneOpen = useIdeStore((state) => state.workspacePaneOpen);
+    const showLegacyContextPanels = !isIdeSpaceOverlayOpen && !workspacePaneOpen;
     const showLegacyRightRail = useIdeStore((state) => state.showLegacyRightRail);
     const isSurfacePageOpen = isIdeSpaceOverlayOpen || isScheduledTasksPageOpen || isArchivePageOpen || isIntegrationsCatalogOpen || isUsageStatsPageOpen || isSourceBoardOpen || isOverviewOpen || Boolean(worktreesPageProjectId) || isSpacesPageOpen || isRunOverviewOpen || Boolean(guestPage);
     const mainRef = React.useRef<HTMLElement | null>(null);
@@ -200,12 +202,12 @@ export const MainLayout: React.FC = () => {
                 <TitlebarLeftControls />
                 <div className="flex flex-1 overflow-hidden bg-[var(--surface-muted)]" data-page-scroll-lock="true">
                     <LeftSidebar isMobile={isMobile} />
-                    <div className="oc-app-content-panel relative flex flex-1 min-w-0 flex-col overflow-hidden bg-background md:my-1.5 md:me-1.5 md:rounded-2xl md:border md:border-border/80" data-page-scroll-lock="true">
+                    <div className="oc-app-content-panel relative flex flex-1 min-w-0 flex-col overflow-hidden bg-[var(--surface-muted)]" data-page-scroll-lock="true">
                         <Header />
-                        <div className="relative flex flex-1 min-h-0 overflow-hidden bg-background" data-page-scroll-lock="true">
+                        <div className="relative flex flex-1 min-h-0 overflow-hidden bg-background md:rounded-ss-2xl md:border-t md:border-s md:border-border/80" data-page-scroll-lock="true">
                             <div className="relative flex flex-1 min-w-0 flex-col overflow-hidden bg-background" data-page-scroll-lock="true">
                                 <div className="relative flex flex-1 min-h-0 overflow-hidden" data-page-scroll-lock="true" data-workspace-row="true">
-                                    <ContextPanel zone="left" />
+                                    {showLegacyContextPanels ? <ContextPanel zone="left" /> : null}
                                     <div className="relative flex flex-1 min-h-0 min-w-0 overflow-hidden" data-page-scroll-lock="true" data-chat-area="true">
                                         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" data-workspace-chat="true">
                                         <main ref={mainRef} className="min-h-0 flex-1 overflow-hidden bg-background relative" data-page-scroll-lock="true">
@@ -231,18 +233,22 @@ export const MainLayout: React.FC = () => {
                                             </div>}
                                             <IdeSpaceRouter />
                                         </main>
-                                        <ContextPanel zone="bottom" />
+                                        {showLegacyContextPanels ? <ContextPanel zone="bottom" /> : null}
                                         </div>
                                         <IdeWorkspacePane />
-                                        <ContextPanel zone="right" />
-                                        <ContextSurfacePanes />
+                                        {showLegacyContextPanels ? (
+                                            <>
+                                                <ContextPanel zone="right" />
+                                                <ContextSurfacePanes />
+                                            </>
+                                        ) : null}
                                         {!isMobile ? <IdeRightDock /> : null}
                                         <ZoneDropOverlay />
                                         <ZoneFitArbiter />
                                     </div>
                                 </div>
                             </div>
-                            {showLegacyRightRail ? (
+                            {showLegacyRightRail && showLegacyContextPanels ? (
                                 <div data-page-scroll-lock="true">
                                     <ErrorBoundary><ContextPanelRail /></ErrorBoundary>
                                 </div>

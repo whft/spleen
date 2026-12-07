@@ -129,7 +129,7 @@ export const IntegrationsSpace: React.FC = () => {
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                'rounded-xl px-3 py-1.5 typography-micro font-medium transition-colors',
+                'rounded-lg px-2.5 py-1.5 typography-micro font-medium transition-colors',
                 activeTab === tab.id
                   ? 'bg-[var(--interactive-selection)] text-foreground'
                   : 'text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground',
@@ -144,7 +144,7 @@ export const IntegrationsSpace: React.FC = () => {
           <button
             type="button"
             onClick={() => setModelBrowserOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-[var(--surface-elevated)] px-3 py-1.5 typography-micro font-medium text-foreground hover:bg-[var(--surface-subtle)]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-[var(--surface-elevated)] px-2.5 py-1.5 typography-micro font-medium text-foreground hover:bg-[var(--surface-subtle)]"
           >
             <IdeIcon name="models" size={14} />
             <span>Models</span>
@@ -152,7 +152,7 @@ export const IntegrationsSpace: React.FC = () => {
           <button
             type="button"
             onClick={() => setQuotaDrawerOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-[var(--surface-elevated)] px-3 py-1.5 typography-micro font-medium text-foreground hover:bg-[var(--surface-subtle)] tabular-nums"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-[var(--surface-elevated)] px-2.5 py-1.5 typography-micro font-medium text-foreground hover:bg-[var(--surface-subtle)] tabular-nums"
           >
             <IdeIcon name="quota" size={14} />
             <span>{hourLedger ? `${hourLedger.dailyRemainingHours.toFixed(1)}h Quota` : 'Quota'}</span>
@@ -170,7 +170,7 @@ export const IntegrationsSpace: React.FC = () => {
                   value={pluginQuery}
                   onChange={(e) => setPluginQuery(e.target.value)}
                   placeholder="Search plugins, @mentions, or capabilities…"
-                  className="h-9 rounded-xl bg-[var(--surface-elevated)] ps-9 typography-ui-label"
+                  className="h-9 rounded-lg bg-[var(--surface-elevated)] ps-9 typography-ui-label"
                 />
               </div>
               <div className="flex flex-wrap items-center gap-1">
@@ -180,7 +180,7 @@ export const IntegrationsSpace: React.FC = () => {
                     type="button"
                     onClick={() => setCategory(item)}
                     className={cn(
-                      'rounded-xl px-2.5 py-1 typography-micro font-medium transition-colors',
+                      'rounded-lg px-2.5 py-1 typography-micro font-medium transition-colors',
                       category === item
                         ? 'bg-[var(--interactive-selection)] text-foreground'
                         : 'text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground',
@@ -200,14 +200,14 @@ export const IntegrationsSpace: React.FC = () => {
                     key={plugin.id}
                     data-testid={`plugin-card-${plugin.id}`}
                     className={cn(
-                      'flex flex-col justify-between gap-4 rounded-2xl border border-border bg-[var(--surface-elevated)] p-4 transition-colors hover:border-[var(--interactive-border-hover)]',
+                      'spleen-surface-card flex flex-col justify-between gap-4 rounded-xl border border-border bg-[var(--surface-elevated)] p-4 transition-colors hover:border-[var(--interactive-border-hover)]',
                       !enabled && 'opacity-70',
                     )}
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-[var(--surface-background)] text-foreground">
+                          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-[var(--surface-background)] text-foreground">
                             {plugin.id === 'swarm' ? (
                               <SpleenIntelligenceLogo size={20} variant="auto" active={enabled} state={enabled ? 'active' : 'idle'} />
                             ) : (
@@ -219,7 +219,7 @@ export const IntegrationsSpace: React.FC = () => {
                               <h3 className="typography-ui-label font-semibold text-foreground truncate">
                                 {plugin.displayName}
                               </h3>
-                              <span className="rounded-lg bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] text-primary">
+                              <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] text-primary">
                                 @{plugin.mention}
                               </span>
                             </div>
@@ -251,13 +251,13 @@ export const IntegrationsSpace: React.FC = () => {
                       </p>
 
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-lg border border-border bg-[var(--surface-background)] px-2 py-0.5 typography-micro text-muted-foreground">
+                        <span className="rounded-md border border-border bg-[var(--surface-background)] px-2 py-0.5 typography-micro text-muted-foreground">
                           {plugin.category}
                         </span>
                         {plugin.capabilities.map((cap) => (
                           <span
                             key={cap}
-                            className="rounded-lg bg-[var(--surface-subtle)] px-2 py-0.5 typography-micro text-foreground/85"
+                            className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 typography-micro text-foreground/85"
                           >
                             {cap}
                           </span>
@@ -270,15 +270,15 @@ export const IntegrationsSpace: React.FC = () => {
                         type="button"
                         disabled={!enabled}
                         onClick={() => tryPluginPrompt(plugin)}
-                        className="min-w-0 flex-1 truncate rounded-xl border border-border bg-[var(--surface-background)] px-2.5 py-1.5 text-start typography-micro text-muted-foreground hover:border-[var(--interactive-border-hover)] hover:text-foreground disabled:opacity-40"
+                        className="rounded-lg border border-border bg-[var(--surface-background)] px-3 py-1.5 typography-micro font-medium text-foreground transition-colors hover:border-[var(--interactive-border-hover)] hover:bg-[var(--surface-subtle)] disabled:opacity-40"
                       >
-                        Try: &ldquo;{plugin.defaultPrompt}&rdquo;
+                        Insert @{plugin.mention}
                       </button>
                       <button
                         type="button"
                         disabled={!enabled}
                         onClick={() => openPluginTarget(plugin)}
-                        className="shrink-0 rounded-xl bg-primary px-3 py-1.5 typography-micro font-medium text-primary-foreground hover:opacity-90 disabled:opacity-40"
+                        className="shrink-0 rounded-lg bg-primary px-3 py-1.5 typography-micro font-medium text-primary-foreground hover:opacity-90 disabled:opacity-40"
                       >
                         Open
                       </button>
@@ -292,19 +292,23 @@ export const IntegrationsSpace: React.FC = () => {
 
         {activeTab === 'providers' ? (
           <div className="mx-auto max-w-5xl space-y-6 p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-[var(--surface-elevated)] p-4">
-              <div className="space-y-0.5">
+            <div className="spleen-surface-card flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-[var(--surface-elevated)] p-4">
+              <div className="space-y-1">
                 <h2 className="typography-ui-label font-semibold text-foreground">Zero-Spend Guard &amp; Model Gateway</h2>
-                <p className="typography-micro text-muted-foreground">
-                  Gateway: {gateway?.running ? `Running on port ${gateway.port ?? 'active'}` : 'Stopped'} · Keep strict $0 protection enabled or configure custom endpoints below.
-                </p>
+                <div className="flex flex-wrap items-center gap-2 typography-micro text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--surface-background)] px-2 py-0.5 text-foreground">
+                    <span className={cn('size-1.5 rounded-full', gateway?.running ? 'bg-[var(--status-success)]' : 'bg-muted-foreground')} />
+                    <span>{gateway?.running ? `Gateway running on port ${gateway.port ?? 'active'}` : 'Gateway stopped'}</span>
+                  </span>
+                  <span>Keep strict $0 protection enabled or configure custom endpoints below.</span>
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => void updateHostedRouting({ strictZeroSpend: !strictZeroSpend })}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 typography-micro font-medium transition-colors',
+                    'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 typography-micro font-medium transition-colors',
                     strictZeroSpend
                       ? 'border-[var(--status-success-border)] bg-[var(--status-success-background)] text-[var(--status-success)]'
                       : 'border-border bg-[var(--surface-background)] text-muted-foreground hover:text-foreground',
@@ -317,7 +321,7 @@ export const IntegrationsSpace: React.FC = () => {
                   type="button"
                   disabled={busy}
                   onClick={() => void toggleGateway()}
-                  className="rounded-xl border border-border bg-[var(--surface-background)] px-3 py-1.5 typography-micro font-medium text-foreground hover:bg-[var(--surface-subtle)] disabled:opacity-40"
+                  className="rounded-lg border border-border bg-[var(--surface-background)] px-3 py-1.5 typography-micro font-medium text-foreground hover:bg-[var(--surface-subtle)] disabled:opacity-40"
                 >
                   {gateway?.running ? 'Stop Gateway' : 'Start Gateway'}
                 </button>

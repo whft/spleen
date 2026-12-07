@@ -15,6 +15,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 import { useUIStore } from '@/stores/useUIStore';
+import { useIdeStore } from '@/stores/useIdeStore';
+import { HeaderHistoryNav, HeaderRightActions, HeaderSpaceLabel } from './HeaderNavigationControls';
 import { useSessionUIStore } from '@/sync/session-ui-store';
 import { useSessionWorktreeStore } from '@/sync/session-worktree-store';
 import { formatSessionWorktreeBadge } from '@/sync/session-worktree-contract';
@@ -58,7 +60,7 @@ import { useLayoutAnimationMs } from '@/hooks/useLayoutAnimationMs';
 import { LAYOUT_ANIMATION_EASING } from '@/lib/layoutAnimation';
 import { findWorktreeHoldingDirectory } from '@/lib/worktrees/worktreePaths';
 
-const DESKTOP_HEADER_ICON_BUTTON_CLASS = 'app-region-no-drag inline-flex h-6 w-6 items-center justify-center gap-2 rounded-md typography-ui-label font-medium text-muted-foreground hover:text-foreground data-[popup-open]:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 transition-colors';
+const DESKTOP_HEADER_ICON_BUTTON_CLASS = 'app-region-no-drag inline-flex h-7 w-7 items-center justify-center gap-2 rounded-lg typography-ui-label font-medium text-muted-foreground hover:bg-interactive-hover hover:text-foreground data-[popup-open]:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-35 transition-colors';
 
 
 const normalize = (value: string): string => {
@@ -80,6 +82,7 @@ export const Header: React.FC = () => {
   streamPerfCount('ui.header.render');
   const { t, direction } = useI18n();
   const isSidebarOpen = useUIStore((state) => state.isSidebarOpen);
+  const activeSpace = useIdeStore((state) => state.activeSpace);
   const layoutAnimationMs = useLayoutAnimationMs();
   const sessionTabsEnabled = useUIStore((state) => state.sessionTabsEnabled);
 
@@ -625,7 +628,7 @@ export const Header: React.FC = () => {
   }, [isDesktopApp, isDesktopWindowFullscreen, isMacPlatform, macosMajorVersion]);
 
   const headerChromeStyle = React.useMemo<React.CSSProperties>(() => {
-    const remFloor = isDesktopApp && isMacPlatform ? '2.75rem' : '3rem';
+    const remFloor = '2.75rem';
     const height = `max(${remFloor}, ${titlebarMinHeight}, var(--oc-wco-titlebar-height, 0px))`;
 
     const sizesItsOwnHeader = (isDesktopApp && !usesFramelessChrome) || isVSCode;
@@ -639,7 +642,7 @@ export const Header: React.FC = () => {
       style.paddingInlineEnd = titlebarEndInset;
     }
     return style;
-  }, [endEdgeOwnedByInWindowControls, isDesktopApp, isMacPlatform, isRtl, isVSCode, titlebarEndInset, titlebarMinHeight, usesFramelessChrome]);
+  }, [endEdgeOwnedByInWindowControls, isDesktopApp, isRtl, isVSCode, titlebarEndInset, titlebarMinHeight, usesFramelessChrome]);
 
   const publishedHeaderHeightRef = React.useRef<number | null>(null);
   const publishHeaderHeight = React.useCallback((height: number | undefined) => {
@@ -763,7 +766,7 @@ export const Header: React.FC = () => {
     <div
       onMouseDown={handleDragStart}
       className={cn(
-        'app-region-drag oc-studio-titlebar relative flex h-12 select-none items-center',
+        'app-region-drag relative flex h-11 select-none items-center',
         endEdgeOwnedByInWindowControls ? 'pe-0' : 'pe-2.5',
         macosHeaderSizeClass
       )}
@@ -783,6 +786,7 @@ export const Header: React.FC = () => {
         style={{ width: headerControlsSpacerWidth, transitionDuration: `${layoutAnimationMs}ms`, transitionTimingFunction: LAYOUT_ANIMATION_EASING }}
       />
       <div className="flex min-w-0 flex-1 items-center">
+        <HeaderHistoryNav buttonClassName={DESKTOP_HEADER_ICON_BUTTON_CLASS} />
         {activeSurfaceHeader ? (
           <>
           <Tooltip>
@@ -800,7 +804,7 @@ export const Header: React.FC = () => {
             <TooltipContent side="bottom">{t('header.mainSurface.backToChat')}</TooltipContent>
           </Tooltip>
           <div className="me-3 flex min-w-0 flex-col items-start px-1 py-0.5 -my-0.5 text-start">
-            <span className="truncate typography-ui-label text-[0.875rem] font-normal leading-tight text-foreground max-w-full">
+            <span className="truncate typography-ui-label text-[0.8125rem] font-medium leading-tight text-foreground max-w-full">
               {activeSurfaceHeader.title}
             </span>
             {activeSurfaceHeader.subtitle ? (
@@ -810,6 +814,8 @@ export const Header: React.FC = () => {
             ) : null}
           </div>
           </>
+        ) : activeSpace !== 'conversations' ? (
+          <HeaderSpaceLabel />
         ) : (isVSCode || !sessionTabsEnabled) ? (
           <div className="app-region-no-drag me-3 flex min-w-0 max-w-full items-center gap-0.5 py-0.5 -my-0.5 text-start">
             {isCurrentSessionAiRenaming ? <Icon name="loader-4" className="me-1 size-3 shrink-0 animate-spin text-primary" aria-label={t('sessions.aiRename.generating')} /> : null}
@@ -995,60 +1001,43 @@ export const Header: React.FC = () => {
           </div>
         )}
 
-        {activeSurfaceHeader || isVSCode || !sessionTabsEnabled ? <div className="flex-1" /> : null}
+        {activeSurfaceHeader || activeSpace !== 'conversations' || isVSCode || !sessionTabsEnabled ? <div className="flex-1" /> : null}
 
-        <div className="flex shrink-0 items-center gap-2">
-          {!isVSCode && !activeSurfaceHeader ? (
-            <>
-              <HeaderContextUsage buttonClassName={DESKTOP_HEADER_ICON_BUTTON_CLASS} />
-              <HeaderProjectControls buttonClassName={DESKTOP_HEADER_ICON_BUTTON_CLASS} />
-            </>
-          ) : null}
-          {showMiniChatHeaderAction ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={isNewSessionDraftOpen ? t('header.actions.newMiniChatAria') : t('header.actions.openSessionMiniChatAria')}
-                  onClick={handleOpenCurrentMiniChat}
-                  className={DESKTOP_HEADER_ICON_BUTTON_CLASS}
-                >
-                  <Icon name="picture-in-picture-2" className="h-4 w-4" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                <TooltipLabelWithShortcut label={isNewSessionDraftOpen ? t('header.actions.newMiniChat') : t('header.actions.openSessionMiniChat')} shortcut={isNewSessionDraftOpen ? formatShortcutForDisplay(getEffectiveShortcutCombo('new_mini_chat', shortcutOverrides), '') : undefined} />
-              </TooltipContent>
-            </Tooltip>
-          ) : null}
-          {!isVSCode ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  data-work-status-toggle="true"
-                  aria-pressed={workStatusToggleActive}
-                  aria-label={t('header.workStatusPanel.toggleAria')}
-                  onClick={handleWorkStatusToggle}
-                  className={cn(
-                    DESKTOP_HEADER_ICON_BUTTON_CLASS,
-                    workStatusToggleActive && 'oc-selected text-interactive-selection-foreground hover:text-interactive-selection-foreground',
-                  )}
-                >
-                  <Icon name="panel-card" className="h-4 w-4" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                {workStatusPanelEnabled && !workStatusPanelFits
-                  ? (workStatusOverlayOpen
-                    ? t('header.workStatusPanel.hide')
-                    : t('header.workStatusPanel.showOverlay'))
-                  : workStatusPanelEnabled
-                    ? t('header.workStatusPanel.hide')
-                    : t('header.workStatusPanel.show')}
-              </TooltipContent>
-            </Tooltip>
-          ) : null}
+        <div className="flex shrink-0 items-center gap-1.5">
+          <HeaderRightActions
+            isVSCode={isVSCode}
+            hasSurfaceHeader={Boolean(activeSurfaceHeader)}
+            showMiniChat={showMiniChatHeaderAction}
+            isNewSessionDraftOpen={isNewSessionDraftOpen}
+            onOpenMiniChat={handleOpenCurrentMiniChat}
+            newMiniChatLabel={t('header.actions.newMiniChat')}
+            openMiniChatLabel={t('header.actions.openSessionMiniChat')}
+            newMiniChatAria={t('header.actions.newMiniChatAria')}
+            openMiniChatAria={t('header.actions.openSessionMiniChatAria')}
+            newMiniChatShortcut={formatShortcutForDisplay(getEffectiveShortcutCombo('new_mini_chat', shortcutOverrides), '')}
+            workStatusToggleActive={workStatusToggleActive}
+            workStatusAria={t('header.workStatusPanel.toggleAria')}
+            workStatusTooltip={
+              workStatusPanelEnabled && !workStatusPanelFits
+                ? (workStatusOverlayOpen
+                  ? t('header.workStatusPanel.hide')
+                  : t('header.workStatusPanel.showOverlay'))
+                : workStatusPanelEnabled
+                  ? t('header.workStatusPanel.hide')
+                  : t('header.workStatusPanel.show')
+            }
+            onToggleWorkStatus={handleWorkStatusToggle}
+            buttonClassName={DESKTOP_HEADER_ICON_BUTTON_CLASS}
+          >
+            {!isVSCode && !activeSurfaceHeader ? (
+              <>
+                {activeSpace === 'conversations' ? (
+                  <HeaderContextUsage buttonClassName={DESKTOP_HEADER_ICON_BUTTON_CLASS} />
+                ) : null}
+                <HeaderProjectControls buttonClassName={DESKTOP_HEADER_ICON_BUTTON_CLASS} />
+              </>
+            ) : null}
+          </HeaderRightActions>
 
           <WindowsWindowControls visible={endEdgeOwnedByInWindowControls} position={windowControlsSide} />
         </div>
@@ -1056,7 +1045,7 @@ export const Header: React.FC = () => {
     </div>
   );
 
-  const headerClassName = 'header-safe-area relative z-10 bg-background';
+  const headerClassName = 'header-safe-area relative z-10 bg-[var(--surface-muted)]';
 
   return (
     <>

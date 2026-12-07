@@ -14,6 +14,7 @@ import { createNewSwarm, useSwarmWorkspaceStore } from '@/hooks/useSwarmWorkspac
 import { createOrchestratorPlan, useHostedPlatformStore } from '@/hooks/useHostedPlatform';
 import { useMissionHubStore } from '@/hooks/useMissionHub';
 import { useEffectiveDirectory } from '@/hooks/useEffectiveDirectory';
+import { sessionEvents } from '@/lib/sessionEvents';
 
 type LaunchMode = 'chat' | 'swarm' | 'plan' | 'research';
 
@@ -106,9 +107,23 @@ export const HomeSpace: React.FC = () => {
             <SpleenLogo width={28} height={28} variant="spectral" state="startup" />
             <h1 className="typography-settings-page-title text-foreground">Spleen Workspace</h1>
           </div>
-          <p className="typography-meta text-muted-foreground">
-            {activeProject ? `${activeProject.path}` : 'No active project selected — open a folder in Projects or start a conversation.'}
-          </p>
+          {activeProject ? (
+            <p className="font-mono typography-micro text-muted-foreground">
+              {activeProject.path}
+            </p>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2 typography-meta text-muted-foreground">
+              <span>No active project selected.</span>
+              <button
+                type="button"
+                onClick={() => sessionEvents.requestDirectoryDialog()}
+                className="inline-flex items-center gap-1 rounded-lg border border-border bg-[var(--surface-elevated)] px-2.5 py-1 typography-micro font-medium text-foreground transition-colors hover:border-[var(--interactive-border-hover)] hover:bg-[var(--surface-subtle)]"
+              >
+                <IdeIcon name="projects" size={13} className="text-primary" />
+                <span>Open folder</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="spleen-composer-shell flex flex-col gap-3 p-3.5">
@@ -156,7 +171,7 @@ export const HomeSpace: React.FC = () => {
             <button
               type="button"
               onClick={() => setModelBrowserOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
             >
               <ProviderIcon developerId={developerId} modelName={shortModel} size={14} />
               <span className="truncate max-w-[14rem]">{shortModel}</span>
@@ -183,9 +198,11 @@ export const HomeSpace: React.FC = () => {
                 setMode(chip.mode);
                 setPrompt(chip.text);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-[var(--surface-elevated)] px-3 py-1.5 typography-micro text-muted-foreground transition-colors hover:border-[var(--interactive-border-hover)] hover:text-foreground"
+              className="spleen-surface-card inline-flex items-center gap-2 rounded-lg border border-border bg-[var(--surface-elevated)] px-3 py-1.5 typography-micro text-muted-foreground transition-colors hover:border-[var(--interactive-border-hover)] hover:text-foreground"
             >
-              <span className="font-mono text-primary">{chip.label}</span>
+              <span className="rounded-md bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[11px] text-primary">
+                {chip.label}
+              </span>
               <span>{chip.text}</span>
             </button>
           ))}
@@ -194,7 +211,7 @@ export const HomeSpace: React.FC = () => {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <h2 className="typography-ui-label font-medium text-foreground">Recent Conversations</h2>
+              <h2 className="typography-ui-label font-medium text-foreground">Recent conversations</h2>
               <button
                 type="button"
                 onClick={() => {
@@ -203,10 +220,10 @@ export const HomeSpace: React.FC = () => {
                 }}
                 className="typography-micro text-primary hover:underline"
               >
-                New Chat →
+                Start conversation
               </button>
             </div>
-            <div className="divide-y divide-border rounded-2xl border border-border bg-[var(--surface-elevated)] overflow-hidden">
+            <div className="spleen-surface-card divide-y divide-border rounded-xl border border-border bg-[var(--surface-elevated)] overflow-hidden">
               {recentSessions.length === 0 ? (
                 <div className="px-3.5 py-4 typography-meta text-muted-foreground">
                   No recent sessions yet.
@@ -233,16 +250,19 @@ export const HomeSpace: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-2">
-            <h2 className="typography-ui-label font-medium text-foreground">Workspace Telemetry</h2>
-            <div className="divide-y divide-border rounded-2xl border border-border bg-[var(--surface-elevated)] overflow-hidden">
+            <h2 className="typography-ui-label font-medium text-foreground">Workspace status</h2>
+            <div className="spleen-surface-card divide-y divide-border rounded-xl border border-border bg-[var(--surface-elevated)] overflow-hidden">
               <button
                 type="button"
                 onClick={() => setModelBrowserOpen(true)}
-                className="flex w-full items-center justify-between px-3 py-2 text-start hover:bg-[var(--surface-subtle)]"
+                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start hover:bg-[var(--surface-subtle)]"
               >
-                <span className="typography-ui-label text-muted-foreground">Active Model &amp; Quota</span>
-                <span className="tabular-nums typography-micro font-medium text-foreground">
-                  {shortModel} · {hourLedger ? `${hourLedger.dailyRemainingHours.toFixed(1)}h` : 'Ready'}
+                <span className="typography-ui-label text-muted-foreground">Active model</span>
+                <span className="flex items-center gap-2 tabular-nums typography-micro font-medium text-foreground">
+                  <span className="truncate max-w-[10rem]">{shortModel}</span>
+                  <span className="rounded-md bg-[var(--surface-subtle)] px-1.5 py-0.5 text-muted-foreground">
+                    {hourLedger ? `${hourLedger.dailyRemainingHours.toFixed(1)}h` : 'Ready'}
+                  </span>
                 </span>
               </button>
               <button
@@ -250,7 +270,7 @@ export const HomeSpace: React.FC = () => {
                 onClick={() => setActiveSpace('agents')}
                 className="flex w-full items-center justify-between px-3 py-2 text-start hover:bg-[var(--surface-subtle)]"
               >
-                <span className="typography-ui-label text-muted-foreground">Agent Studio (Swarm)</span>
+                <span className="typography-ui-label text-muted-foreground">Agent Studio</span>
                 <span className="tabular-nums typography-micro font-medium text-foreground">
                   {activeWorkersCount > 0 ? `${activeWorkersCount} active` : 'Idle'}
                 </span>
@@ -260,7 +280,7 @@ export const HomeSpace: React.FC = () => {
                 onClick={() => setActiveSpace('plans')}
                 className="flex w-full items-center justify-between px-3 py-2 text-start hover:bg-[var(--surface-subtle)]"
               >
-                <span className="typography-ui-label text-muted-foreground">Approvals &amp; Plans</span>
+                <span className="typography-ui-label text-muted-foreground">Approvals &amp; plans</span>
                 <span className="tabular-nums typography-micro font-medium text-foreground">
                   {pendingInboxCount} pending
                 </span>
@@ -270,7 +290,7 @@ export const HomeSpace: React.FC = () => {
                 onClick={() => setActiveSpace('projects')}
                 className="flex w-full items-center justify-between px-3 py-2 text-start hover:bg-[var(--surface-subtle)]"
               >
-                <span className="typography-ui-label text-muted-foreground">Registered Projects</span>
+                <span className="typography-ui-label text-muted-foreground">Projects</span>
                 <span className="tabular-nums typography-micro font-medium text-foreground">{projects.length}</span>
               </button>
             </div>

@@ -100,3 +100,14 @@ All text/surface pairs meet **WCAG >= 4.5:1** contrast (verified automatically b
 - **ChatGPT/Codex-Style Plugins Architecture**: Removed `Computer`, `Research`, and `Instructions` clutter from top-level left sidebar navigation; consolidated them into `Plugins -> Plugins & Capabilities` (`SPLEEN_BUILTIN_PLUGINS`) with `@` plugin mentions (`@deep-research`, `@computer-use`, `@browser`, `@plan`, `@swarm`, `@discord`, `@unknowncheats`, `@instructions`), starter prompts, enable/disable switches, and a Composer Tools popover.
 - **Right Readers & Tools Dock (`IdeRightDock`)**: `44px` vertical dock on the far-right edge hosting `Diffs`, `Files`, `Git`, `Terminal`, `Browser`, `Discord Reader`, `UnknownCheats Reader`, and `Swarm`.
 - **Full Slash Command Suite**: Registered `/swarm`, `/plan`, `/goal`, `/loop`, `/schedule`, `/research`, `/computer`, `/plugins`, `/agents` (`/rules`), `/model`, `/quota` across `SPLEEN_COMMANDS`, all 15 i18n locales, `/` autocomplete, and `Ctrl+K` Command Palette.
+
+
+---
+
+## 7. Spleen v3.2.0 — Frontend-Design Studio Polish & Layout Architecture
+
+- **Unified Flush Titlebar & Framed Workspace Body**: Separated the `44px` top chrome (`#08080A`) from the framed workspace body (`#0E0E11`, `md:rounded-ss-2xl md:border-t md:border-s`), preventing outer card borders from slicing through the titlebar.
+- **Zero-Overlap Titlebar Controls**: Kept `TitlebarLeftControls` strictly inside `--oc-left-sidebar-width` (`overflow-hidden`, `Traffic Lights + App Menu/Brand + Sidebar Toggle`), moved `Back`/`Forward` and the `Ctrl K` search trigger into `Header.tsx`, and scoped conversation-only header controls (`HeaderContextUsage`, mini-chat, work-status toggle) strictly to `activeSpace === 'conversations'`.
+- **Single Right Inspector Discipline**: Suppressed legacy `<ContextPanel />` and `<ContextSurfacePanes />` when an IDE space or `IdeWorkspacePane` is active so `Projects` never displays a duplicate right file pane.
+- **2-Row `FileTreeToolbar` & Direct `ProjectsSpace` Controls**: Extracted `FileTreeToolbar.tsx` so the file search input always spans 100% width, wired `"Open folder"` directly to `sessionEvents.requestDirectoryDialog()`, and suppressed internal `AppData/Roaming/Spleen/chats` paths.
+- **Hierarchy of Radii & End-User Copy**: Established `18px` composer -> `16px` workspace frame -> `12px` (`rounded-xl`) cards/lists -> `8px` (`rounded-lg`) controls/inputs -> `6px` (`rounded-md`) tags, and removed `→` / middle-dot template clichés.

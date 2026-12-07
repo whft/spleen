@@ -21,11 +21,6 @@ export const TitlebarLeftControls: React.FC = () => {
   const { t, locale, direction } = useI18n();
   const toggleSidebar = useUIStore((state) => state.toggleSidebar);
   const isSidebarOpen = useUIStore((state) => state.isSidebarOpen);
-  const setCommandPaletteOpen = useUIStore((state) => state.setCommandPaletteOpen);
-  const canGoBack = useIdeStore((state) => state.historyIndex > 0);
-  const canGoForward = useIdeStore((state) => state.historyIndex < state.history.length - 1);
-  const goBack = useIdeStore((state) => state.goBack);
-  const goForward = useIdeStore((state) => state.goForward);
   const setActiveSpace = useIdeStore((state) => state.setActiveSpace);
   const shortcutOverrides = useUIStore((state) => state.shortcutOverrides);
   const clusterRef = React.useRef<HTMLDivElement | null>(null);
@@ -83,14 +78,15 @@ export const TitlebarLeftControls: React.FC = () => {
   return (
     <div
       data-titlebar-left-controls=""
-      className="app-region-no-drag absolute inset-s-0 top-0 z-30 flex select-none items-center pe-2"
+      className="app-region-no-drag absolute inset-s-0 top-0 z-30 flex select-none items-center overflow-hidden pe-2"
       style={{
-        height: 'var(--oc-header-height, 3rem)',
+        height: 'var(--oc-header-height, 2.75rem)',
         paddingInlineStart: 'var(--oc-titlebar-start-inset, 0.75rem)',
+        width: isSidebarOpen ? 'var(--oc-left-sidebar-width, 280px)' : undefined,
         maxWidth: isSidebarOpen ? 'var(--oc-left-sidebar-width, 100%)' : undefined,
       }}
     >
-      <div ref={clusterRef} className="flex min-w-0 items-center gap-1.5">
+      <div ref={clusterRef} className={cn('flex min-w-0 items-center gap-1', isSidebarOpen && 'w-full')}>
         {usesFramelessChrome && windowControlsSide === getInlineStartSide(direction) ? (
           <WindowsWindowControls visible position={windowControlsSide} />
         ) : null}
@@ -104,7 +100,7 @@ export const TitlebarLeftControls: React.FC = () => {
                 aria-label={t('header.actions.openAppMenuAria')}
                 className={cn(ICON_BUTTON_CLASS, 'shrink-0')}
               >
-                <SpleenLogo width={21} height={21} />
+                <SpleenLogo width={19} height={19} />
               </button>
             </TooltipTrigger>
             <TooltipContent>
@@ -118,43 +114,18 @@ export const TitlebarLeftControls: React.FC = () => {
             type="button"
             onClick={() => setActiveSpace('home')}
             aria-label="Go to Home"
-            className="group oc-sidebar-brand me-1 inline-flex min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 font-semibold tracking-tight text-foreground hover:bg-interactive-hover"
+            className="group oc-sidebar-brand inline-flex min-w-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-[13px] font-medium tracking-tight text-foreground hover:bg-interactive-hover"
           >
             {usesFramelessChrome ? null : (
               <span className="oc-sidebar-brand-tile inline-flex items-center justify-center">
-                <SpleenLogo width={20} height={20} variant="auto" />
+                <SpleenLogo width={18} height={18} variant="auto" />
               </span>
             )}
-            <span className="oc-sidebar-brand-name truncate text-xs">Spleen</span>
+            <span className="oc-sidebar-brand-name truncate">Spleen</span>
           </button>
         ) : null}
 
-        <button
-          type="button"
-          onClick={goBack}
-          disabled={!canGoBack}
-          aria-label="Back"
-          className={cn(ICON_BUTTON_CLASS, 'shrink-0 disabled:opacity-35')}
-        >
-          <Icon name="arrow-left" className="size-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={goForward}
-          disabled={!canGoForward}
-          aria-label="Forward"
-          className={cn(ICON_BUTTON_CLASS, 'shrink-0 disabled:opacity-35')}
-        >
-          <Icon name="arrow-right" className="size-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setCommandPaletteOpen(true)}
-          aria-label="Global Search (Ctrl+K)"
-          className={cn(ICON_BUTTON_CLASS, 'shrink-0')}
-        >
-          <Icon name="search" className="size-3.5" />
-        </button>
+        {isSidebarOpen ? <div className="min-w-0 flex-1" /> : null}
 
         <Tooltip>
           <TooltipTrigger asChild>
@@ -174,14 +145,14 @@ export const TitlebarLeftControls: React.FC = () => {
           </TooltipContent>
         </Tooltip>
 
-        {tabsShown ? null : (
+        {isSidebarOpen || tabsShown ? null : (
           <Tooltip>
             <TooltipTrigger asChild>
               <button
                 type="button"
                 onClick={handleNewSession}
                 aria-label={t('sessions.sidebar.header.actions.newSession')}
-                className={cn(ICON_BUTTON_CLASS, '-ms-1 shrink-0')}
+                className={cn(ICON_BUTTON_CLASS, 'shrink-0')}
               >
                 <Icon name="edit-box" className="h-4 w-4" />
               </button>
