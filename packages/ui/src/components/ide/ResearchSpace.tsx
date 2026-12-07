@@ -1,6 +1,7 @@
 import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/icon/Icon';
+import { SpleenIntelligenceLogo } from '@/components/ui/SpleenIntelligenceLogo';
 import { cn } from '@/lib/utils';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { getRuntimeUrlResolver } from '@/lib/runtime-url';
@@ -87,6 +88,7 @@ export const ResearchSpace: React.FC = () => {
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[var(--surface-background)]">
       <div className="flex flex-wrap items-center gap-2 border-b border-border bg-[var(--surface-muted)] px-4 py-2">
+        <SpleenIntelligenceLogo size={16} variant="auto" active={busy} state={busy ? 'thinking' : 'idle'} />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}

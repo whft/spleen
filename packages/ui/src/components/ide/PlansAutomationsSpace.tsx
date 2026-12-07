@@ -1,6 +1,7 @@
 import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/icon/Icon';
+import { SpleenIntelligenceLogo } from '@/components/ui/SpleenIntelligenceLogo';
 import { cn } from '@/lib/utils';
 import { useIdeStore, type PlansTabId } from '@/stores/useIdeStore';
 import { useIdeSpaceMount } from '@/hooks/useIdeSpaceMount';
@@ -76,6 +77,7 @@ export const PlansAutomationsSpace: React.FC = () => {
     <div className="flex h-full flex-col overflow-hidden bg-[var(--surface-background)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--surface-muted)] px-4 py-2">
         <div className="flex flex-1 flex-wrap items-center gap-2 min-w-0">
+          <SpleenIntelligenceLogo size={16} variant="auto" active={creating} state={creating ? 'thinking' : 'idle'} />
           <Input
             value={goalInput}
             onChange={(e) => setGoalInput(e.target.value)}

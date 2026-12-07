@@ -72,3 +72,14 @@ States are strictly separated: **Planned** | **Implemented** | **Tested** | **In
 
 - PR [#15](https://github.com/whft/spleen/pull/15) passed GitHub Actions CI run [`47710150566`](https://github.com/whft/spleen/actions/runs/47710150566) (`web` 1m8s on Ubuntu, `desktop` 8m32s on Windows) and merged into `main` at `387eff1`.
 - All 9 manifests, `bun.lock`, and `Cargo.lock` bumped to `2.0.0` and tagged `v2.0.0` to build and publish the signed Windows NSIS installer and `latest.json` via `.github/workflows/release.yml`.
+
+---
+
+## 7. Spleen v3.0.0 — Antigravity+Freebuff IDE & Dual-Mark Brand Redesign
+
+- **Branch & Worktree**: `feat/v3-ide-redesign` (`C:\Users\Admin\Documents\Spleen-worktrees\v3-ide-redesign`), preserving `C:\Users\Admin\Documents\Spleen` untouched.
+- **3-Column IDE Workbench**: Unified matte charcoal sidebar (`IdeLeftSidebar`, `#0E0E0F`), `38px` top strip (`IdeTopStrip`), 10-space center router (`IdeSpaceRouter`), and toggleable right split workspace pane (`IdeWorkspacePane`: `Diffs`, `Files`, `Git`, `Terminal`, `Browser`, `Swarm`) linked via Global Search (`Ctrl+K`) and `useIdeStore`.
+- **Official Dual-Mark Identity**:
+  - **Spleen Primary** (`docs/brand/source/spleen-primary.svg`, `SpleenLogo`): application icon, installer, tray, splash, and workspace identity.
+  - **Spleen Intelligence** (`docs/brand/source/spleen-intelligence.svg`, `SpleenIntelligenceLogo`): Spleen AI, Bots, Agent Studio, Plans, and Research with theme-adaptive monochrome (`#E8E8EB` dark UI / `#242428` light UI) and `280ms` spectral active transitions.
+- **Unified Theme Pair**: `spleen-carbon-dark` / `spleen-carbon-light` with automatic data-preserving `v3WorkspaceMigration.ts` from legacy `frame-*`, `spleen-*`, and `obsidian-*` themes.

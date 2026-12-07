@@ -232,6 +232,6 @@ labels resolve the same existing theme variables, with no separate agent palette
 - Streaming code line heights stay on the pixel grid so incremental content growth cannot accumulate fractional remainders.
 - Imported font-style editions collapse to the first equivalent palette because the importer drops font style; duplicate italic or bold editions add no usable theme. Empty or unreadable VS Code colors count as unset, and language-specific TextMate rules cannot recolor every language.
 
-## Default look: `frame-*`
+## Default look: `spleen-carbon-*`
 
-`frame-dark` / `frame-light` (named "Spleen") are the default pair; `spleen-dark` / `spleen-light` are shown as "Spleen Classic" and stay selectable. The flat look lives in `styles/frame-theme.css`, scoped by `[data-theme-id^="frame-"]` (set by `cssGenerator.ts`), so Classic and imported themes are untouched. Components add only `oc-*` hook classes. Deleting a theme falls back to the frame pair. VS Code imports are still tuned against Classic (`vscode/adapter.ts`).
+`spleen-carbon-dark` / `spleen-carbon-light` are the unified built-in theme pair; legacy `frame-*`, `spleen-*`, and `obsidian-*` IDs migrate automatically via `v3WorkspaceMigration.ts` (`themes/index.ts`). Structural IDE tokens live in `styles/ide-tokens.css`, while components add only `oc-*` hook classes. Deleting a theme falls back to the `spleen-carbon-*` pair. VS Code imports remain tuned against `vscode/adapter.ts`.
