@@ -3,13 +3,12 @@ import { Window } from 'happy-dom';
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { I18nProvider } from '@/lib/i18n';
-import { HostedModelSelector } from '@/components/models/HostedModelSelector';
+import { ModelProviderBrowser } from '@/components/ide/ModelProviderBrowser';
 import { QuotaDrawer } from '@/components/quota/QuotaDrawer';
-import { SwarmOverviewTab } from '@/components/swarm/SwarmOverviewTab';
-import { SwarmBoardTab } from '@/components/swarm/SwarmBoardTab';
-import { SwarmMembersTab } from '@/components/swarm/SwarmMembersTab';
-import { SwarmHiveGraphTab } from '@/components/swarm/SwarmHiveGraphTab';
-import { InstructionsInspectorDialog } from '@/components/instructions/InstructionsInspectorDialog';
+import { SwarmRoleGraph } from '@/components/ide/SwarmRoleGraph';
+import { SwarmBoardPane } from '@/components/ide/SwarmBoardPane';
+import { IdeLeftSidebar } from '@/components/ide/IdeLeftSidebar';
+import { useIdeStore } from '@/stores/useIdeStore';
 import { useHostedPlatformStore } from '@/hooks/useHostedPlatform';
 import { useSwarmWorkspaceStore, type SwarmSnapshot } from '@/hooks/useSwarmWorkspace';
 import { useInstructionsInspectorStore } from '@/hooks/useInstructionsInspector';
@@ -143,27 +142,24 @@ afterEach(async () => {
   host.remove();
 });
 
-describe('Spleen platform UI components', () => {
-  test('mount HostedModelSelector, QuotaDrawer, Inspector, and all 4 Swarm tabs cleanly without update loops', async () => {
+describe('Spleen v3 IDE UI components', () => {
+  test('mount IdeLeftSidebar, ModelProviderBrowser, QuotaDrawer, and Swarm views cleanly without update loops', async () => {
+    useIdeStore.setState({ activeSpace: 'home', modelBrowserOpen: false });
+    useSwarmWorkspaceStore.setState({ activeSwarm: SAMPLE_SWARM });
     await act(async () => {
       root.render(
         <I18nProvider>
-          <HostedModelSelector />
+          <IdeLeftSidebar />
+          <ModelProviderBrowser />
           <QuotaDrawer />
-          <InstructionsInspectorDialog />
-          <SwarmOverviewTab swarm={SAMPLE_SWARM} />
-          <SwarmBoardTab swarm={SAMPLE_SWARM} />
-          <SwarmMembersTab swarm={SAMPLE_SWARM} />
-          <SwarmHiveGraphTab swarm={SAMPLE_SWARM} />
+          <SwarmRoleGraph swarm={SAMPLE_SWARM} selectedMemberId="w-1" onSelectMember={() => undefined} />
+          <SwarmBoardPane />
         </I18nProvider>,
       );
     });
 
-    expect(host.textContent).toContain('Verify Hexagon Hive and Replay rendering');
-    expect(host.textContent).toContain('Hexagon Hive Topology');
-    expect(host.textContent).toContain('2 of 2 done');
-    expect(host.textContent).toContain('Step 3 of 3');
+    expect(host.textContent).toContain('New Conversation');
+    expect(host.textContent).toContain('Role Topology');
     expect(host.textContent).toContain('@worker-1');
-    expect(host.querySelectorAll('polygon').length).toBeGreaterThanOrEqual(2);
   });
 });

@@ -1,0 +1,129 @@
+{
+  "metadata": {
+    "id": "spleen-carbon-light",
+    "name": "Spleen Carbon Light",
+    "variant": "light",
+    "description": "High-legibility daylight companion for Spleen Carbon with slate surfaces and Signal Cyan-Blue accents.",
+    "version": "3.0.0",
+    "author": "Spleen",
+    "tags": [
+      "light",
+      "carbon",
+      "cyan",
+      "ide",
+      "minimal"
+    ]
+  },
+  "colors": {
+    "primary": {
+      "base": "#0369a1",
+      "hover": "#075985",
+      "active": "#0c4a6e",
+      "foreground": "#ffffff",
+      "muted": "#0284c780"
+    },
+    "surface": {
+      "background": "#f8fafc",
+      "foreground": "#0f172a",
+      "muted": "#eef2f6",
+      "mutedForeground": "#475569",
+      "elevated": "#ffffff",
+      "elevatedForeground": "#0f172a",
+      "overlay": "#ffffff",
+      "subtle": "#e2e8f0"
+    },
+    "interactive": {
+      "border": "#d0d8e4",
+      "borderHover": "#b8c3d2",
+      "borderFocus": "#0284c7",
+      "selection": "#e0f2fe",
+      "selectionForeground": "#0f172a",
+      "focus": "#0284c7",
+      "focusRing": "#0284c755",
+      "cursor": "#0f172a",
+      "hover": "#0f172a0d",
+      "active": "#0f172a18"
+    },
+    "status": {
+      "error": "#dc2626",
+      "errorForeground": "#ffffff",
+      "errorBackground": "#fef2f2",
+      "errorBorder": "#fecaca",
+      "warning": "#b45309",
+      "warningForeground": "#ffffff",
+      "warningBackground": "#fffbeb",
+      "warningBorder": "#fde68a",
+      "success": "#059669",
+      "successForeground": "#ffffff",
+      "successBackground": "#ecfdf5",
+      "successBorder": "#a7f3d0",
+      "info": "#0284c7",
+      "infoForeground": "#ffffff",
+      "infoBackground": "#f0f9ff",
+      "infoBorder": "#bae6fd"
+    },
+    "syntax": {
+      "base": {
+        "background": "#f1f5f9",
+        "foreground": "#0f172a",
+        "comment": "#475569",
+        "keyword": "#0284c7",
+        "string": "#047857",
+        "number": "#b45309",
+        "function": "#0369a1",
+        "variable": "#1e293b",
+        "type": "#0f766e",
+        "operator": "#475569"
+      },
+      "tokens": {
+        "stringEscape": "#0f172a",
+        "variableProperty": "#334155",
+        "className": "#0369a1",
+        "punctuation": "#475569"
+      },
+      "highlights": {
+        "diffAdded": "#059669",
+        "diffRemoved": "#dc2626",
+        "diffModified": "#0284c7"
+      }
+    },
+    "pr": {
+      "open": "#059669",
+      "blocked": "#dc2626",
+      "merged": "#0284c7"
+    },
+    "chat": {
+      "userMessageBackground": "#e0f2fe",
+      "divider": "#ccd5e1",
+      "background": "#f8fafc"
+    },
+    "markdown": {
+      "link": "#0369a1",
+      "linkHover": "#075985",
+      "inlineCode": "#0f172a",
+      "inlineCodeBackground": "#e2e8f0",
+      "blockquote": "#475569",
+      "blockquoteBorder": "#c2ccd9",
+      "listMarker": "#475569",
+      "italic": "#0f172a"
+    },
+    "tools": {
+      "border": "#c6d0de",
+      "icon": "#475569",
+      "title": "#0f172a",
+      "description": "#475569",
+      "edit": {
+        "addedBackground": "#0596691e",
+        "removedBackground": "#dc26261e",
+        "lineNumber": "#64748b"
+      }
+    }
+  },
+  "config": {
+    "transitions": {
+      "fast": "120ms ease-out",
+      "normal": "150ms ease-out",
+      "slow": "200ms ease-out"
+    }
+  }
+}

@@ -4,6 +4,7 @@ import { Icon } from '@/components/icon/Icon';
 import { SpleenLogo } from '@/components/ui/SpleenLogo';
 import { cn } from '@/lib/utils';
 import { useUIStore } from '@/stores/useUIStore';
+import { useIdeStore } from '@/stores/useIdeStore';
 import { useSessionUIStore } from '@/sync/session-ui-store';
 import { getInlineStartSide, useI18n } from '@/lib/i18n';
 import { WindowsWindowControls } from '@/components/desktop/WindowsWindowControls';
@@ -20,6 +21,12 @@ export const TitlebarLeftControls: React.FC = () => {
   const { t, locale, direction } = useI18n();
   const toggleSidebar = useUIStore((state) => state.toggleSidebar);
   const isSidebarOpen = useUIStore((state) => state.isSidebarOpen);
+  const setCommandPaletteOpen = useUIStore((state) => state.setCommandPaletteOpen);
+  const canGoBack = useIdeStore((state) => state.historyIndex > 0);
+  const canGoForward = useIdeStore((state) => state.historyIndex < state.history.length - 1);
+  const goBack = useIdeStore((state) => state.goBack);
+  const goForward = useIdeStore((state) => state.goForward);
+  const setActiveSpace = useIdeStore((state) => state.setActiveSpace);
   const shortcutOverrides = useUIStore((state) => state.shortcutOverrides);
   const clusterRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -107,18 +114,47 @@ export const TitlebarLeftControls: React.FC = () => {
         ) : null}
 
         {isSidebarOpen ? (
-          <span className="oc-sidebar-brand me-1 inline-flex min-w-0 items-center gap-1.5 font-semibold tracking-tight text-foreground">
+          <button
+            type="button"
+            onClick={() => setActiveSpace('home')}
+            aria-label="Go to Home"
+            className="group oc-sidebar-brand me-1 inline-flex min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 font-semibold tracking-tight text-foreground hover:bg-interactive-hover"
+          >
             {usesFramelessChrome ? null : (
               <span className="oc-sidebar-brand-tile inline-flex items-center justify-center">
-                <SpleenLogo width={21} height={21} />
+                <SpleenLogo width={20} height={20} variant="auto" />
               </span>
             )}
-            <span className="min-w-0 flex flex-col">
-              <span className="oc-sidebar-brand-name truncate">Spleen</span>
-              <span className="oc-sidebar-brand-sub hidden truncate">{t('settings.view.nav.group.projects')}</span>
-            </span>
-          </span>
+            <span className="oc-sidebar-brand-name truncate text-xs">Spleen</span>
+          </button>
         ) : null}
+
+        <button
+          type="button"
+          onClick={goBack}
+          disabled={!canGoBack}
+          aria-label="Back"
+          className={cn(ICON_BUTTON_CLASS, 'shrink-0 disabled:opacity-35')}
+        >
+          <Icon name="arrow-left" className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={goForward}
+          disabled={!canGoForward}
+          aria-label="Forward"
+          className={cn(ICON_BUTTON_CLASS, 'shrink-0 disabled:opacity-35')}
+        >
+          <Icon name="arrow-right" className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setCommandPaletteOpen(true)}
+          aria-label="Global Search (Ctrl+K)"
+          className={cn(ICON_BUTTON_CLASS, 'shrink-0')}
+        >
+          <Icon name="search" className="size-3.5" />
+        </button>
 
         <Tooltip>
           <TooltipTrigger asChild>

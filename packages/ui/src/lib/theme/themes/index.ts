@@ -4,41 +4,25 @@ import { withPrColors } from './prColors';
 import { requireTheme } from '../definition';
 import flexokiLightRaw from './flexoki-light.json';
 import flexokiDarkRaw from './flexoki-dark.json';
-import spleenLightRaw from './spleen-light.json';
-import spleenDarkRaw from './spleen-dark.json';
-import frameLightRaw from './frame-light.json';
-import frameDarkRaw from './frame-dark.json';
-import obsidianLightRaw from './obsidian-light.json';
-import obsidianDarkRaw from './obsidian-dark.json';
+import spleenCarbonLightRaw from './spleen-carbon-light.json';
+import spleenCarbonDarkRaw from './spleen-carbon-dark.json';
 
 const flexokiLightTheme = withPrColors(requireTheme(flexokiLightRaw));
 const flexokiDarkTheme = withPrColors(requireTheme(flexokiDarkRaw));
-const spleenLightTheme = withPrColors(requireTheme(spleenLightRaw));
-const spleenDarkTheme = withPrColors(requireTheme(spleenDarkRaw));
-const frameLightTheme = withPrColors(requireTheme(frameLightRaw));
-const frameDarkTheme = withPrColors(requireTheme(frameDarkRaw));
-const obsidianLightTheme = withPrColors(requireTheme(obsidianLightRaw));
-const obsidianDarkTheme = withPrColors(requireTheme(obsidianDarkRaw));
+const spleenCarbonLightTheme = withPrColors(requireTheme(spleenCarbonLightRaw));
+const spleenCarbonDarkTheme = withPrColors(requireTheme(spleenCarbonDarkRaw));
 
-export const DEFAULT_LIGHT_THEME_ID = 'obsidian-light' as const;
-export const DEFAULT_DARK_THEME_ID = 'obsidian-dark' as const;
+export const DEFAULT_LIGHT_THEME_ID = 'spleen-carbon-light' as const;
+export const DEFAULT_DARK_THEME_ID = 'spleen-carbon-dark' as const;
 
 const BUILT_IN_IDS = new Set([
-  'obsidian-light',
-  'obsidian-dark',
-  'frame-light',
-  'frame-dark',
-  'spleen-light',
-  'spleen-dark',
+  'spleen-carbon-light',
+  'spleen-carbon-dark',
 ]);
 
 export const themes: Theme[] = [
-  obsidianLightTheme,
-  obsidianDarkTheme,
-  frameLightTheme,
-  frameDarkTheme,
-  spleenLightTheme,
-  spleenDarkTheme,
+  spleenCarbonLightTheme,
+  spleenCarbonDarkTheme,
   flexokiLightTheme,
   flexokiDarkTheme,
   ...presetThemes.filter((theme) => !BUILT_IN_IDS.has(theme.metadata.id)),
@@ -46,6 +30,8 @@ export const themes: Theme[] = [
 
 export function getThemeById(id: string): Theme | undefined {
   const resolvedId =
+    id === 'frame-dark' || id === 'spleen-dark' || id === 'obsidian-dark' ? 'spleen-carbon-dark' :
+    id === 'frame-light' || id === 'spleen-light' || id === 'obsidian-light' ? 'spleen-carbon-light' :
     id === 'app-light' ? 'flexoki-light' :
     id === 'app-dark' ? 'flexoki-dark' :
     id;

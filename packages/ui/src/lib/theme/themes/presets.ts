@@ -26,8 +26,6 @@ import jetbrains_dark_Raw from './jetbrains-dark.json';
 import jetbrains_light_Raw from './jetbrains-light.json';
 import kanagawa_dark_Raw from './kanagawa-dark.json';
 import kanagawa_light_Raw from './kanagawa-light.json';
-import frame_dark_Raw from './frame-dark.json';
-import frame_light_Raw from './frame-light.json';
 import material_dark_Raw from './material-dark.json';
 import material_light_Raw from './material-light.json';
 import monokai_dark_Raw from './monokai-dark.json';
@@ -36,8 +34,6 @@ import nightowl_dark_Raw from './nightowl-dark.json';
 import nightowl_light_Raw from './nightowl-light.json';
 import nord_dark_Raw from './nord-dark.json';
 import nord_light_Raw from './nord-light.json';
-import obsidian_dark_Raw from './obsidian-dark.json';
-import obsidian_light_Raw from './obsidian-light.json';
 import osaka_jade_refined_dark_Raw from './osaka-jade-refined-dark.json';
 import osaka_jade_refined_light_Raw from './osaka-jade-refined-light.json';
 import patina_dark_Raw from './patina-dark.json';
@@ -92,8 +88,6 @@ export const presetThemes: Theme[] = [
   jetbrains_light_Raw,
   kanagawa_dark_Raw,
   kanagawa_light_Raw,
-  frame_dark_Raw,
-  frame_light_Raw,
   material_dark_Raw,
   material_light_Raw,
   monokai_dark_Raw,
@@ -102,8 +96,6 @@ export const presetThemes: Theme[] = [
   nightowl_light_Raw,
   nord_dark_Raw,
   nord_light_Raw,
-  obsidian_dark_Raw,
-  obsidian_light_Raw,
   osaka_jade_refined_dark_Raw,
   osaka_jade_refined_light_Raw,
   patina_dark_Raw,

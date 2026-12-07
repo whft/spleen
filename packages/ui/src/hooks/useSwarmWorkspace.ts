@@ -4,9 +4,10 @@ import { runtimeFetch } from '@/lib/runtime-fetch';
 import { getRuntimeUrlResolver } from '@/lib/runtime-url';
 import { toast } from '@/components/ui';
 import { startReplayInterval } from '@/lib/timing/replayInterval';
+import { useIdeStore } from '@/stores/useIdeStore';
 import type { SwarmMemberVisualState } from '@/components/icons/spleen';
 
-export type SwarmTabId = 'overview' | 'board' | 'members' | 'graph';
+type SwarmTabId = 'overview' | 'board' | 'members' | 'graph';
 
 export type SwarmMemberRecord = {
   memberId: string;
@@ -130,8 +131,15 @@ export const useSwarmWorkspaceStore = create<SwarmWorkspaceStore>((set) => ({
   replayPlaying: false,
   agentTreeOpen: true,
   busy: false,
-  setOpen: (open) => set({ open }),
-  toggleOpen: () => set((s) => ({ open: !s.open })),
+  setOpen: (open) => {
+    set({ open });
+    if (open) useIdeStore.getState().setActiveSpace('agents');
+  },
+  toggleOpen: () => set((s) => {
+    const next = !s.open;
+    if (next) useIdeStore.getState().setActiveSpace('agents');
+    return { open: next };
+  }),
   setActiveTab: (activeTab) => set({ activeTab }),
   setSelectedMemberId: (selectedMemberId) => set({ selectedMemberId }),
   setFocusedApprovalId: (focusedApprovalId) => set({ focusedApprovalId }),
@@ -272,22 +280,6 @@ export async function cancelActiveSwarm(swarmId: string) {
   if (res.ok && data?.swarm) {
     useSwarmWorkspaceStore.getState().setState({ activeSwarm: data.swarm });
     toast.success('Swarm cancelled');
-  }
-}
-
-export async function switchSwarmMemberModel(swarmId: string, memberId: string, modelId: string) {
-  const resolver = getRuntimeUrlResolver();
-  const res = await runtimeFetch(resolver.api(`/api/swarm/${encodeURIComponent(swarmId)}/members/${encodeURIComponent(memberId)}/model`), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ modelId }),
-  });
-  const data = await res.json().catch(() => null);
-  if (res.ok && data?.swarm) {
-    useSwarmWorkspaceStore.getState().setState({ activeSwarm: data.swarm });
-    toast.success('Member model updated');
-  } else {
-    toast.error(data?.error || 'Could not switch member model');
   }
 }
 

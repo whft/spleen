@@ -66,6 +66,7 @@ import { matchSegments, type MatchRange } from '@/lib/search/matchSegments';
 import { MatchHighlight } from './MatchHighlight';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
+import { IdeCommandPaletteGroup } from '@/components/ide/IdeCommandPaletteGroup';
 import { useProjectsStore } from '@/stores/useProjectsStore';
 import { buildCommandPaletteFileSearchKey, scoreCommandPaletteFiles } from './commandPaletteFilesState';
 import { fileRowMatchRanges, matchesWordStarts, projectRowMatchRanges, splitRelativePath } from './commandPaletteMatches';
@@ -1137,9 +1138,8 @@ export const CommandPalette: React.FC = () => {
             ) : (
             <>
             {messageContentBlocksGlobalEmpty ? null : <CommandEmpty>{t('commandPalette.empty.noResults')}</CommandEmpty>}
-
             {query.trimStart().startsWith('/') ? <SlashCommandGroup query={query} setQuery={setQuery} run={run} /> : null}
-
+            <IdeCommandPaletteGroup onClose={() => useUIStore.getState().setCommandPaletteOpen(false)} />
             {groupOrder.map((groupKey) => {
               if (groupKey === 'messages') {
                 const canShowAll = messageHits.length > 0 || archivedMessageHits.length > 0 || moreArchivedMessages || (messageSearch.status === 'ready' && messageSearch.next !== null);

@@ -2,9 +2,10 @@ import React from 'react';
 import { create } from 'zustand';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { getRuntimeUrlResolver } from '@/lib/runtime-url';
+import { useIdeStore } from '@/stores/useIdeStore';
 import { toast } from '@/components/ui';
 
-export type InspectorMode = 'edit' | 'preview' | 'compare';
+type InspectorMode = 'edit' | 'preview' | 'compare';
 
 type InstructionTreeData = {
   workspaceDir: string;
@@ -84,15 +85,18 @@ export const useInstructionsInspectorStore = create<InstructionsInspectorStore>(
   activeLayerCount: 0,
   busy: false,
   error: null,
-  openInspector: (opts) => set((s) => ({
-    open: true,
-    mode: opts?.mode ?? s.mode,
-    workspaceDir: opts?.workspaceDir ?? s.workspaceDir,
-    contextProviderId: opts?.providerId ?? s.contextProviderId,
-    contextModelId: opts?.modelId ?? s.contextModelId,
-    contextRole: opts?.role ?? s.contextRole,
-    error: null,
-  })),
+  openInspector: (opts) => {
+    set((s) => ({
+      open: true,
+      mode: opts?.mode ?? s.mode,
+      workspaceDir: opts?.workspaceDir ?? s.workspaceDir,
+      contextProviderId: opts?.providerId ?? s.contextProviderId,
+      contextModelId: opts?.modelId ?? s.contextModelId,
+      contextRole: opts?.role ?? s.contextRole,
+      error: null,
+    }));
+    useIdeStore.getState().setActiveSpace('instructions');
+  },
   closeInspector: () => set({ open: false }),
   setMode: (mode) => set({ mode }),
   setEditorContent: (editorContent) => set({ editorContent, dirty: true }),

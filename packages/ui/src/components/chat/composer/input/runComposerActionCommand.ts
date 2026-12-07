@@ -19,8 +19,7 @@ import { planLocalSlashCommand, SESSION_IMPORT_COMMANDS } from '../../composer/s
 import { useSessionImportStore, type ImportProvider } from '@/hooks/useSessionImportDialog';
 import { createNewSwarm, useSwarmWorkspaceStore } from '@/hooks/useSwarmWorkspace';
 import { createOrchestratorPlan, useHostedPlatformStore } from '@/hooks/useHostedPlatform';
-import { useInstructionsInspectorStore } from '@/hooks/useInstructionsInspector';
-import { useMissionHubStore } from '@/hooks/useMissionHub';
+import { useIdeStore } from '@/stores/useIdeStore';
 import { runForkCommand } from '../../composer/submit/forkCommand';
 import type { ChatInputProps } from './chatInputProps';
 import type { createComposerSubmitErrorMessage } from './createComposerSubmitErrorMessage';
@@ -96,11 +95,8 @@ export async function runComposerActionCommand({
             }
             if (actionName === 'swarm') {
                 const rawArg = commandPlan.command.argument.trim();
-                if (rawArg.toLowerCase() === 'board') {
-                    useSwarmWorkspaceStore.getState().setState({ open: true, activeTab: 'board' });
-                } else if (rawArg.toLowerCase() === 'graph' || rawArg.toLowerCase() === 'hive') {
-                    useSwarmWorkspaceStore.getState().setState({ open: true, activeTab: 'graph' });
-                } else if (rawArg) {
+                useIdeStore.getState().setActiveSpace('agents');
+                if (rawArg && rawArg.toLowerCase() !== 'board' && rawArg.toLowerCase() !== 'graph' && rawArg.toLowerCase() !== 'hive') {
                     await createNewSwarm(rawArg, currentDirectory || undefined, ['type-check', 'unit-tests']);
                 } else {
                     useSwarmWorkspaceStore.getState().setOpen(true);
@@ -108,7 +104,7 @@ export async function runComposerActionCommand({
                 return;
             }
             if (actionName === 'model') {
-                useHostedPlatformStore.getState().setModelPickerOpen(true);
+                useIdeStore.getState().setModelBrowserOpen(true);
                 return;
             }
             if (actionName === 'quota') {
@@ -117,26 +113,28 @@ export async function runComposerActionCommand({
             }
             if (actionName === 'plan') {
                 const goalArg = commandPlan.command.argument.trim();
+                useIdeStore.getState().setPlansTab('plans');
+                useIdeStore.getState().setActiveSpace('plans');
                 if (goalArg) {
                     await createOrchestratorPlan(goalArg, currentDirectory || undefined);
-                } else {
-                    useHostedPlatformStore.getState().setOrchestratorOpen(true);
                 }
                 return;
             }
             if (actionName === 'agents' || actionName === 'rules') {
-                useInstructionsInspectorStore.getState().openInspector({
-                    workspaceDir: currentDirectory || undefined,
-                    mode: 'edit',
-                });
+                useIdeStore.getState().setActiveSpace('instructions');
                 return;
             }
             if (actionName === 'mission') {
-                useMissionHubStore.getState().setOpen(true, 'workflows');
+                useIdeStore.getState().setPlansTab('workflows');
+                useIdeStore.getState().setActiveSpace('plans');
                 return;
             }
             if (actionName === 'research') {
-                useMissionHubStore.getState().setOpen(true, 'research');
+                useIdeStore.getState().setActiveSpace('research');
+                return;
+            }
+            if (actionName === 'computer') {
+                useIdeStore.getState().setActiveSpace('computer');
                 return;
             }
             if (actionName === 'undo') {

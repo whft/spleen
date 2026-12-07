@@ -31,9 +31,12 @@ test('the installer stays a current-user NSIS install with the Spleen identity',
 test('the bundled icon set is the approved Spleen mark', () => {
   assert.ok(config.bundle.icon.includes('icons/icon.ico'));
   const svg = fs.readFileSync(path.join(desktopRoot, 'src-tauri', 'icons', 'app-icon.svg'), 'utf8');
-  assert.match(svg, /fill="#050507"/);
-  assert.match(svg, /fill="#FAFAFA"/);
-  assert.match(svg, /fill="#6366F1"/);
+  assert.match(svg, /fill="#111216"/);
+  assert.match(svg, /stroke="#25272F"/);
+  assert.match(svg, /#45C8AE/);
+  assert.match(svg, /#F2AB9D/);
+  assert.match(svg, /M12 103/);
+  assert.match(svg, /M68 47/);
 });
 
 test('the updater points at the Spleen-owned feed', () => {

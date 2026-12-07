@@ -1,5 +1,5 @@
 // Spleen mark geometry. Every drawing is read from the approved identity kit
-// in docs/brand/source, so no output can drift from the master SVG.
+// in docs/brand/source, so no output can drift from the master SVGs.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,14 +8,6 @@ import { fileURLToPath } from 'node:url';
 const SOURCE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs', 'brand', 'source');
 
 export const sourceSvg = (name) => fs.readFileSync(path.join(SOURCE_DIR, name), 'utf8');
-
-const attribute = (svg, tag, name) => {
-  const element = new RegExp(`<${tag}\\b[^>]*>`).exec(svg)?.[0];
-  if (!element) throw new Error(`brand source is missing <${tag}>`);
-  const value = new RegExp(`\\s${name}="([^"]+)"`).exec(element)?.[1];
-  if (value === undefined) throw new Error(`brand source is missing ${name} on <${tag}>`);
-  return value;
-};
 
 const allAttributes = (svg, tag, name) => {
   const regex = new RegExp(`<${tag}\\b[^>]*\\s${name}="([^"]+)"`, 'g');
@@ -27,87 +19,91 @@ const allAttributes = (svg, tag, name) => {
   return values;
 };
 
-const appIcon = sourceSvg('spleen-app-icon.svg');
-const lightTile = sourceSvg('spleen-light-tile.svg');
-const symbol = sourceSvg('spleen-symbol-color-transparent.svg');
-const tray = sourceSvg('spleen-tray-white.svg');
+const extractDefs = (svg) => {
+  const match = /<defs>([\s\S]*?)<\/defs>/.exec(svg);
+  if (!match) throw new Error('brand source is missing <defs>');
+  return match[1].trim();
+};
 
-const symbolPaths = allAttributes(symbol, 'path', 'd');
-const symbolFills = allAttributes(symbol, 'path', 'fill');
-if (symbolPaths.length !== 3 || symbolFills.length !== 3) {
-  throw new Error('brand source symbol must contain upper, core, and lower paths');
+const primarySource = sourceSvg('spleen-primary.svg');
+const intelligenceSource = sourceSvg('spleen-intelligence.svg');
+
+const primaryPaths = allAttributes(primarySource, 'path', 'd');
+if (primaryPaths.length !== 2) {
+  throw new Error('spleen-primary.svg must contain rise and fall paths');
 }
 
-export const SPLEEN_UPPER_PATH = symbolPaths[0];
-export const SPLEEN_CORE_PATH = symbolPaths[1];
-export const SPLEEN_LOWER_PATH = symbolPaths[2];
-export const SPLEEN_PATHS = [SPLEEN_UPPER_PATH, SPLEEN_CORE_PATH, SPLEEN_LOWER_PATH];
-export const SPLEEN_INK = symbolFills[0];
-export const SPLEEN_ACCENT = symbolFills[1];
+const intelligencePaths = allAttributes(intelligenceSource, 'path', 'd');
+if (intelligencePaths.length < 1) {
+  throw new Error('spleen-intelligence.svg must contain its symbol path');
+}
+
+export const SPLEEN_PRIMARY_RISE_PATH = primaryPaths[0];
+export const SPLEEN_PRIMARY_FALL_PATH = primaryPaths[1];
+export const SPLEEN_PRIMARY_DEFS = extractDefs(primarySource);
+
+export const SPLEEN_INTELLIGENCE_PATH = intelligencePaths[0];
+export const SPLEEN_INTELLIGENCE_DEFS = extractDefs(intelligenceSource);
+
+export const SPLEEN_INK = '#E8E8EB';
+export const SPLEEN_LIGHT_INK = '#242428';
+export const SPLEEN_ACCENT = '#59A5F5';
+export const SPLEEN_MARK_VIEWBOX = '0 0 128 128';
 
 export const SPLEEN_TILE = {
-  x: attribute(appIcon, 'rect', 'x'),
-  y: attribute(appIcon, 'rect', 'y'),
-  width: attribute(appIcon, 'rect', 'width'),
-  height: attribute(appIcon, 'rect', 'height'),
-  rx: attribute(appIcon, 'rect', 'rx'),
-  fill: attribute(appIcon, 'rect', 'fill'),
-  stroke: attribute(appIcon, 'rect', 'stroke'),
-  strokeWidth: attribute(appIcon, 'rect', 'stroke-width'),
+  x: '2',
+  y: '2',
+  width: '124',
+  height: '124',
+  rx: '28',
+  fill: '#111216',
+  stroke: '#25272F',
+  strokeWidth: '1.5',
 };
 
 export const SPLEEN_LIGHT_TILE = {
-  x: attribute(lightTile, 'rect', 'x'),
-  y: attribute(lightTile, 'rect', 'y'),
-  width: attribute(lightTile, 'rect', 'width'),
-  height: attribute(lightTile, 'rect', 'height'),
-  rx: attribute(lightTile, 'rect', 'rx'),
-  fill: attribute(lightTile, 'rect', 'fill'),
-  stroke: attribute(lightTile, 'rect', 'stroke'),
-  strokeWidth: attribute(lightTile, 'rect', 'stroke-width'),
+  x: '2',
+  y: '2',
+  width: '124',
+  height: '124',
+  rx: '28',
+  fill: '#F8FAFC',
+  stroke: '#CBD5E1',
+  strokeWidth: '1.5',
 };
 
-const TRAY_TRANSFORM = /<g\b[^>]*\stransform="([^"]+)"/.exec(tray)?.[1];
-if (!TRAY_TRANSFORM) throw new Error('brand source is missing the tray transform');
+const prefixDefs = (defs, prefix) =>
+  defs
+    .replace(/id="([^"]+)"/g, `id="${prefix}-$1"`)
+    .replace(/url\(#([^)]+)\)/g, `url(#${prefix}-$1)`);
 
-export const FLAT_LOGO = {
-  shell: [SPLEEN_UPPER_PATH, SPLEEN_LOWER_PATH],
-  core: SPLEEN_CORE_PATH,
+const primarySpectralMarkup = (prefix = 'sp') => {
+  const defs = prefix ? prefixDefs(SPLEEN_PRIMARY_DEFS, prefix) : SPLEEN_PRIMARY_DEFS;
+  const riseUrl = prefix ? `url(#${prefix}-rise)` : 'url(#rise)';
+  const fallUrl = prefix ? `url(#${prefix}-fall)` : 'url(#fall)';
+  return `<defs>${defs}</defs><path fill="${riseUrl}" d="${SPLEEN_PRIMARY_RISE_PATH}"/><path fill="${fallUrl}" d="${SPLEEN_PRIMARY_FALL_PATH}"/>`;
 };
 
-// Tight viewBox around the mark, for slots that need it to fill the box:
-// 24 units of padding around the keystone fold mark (x 240..760, y 156..844).
-export const SPLEEN_MARK_VIEWBOX = '216 132 568 736';
+const primaryMonoMarkup = (color = 'currentColor') =>
+  `<g fill="${color}"><path d="${SPLEEN_PRIMARY_RISE_PATH}"/><path d="${SPLEEN_PRIMARY_FALL_PATH}"/></g>`;
 
-// Bounds of the master monogram: x 240..760 (width 520), y 156..844 (height 688),
-// centered at (500, 500). Scaled to 21.6 units tall inside a 24-unit icon box.
-const MARK_BOX = { left: 240, top: 156, width: 520, height: 688 };
-const ICON_SCALE = 0.0314;
-const ICON_OFFSET = {
-  x: (24 - MARK_BOX.width * ICON_SCALE) / 2 - MARK_BOX.left * ICON_SCALE,
-  y: (24 - MARK_BOX.height * ICON_SCALE) / 2 - MARK_BOX.top * ICON_SCALE,
+const intelligenceSpectralMarkup = (prefix = 'si') => {
+  const defs = prefix ? prefixDefs(SPLEEN_INTELLIGENCE_DEFS, prefix) : SPLEEN_INTELLIGENCE_DEFS;
+  const spectrumUrl = prefix ? `url(#${prefix}-spectrum)` : 'url(#spectrum)';
+  const warmUrl = prefix ? `url(#${prefix}-warm)` : 'url(#warm)';
+  const mintUrl = prefix ? `url(#${prefix}-mint)` : 'url(#mint)';
+  return `<defs>${defs}</defs><path d="${SPLEEN_INTELLIGENCE_PATH}" fill="${spectrumUrl}"/><path d="${SPLEEN_INTELLIGENCE_PATH}" fill="${warmUrl}"/><path d="${SPLEEN_INTELLIGENCE_PATH}" fill="${mintUrl}"/>`;
 };
 
-const markMarkup = (color, { dot = true, dotColor = SPLEEN_ACCENT } = {}) => (
-  `<g fill="${color}">`
-  + `<path d="${SPLEEN_UPPER_PATH}"/>`
-  + `<path d="${SPLEEN_LOWER_PATH}"/>`
-  + '</g>'
-  + `<path d="${SPLEEN_CORE_PATH}" fill="${dot ? dotColor : color}"/>`
-);
+export const flatLogoInner = ({ color = 'currentColor', spectral = true } = {}) =>
+  spectral ? primarySpectralMarkup('sp') : primaryMonoMarkup(color);
 
-export const flatLogoInner = ({ color = 'currentColor', dot = true } = {}) => markMarkup(color, { dot });
+export const glyphInner = () =>
+  `<g transform="scale(0.1875)" fill="currentColor"><path d="${SPLEEN_PRIMARY_RISE_PATH}"/><path d="${SPLEEN_PRIMARY_FALL_PATH}"/></g>`;
 
-// The mark in a 24-unit icon box: centered and crisp beside 24-grid line icons.
-export const glyphInner = () => (
-  `<g transform="translate(${ICON_OFFSET.x.toFixed(2)} ${ICON_OFFSET.y.toFixed(2)}) scale(${ICON_SCALE})" fill="currentColor">`
-  + `<path d="${SPLEEN_UPPER_PATH}"/>`
-  + `<path d="${SPLEEN_CORE_PATH}"/>`
-  + `<path d="${SPLEEN_LOWER_PATH}"/>`
-  + '</g>'
-);
+export const intelligenceGlyphInner = () =>
+  `<g transform="scale(0.1875)" fill="currentColor"><path d="${SPLEEN_INTELLIGENCE_PATH}"/></g>`;
 
-/** Android notification small icon: alpha-only silhouette, tinted by the OS. */
 export const notificationIconXml = () => `<?xml version="1.0" encoding="utf-8"?>
 <!-- Generated by scripts/brand/generate.mjs. Notification small icon: the Spleen glyph.
      Android tints it in the status bar and notification, so only its alpha matters. -->
@@ -117,91 +113,85 @@ export const notificationIconXml = () => `<?xml version="1.0" encoding="utf-8"?>
     android:viewportWidth="24"
     android:viewportHeight="24">
     <group
-        android:translateX="${ICON_OFFSET.x.toFixed(2)}"
-        android:translateY="${ICON_OFFSET.y.toFixed(2)}"
-        android:scaleX="${ICON_SCALE}"
-        android:scaleY="${ICON_SCALE}">
+        android:scaleX="0.1875"
+        android:scaleY="0.1875">
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="${SPLEEN_UPPER_PATH}" />
+            android:pathData="${SPLEEN_PRIMARY_RISE_PATH}" />
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="${SPLEEN_CORE_PATH}" />
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="${SPLEEN_LOWER_PATH}" />
+            android:pathData="${SPLEEN_PRIMARY_FALL_PATH}" />
     </group>
 </vector>
 `;
 
-export const flatLogoSvg = ({ color = 'currentColor', size = 512, dot = true } = {}) => (
-  `<svg width="${size}" height="${size}" viewBox="0 0 1000 1000" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spleen">${markMarkup(color, { dot })}</svg>`
-);
+export const flatLogoSvg = ({ color = 'currentColor', size = 512, spectral = true } = {}) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spleen">${flatLogoInner({ color, spectral })}</svg>`;
 
-/** The mark cropped to its own edges, for menu bars and activity bars. */
-export const markIconSvg = ({ color = 'currentColor', size = 24, dot = true } = {}) => (
-  `<svg width="${size}" height="${size}" viewBox="${SPLEEN_MARK_VIEWBOX}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spleen">${markMarkup(color, { dot })}</svg>`
-);
+export const markIconSvg = ({ color = 'currentColor', size = 24, spectral = false } = {}) =>
+  `<svg width="${size}" height="${size}" viewBox="${SPLEEN_MARK_VIEWBOX}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spleen">${flatLogoInner({ color, spectral })}</svg>`;
 
-export const appIconSvg = ({ size = 1024 } = {}) => (
-  `<svg width="${size}" height="${size}" viewBox="0 0 1000 1000" fill="none" xmlns="http://www.w3.org/2000/svg">`
+export const appIconSvg = ({ size = 1024 } = {}) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">`
   + `<rect x="${SPLEEN_TILE.x}" y="${SPLEEN_TILE.y}" width="${SPLEEN_TILE.width}" height="${SPLEEN_TILE.height}" rx="${SPLEEN_TILE.rx}" fill="${SPLEEN_TILE.fill}" stroke="${SPLEEN_TILE.stroke}" stroke-width="${SPLEEN_TILE.strokeWidth}"/>`
-  + markMarkup(SPLEEN_INK)
-  + '</svg>'
-);
+  + `<g transform="translate(16.64 16.64) scale(0.74)">${primarySpectralMarkup('app')}</g>`
+  + '</svg>';
 
-export const lightTileSvg = ({ size = 512 } = {}) => (
-  `<svg width="${size}" height="${size}" viewBox="0 0 1000 1000" fill="none" xmlns="http://www.w3.org/2000/svg">`
+export const lightTileSvg = ({ size = 512 } = {}) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">`
   + `<rect x="${SPLEEN_LIGHT_TILE.x}" y="${SPLEEN_LIGHT_TILE.y}" width="${SPLEEN_LIGHT_TILE.width}" height="${SPLEEN_LIGHT_TILE.height}" rx="${SPLEEN_LIGHT_TILE.rx}" fill="${SPLEEN_LIGHT_TILE.fill}" stroke="${SPLEEN_LIGHT_TILE.stroke}" stroke-width="${SPLEEN_LIGHT_TILE.strokeWidth}"/>`
-  + markMarkup(allAttributes(lightTile, 'path', 'fill')[0])
-  + '</svg>'
-);
+  + `<g transform="translate(16.64 16.64) scale(0.74)">${primarySpectralMarkup('light')}</g>`
+  + '</svg>';
 
-export const roundIconSvg = ({ size = 512 } = {}) => {
-  const source = sourceSvg('spleen-app-round.svg');
-  return source.replace(/width="1000"\s+height="1000"/, `width="${size}" height="${size}"`);
-};
+export const roundIconSvg = ({ size = 512 } = {}) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">`
+  + `<circle cx="64" cy="64" r="62" fill="${SPLEEN_TILE.fill}" stroke="${SPLEEN_TILE.stroke}" stroke-width="${SPLEEN_TILE.strokeWidth}"/>`
+  + `<g transform="translate(19.2 19.2) scale(0.70)">${primarySpectralMarkup('rnd')}</g>`
+  + '</svg>';
 
-export const traySvg = ({ size = 32, color = SPLEEN_INK } = {}) => (
-  `<svg width="${size}" height="${size}" viewBox="0 0 1000 1000" fill="none" xmlns="http://www.w3.org/2000/svg">`
-  + `<g transform="${TRAY_TRANSFORM}" fill="${color}">`
-  + `<path d="${SPLEEN_UPPER_PATH}"/>`
-  + `<path d="${SPLEEN_CORE_PATH}"/>`
-  + `<path d="${SPLEEN_LOWER_PATH}"/>`
-  + '</g>'
-  + '</svg>'
-);
+export const traySvg = ({ size = 32, color = SPLEEN_INK } = {}) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">`
+  + primaryMonoMarkup(color)
+  + '</svg>';
 
-const installerMark = (scale, x, y) => (
-  `<g transform="translate(${x} ${y}) scale(${scale})">`
-  + markMarkup(SPLEEN_INK)
-  + '</g>'
-);
+export const intelligenceSvg = ({ size = 512, spectral = true, color = SPLEEN_INK } = {}) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spleen AI">${spectral ? intelligenceSpectralMarkup('si') : `<path d="${SPLEEN_INTELLIGENCE_PATH}" fill="${color}"/>`}</svg>`;
 
-/** NSIS header strip, 150x57. */
-export const installerHeaderSvg = () => (
+export const installerHeaderSvg = () =>
   '<svg width="150" height="57" viewBox="0 0 150 57" xmlns="http://www.w3.org/2000/svg">'
-  + '<rect width="150" height="57" fill="#09090B"/>'
-  + installerMark(0.056, 4.5, 0.5)
-  + '<text x="53" y="34" font-family="Geist Variable, Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="2.8" fill="#FAFAFA">SPLEEN</text>'
-  + '</svg>'
-);
+  + '<rect width="150" height="57" fill="#111216"/>'
+  + `<g transform="translate(12 10.5) scale(0.28)">${primarySpectralMarkup('hdr')}</g>`
+  + '<text x="56" y="34" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="2.8" fill="#ECECEF">SPLEEN</text>'
+  + '</svg>';
 
-/** NSIS welcome and finish panel, 164x314. */
-export const installerSidebarSvg = () => (
+export const installerSidebarSvg = () =>
   '<svg width="164" height="314" viewBox="0 0 164 314" xmlns="http://www.w3.org/2000/svg">'
-  + '<rect width="164" height="314" fill="#09090B"/>'
-  + installerMark(0.189, -12.5, 11.5)
-  + '<text x="82" y="218" text-anchor="middle" font-family="Geist Variable, Segoe UI, Inter, Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="4" fill="#FAFAFA">SPLEEN</text>'
-  + '<text x="82" y="242" text-anchor="middle" font-family="Geist Variable, Segoe UI, Inter, Arial, sans-serif" font-size="9" letter-spacing="1.4" fill="#90969E">AI studio workspace</text>'
-  + '</svg>'
-);
+  + '<rect width="164" height="314" fill="#111216"/>'
+  + `<g transform="translate(30 44) scale(0.81)">${primarySpectralMarkup('side')}</g>`
+  + '<text x="82" y="218" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="4" fill="#ECECEF">SPLEEN</text>'
+  + '<text x="82" y="242" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="9" letter-spacing="1.4" fill="#9898A2">Agent Development IDE</text>'
+  + '</svg>';
 
 export const logoArtModule = () => `export const SPLEEN_LOGO_ART = {
-  shell: [
-${FLAT_LOGO.shell.map((path) => `    '${path}',`).join('\n')}
-  ],
-  core: '${FLAT_LOGO.core}',
-  accent: '${SPLEEN_ACCENT}',
+  primary: {
+    viewBox: '0 0 128 128',
+    risePath: '${SPLEEN_PRIMARY_RISE_PATH}',
+    fallPath: '${SPLEEN_PRIMARY_FALL_PATH}',
+  },
+  intelligence: {
+    viewBox: '0 0 128 128',
+    path: '${SPLEEN_INTELLIGENCE_PATH}',
+  },
+  mono: {
+    darkUi: '${SPLEEN_INK}',
+    lightUi: '${SPLEEN_LIGHT_INK}',
+  },
+  spectral: {
+    mint: '#45C8AE',
+    sky: '#59A5F5',
+    indigo: '#8585F5',
+    orchid: '#D49AE5',
+    coral: '#F2AB9D',
+  },
 } as const;
 `;

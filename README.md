@@ -29,7 +29,7 @@ No Electron runtime is shipped. The Windows desktop application bundles a native
 #### Settings & Tutorial Launchers
 <img src="docs/references/settings_general.png" alt="Spleen Settings General" />
 
-#### Light Theme (`frame-light`)
+#### Light Theme (`spleen-carbon-light`)
 <img src="docs/references/desktop_light.png" alt="Spleen Light Theme workspace" />
 
 </details>
@@ -50,9 +50,20 @@ No Electron runtime is shipped. The Windows desktop application bundles a native
 - **Automations**: The **Automations** page (formerly Scheduled tasks) runs a prompt on a schedule. **Set up in chat** has the agent ask what should run and when, then create it.
 - **Memory**: **Settings -> Memory** lists what the agent remembers about you and about each project. **Pin** an entry to keep it exactly as it is; the agent and the automatic tidy-up cannot rewrite or delete a pinned entry.
 
-### Look & Seasonal Touches
-- **Spleen Obsidian** (default in v2.0, `obsidian-dark` / `obsidian-light`) brings a near-black (`#050507` / `#0B0C10` / `#12141A`) Freebuff/Antigravity-inspired workspace with the v2.0 Obsidian Prism brand mark, 1px hairline boundaries, and top-header controls for **Hosted Model Selector** (`/model`), **Multi-Clock Quota HUD** (`/quota`), **4-Layer `AGENTS.md` Inspector** (`/agents`), **Planner/Executor Orchestrator** (`/plan`), **4-Tab Swarm Workspace & Hexagon Hive** (`Alt+S` / `/swarm`), and **Mission Hub** (`/mission`, `/research`). **Frame** (`frame-dark` / `frame-light`) and **Spleen Classic** (`spleen-dark` / `spleen-light`) remain selectable under **Settings -> Appearance**.
+### Look & Dual-Mark Identity
+- **Spleen v3.0 Carbon Workbench** (`spleen-carbon-dark` / `spleen-carbon-light`) pairs a 3-column Antigravity + Freebuff layout (`240px` matte `#0E0E0F` sidebar, `#121213` workspace canvas, toggleable right split pane for `Diffs`, `Files`, `Git`, `Terminal`, `Browser`, and `Swarm`) with Spleen's official **Dual-Mark Identity**: **Spleen Primary** (`spleen-primary.svg`) for application chrome and **Spleen Intelligence** (`spleen-intelligence.svg`) for AI agents, Bots, swarms, and deep research — adapting smoothly between monochrome (`#E8E8EB` / `#242428`) and spectral color when agents run.
+- **10 Dedicated Spaces**: **Home** (`Alt+1`), **Conversations** (`Alt+2`), **Projects** (`Alt+3`), **Agent Studio** (`Alt+4`), **Plans & Automations** (`Alt+5`), **Computer** (`Alt+6`), **Research** (`Alt+7`), **Instructions Studio** (`Alt+8`), **Integrations** (`Alt+9`), and **Settings** (`Alt+0`), all linked through Global Search (`Ctrl+K`).
 - **Seasonal effects** (on by default, **Settings -> Appearance**): snow and a snow cap on the composer in December, sparkles at New Year and Lunar New Year, hearts in February, petals in spring, leaves in autumn and embers at Halloween (hemisphere-aware). Turn them off in one setting; see `packages/ui/src/lib/seasonal/DOCUMENTATION.md` to change or remove them.
+
+```mermaid
+flowchart LR
+  Sidebar["Left Sidebar (#0E0E0F)"] --> Router["10-Space Router (#121213)"]
+  Sidebar --> Palette["Global Search (Ctrl+K)"]
+  Router --> Chat["Conversations & Model Browser"]
+  Router --> Studio["Agent Studio (/swarm) & Plans"]
+  Router --> Tools["Computer, Research & Instructions"]
+  TopStrip["38px Top Strip"] --> SplitPane["Right Split Pane (Diffs/Files/Git/Terminal/Browser/Swarm)"]
+```
 
 ### 2. First-Class Computer Use (Semantic-First)
 - **Layered Interaction Hierarchy**:

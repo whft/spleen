@@ -144,7 +144,7 @@ Both version rows occupy space from the first frame so asynchronous lookups leav
 
 ### Why the logo shares generated geometry with startup splashes
 
-`scripts/brand/generate.mjs` derives `spleenLogoArt.ts` from `scripts/brand/geometry.mjs` and also writes the pre-React splashes, keeping the handoff's pose identical. Levitation is a 1.8 s `y` keyframe on `SpleenLogo` that starts and ends in that pose; the animated variant's breathing comes from `useSpinnerPhase`. The mark's node sits outside the shell's stroked group in both the component and the generated assets, so it keeps its fill at every size.
+`scripts/brand/generate.mjs` derives `spleenLogoArt.ts` from `scripts/brand/geometry.mjs` (`docs/brand/source/spleen-primary.svg` and `spleen-intelligence.svg`, both on a `128x128` viewBox) and writes all splashes and platform icons with exact source geometry. `SpleenLogo` renders the primary application mark, while `SpleenIntelligenceLogo` renders the AI/agent/swarm mark; both support theme-adaptive monochrome (`#E8E8EB` dark UI / `#242428` light UI) to spectral transitions when AI work is active.
 
 ### Why celebrations keep their own colours and deterministic spread
 

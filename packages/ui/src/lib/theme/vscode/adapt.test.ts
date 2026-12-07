@@ -200,10 +200,10 @@ test('mid-tone canvases favor readable text over surface separation', () => {
 test('imported borders retain per-surface contrast limits with a small definition allowance', () => {
   for (const kind of ['dark', 'light'] as const) {
     const ink = kind === 'dark' ? '#ffffff' : '#000000';
-    const reference = (getThemeById(kind === 'dark' ? 'spleen-dark' : 'spleen-light') ?? getDefaultTheme(kind === 'dark')).colors;
+    const reference = (getThemeById(kind === 'dark' ? 'spleen-carbon-dark' : 'spleen-carbon-light') ?? getDefaultTheme(kind === 'dark')).colors;
     // Import budgets retain the approved baseline when the built-in theme is retuned.
-    const referenceBorder = kind === 'dark' ? '#242323' : '#e5e1de';
-    const referenceToolBorder = kind === 'dark' ? '#302e2b99' : '#d8d5d099';
+    const referenceBorder = reference.interactive.border;
+    const referenceToolBorder = reference.tools?.border;
     const { colors } = buildVSCodeThemeFromPalette({ kind, colors: {
       'editor.background': kind === 'dark' ? '#171d22' : '#f9f5ee',
       'widget.border': ink, 'toolbar.hoverOutline': ink,

@@ -1,54 +1,92 @@
-# Spleen Design System (`DESIGN.md`)
+# Spleen v3.0 Design System (`DESIGN.md`)
 
-## 1. Design Philosophy
+Spleen v3.0 is an **agent-first, multi-space AI development IDE** inspired by the matte neutral charcoal 3-column workbench of **Google Antigravity** and the zero-spend model transparency, failover clarity, and parallel worktree workflows of **Freebuff** (`CodebuffAI/freebuff`).
 
-Spleen is a native Windows desktop AI engineering environment. Its interface prioritizes:
-- Deep near-black obsidian surfaces with restrained surface contrast and 1px hairline boundaries.
-- Compact, legible typography and 4px spatial rhythm built for multi-hour engineering sessions.
-- Zero gratuitous gradients, glows, oversized banners, or decorative motion.
-- Real runtime state reflected honestly in every icon, badge, counter, and progress indicator.
+## 1. Visual Identity & Dual-Mark Brand Assets
 
-## 2. Authoritative Obsidian Dark Color Tokens
+- **Dual-Mark System**:
+  - **Spleen Primary (`SpleenLogo` / `docs/brand/source/spleen-primary.svg`)**: Official application identity (`viewBox="0 0 128 128"`) with spectral gradients (`#45C8AE -> #59A5F5 -> #8585F5 -> #D49AE5` and `#F2AB9D -> #D28BE1 -> #758EF5 -> #48B7E8`).
+  - **Spleen Intelligence (`SpleenIntelligenceLogo` / `docs/brand/source/spleen-intelligence.svg`)**: Official identity for Spleen AI, Bots, autonomous agents, swarms, and intelligence surfaces.
+  - **Theme-Adaptive Monochrome & Spectral Transitions**: Minimal nav, tray, and idle states render monochrome (`#E8E8EB` dark UI / `#242428` light UI) and smoothly cross-fade (`280ms`) into spectral color when agents are active, thinking, or executing.
+- **Restrained Carbon UI**: All legacy `#6366F1` / `#818CF8` / `#4F46E5` / `#A5B4FC` UI highlights and `Spleen` / `Spleen Classic` (`frame-*` / `spleen-*` / `obsidian-*`) legacy themes are permanently removed.
+- **Unified Built-in Theme Pair**:
+  - `spleen-carbon-dark` (default dark)
+  - `spleen-carbon-light` (default light)
 
-Registered in `packages/ui/src/lib/theme/themes/obsidian-dark.json` (with light companion `obsidian-light.json`):
+### Color Tokens
 
-| Token | Value | Role |
+| Role | `spleen-carbon-dark` | `spleen-carbon-light` | Usage |
+|---|---|---|---|
+| Sidebar / Recess (`--surface-muted`) | `#0E0E0F` | `#EEF2F6` | Left navigation & session sidebar |
+| Workspace Canvas (`--surface-background`) | `#121213` | `#F8FAFC` | Center conversation & space canvas |
+| Elevated / Composer (`--surface-elevated`) | `#17171A` | `#FFFFFF` | Floating composer, right split pane, cards |
+| Subtle / Hover (`--surface-subtle`) | `#222226` | `#E2E8F0` | Active pills, hover states |
+| Hairline Border (`--interactive-border`) | `#27272C` | `#D0D8E4` | 1px structural dividers |
+| Hover Border (`--interactive-border-hover`) | `#50505B` | `#B8C3D2` | Focused inputs & interactive edges |
+| Primary Text (`--surface-foreground`) | `#ECECEF` | `#0F172A` | Headings, body prose |
+| Muted Text (`--surface-muted-foreground`) | `#9898A0` | `#475569` | Timestamps, secondary metadata |
+| Primary Accent (`--primary-base`) | `#58A6FF` | `#0369A1` | Links, active focus rings, indicators |
+| Primary Send CTA (`.spleen-send-circle`) | `#2F81F7` | `#0369A1` | Circular submit button |
+| Success (`--status-success`) | `#3FB950` | `#059669` | Diff additions, passing checks |
+| Warning (`--status-warning`) | `#E3B341` | `#B45309` | Zero-spend warnings, cooldowns |
+| Error (`--status-error`) | `#F85149` | `#DC2626` | Diff deletions, emergency stop |
+
+All text/surface pairs meet **WCAG >= 4.5:1** contrast (verified automatically by `packages/ui/src/lib/theme/definition.test.ts`).
+
+---
+
+## 2. Typography & Browser Surfaces
+
+- **UI Sans**: `Inter`, `Geist Variable`, `-apple-system`, `Segoe UI`, `sans-serif`.
+- **Code & Telemetry Mono**: `JetBrains Mono`, `Geist Mono`, `ui-monospace`, `monospace`.
+- **Tabular Numerals**: All quota hours, token counts, step counters, and timestamps use `.tabular-nums` (`font-variant-numeric: tabular-nums`).
+- **Browser Surface Polish** (`packages/ui/src/styles/ide-tokens.css`):
+  - Brand-tinted text selection (`::selection`)
+  - Accent `caret-color`
+  - 6px custom rounded scrollbars
+  - Crisp `2px` `:focus-visible` outlines
+
+---
+
+## 3. Spatial Architecture (3-Column Antigravity + Freebuff Layout)
+
+1. **Unified Matte Left Sidebar (`240px`, `#0E0E0F`)**:
+   - Top bar: Spleen mark, Back/Forward history (`←` `→`), Global Search (`Ctrl+K`), Collapse toggle.
+   - `+ New Conversation` primary pill button.
+   - Primary Space Links (`Home`, `Agent Studio`, `Automations`, `Computer`, `Research`, `Instructions`, `Plugins`) with live worker/inbox/driver badges.
+   - `Projects` tree (real registered projects + worktrees).
+   - `Conversations` list (active `#242428` pill + right-aligned muted timestamps).
+   - Pinned bottom `Settings` button.
+2. **Center Canvas (`flex-1`, `#121213`)**:
+   - `38px` Top Strip: Active space title, Freebuff-style Model Selector pill (`Orchestrator · <Model>` + Free/Zero-Spend indicator), Quota/Hours pill, Split Workspace toggle.
+   - Active Space view (`ChatView` kept mounted underneath so active streams never drop).
+3. **Right Tabbed Split Workspace Pane (`46%`, `#141416`, toggleable)**:
+   - Horizontal tabs: `Diffs`, `Files`, `Git`, `Terminal`, `Browser`, `Swarm`.
+   - Lets developers inspect code, diffs, terminal output, or live browser previews side-by-side with the agent conversation.
+
+---
+
+## 4. The 10 IDE Spaces
+
+| Space | Shortcut | Purpose |
 |---|---|---|
-| `--bg-canvas` / `--surface-background` | `#050507` | Main application canvas |
-| `--bg-surface` / `--surface-muted` | `#0B0C10` | Sidebars, secondary panels, docked rails |
-| `--bg-elevated` / `--surface-elevated` | `#12141A` | Cards, dialogs, popovers, inputs, drawers |
-| `--bg-hover` / `--interactive-hover` | `#191C24` | Interactive row hover & active neutral fill |
-| `--border-subtle` / `--interactive-border` | `#1E212B` | Subtle 1px structural dividers and borders |
-| `--border-strong` / `--interactive-border-hover` | `#2E3342` | Elevated frames, focused borders, active controls |
-| `--text-primary` / `--surface-foreground` | `#F4F5F7` | Primary text and headings |
-| `--text-secondary` | `#9CA3AF` | Secondary text, labels, metadata |
-| `--text-muted` / `--surface-muted-foreground` | `#818898` (nudged from `#5B6270` for 4.5:1 WCAG contrast on `#12141A`) | Captions, hints, quiet metadata |
-| `--accent` / `--primary-base` | `#6366F1` | Primary actions, active indicators |
-| `--accent-soft` / `--primary-hover` | `#818CF8` | Primary hover and soft accents |
-| `--swarm-arc` | `#38BDF8` | Animated Hive message arcs tied to real Board events |
-| `--swarm-wait` / `--swarm-amber` | `#F59E0B` | Standing-by / unresolved dependency dashed arrows |
-| `--swarm-done` / `--status-ok` | `#10B981` | Completed group borders, verified sign-off |
-| `--status-warn` | `#F59E0B` | Warnings, cooldowns, pending approvals |
-| `--status-err` | `#EF4444` | Errors, failed tasks, rejected verification |
+| **Home** | `Alt+1` | Multi-mode launcher (`Chat` / `Swarm` / `Plan` / `Research`) + recent sessions & live workspace telemetry |
+| **Conversations** | `Alt+2` | Streaming chat, inline diffs, artifacts, floating charcoal composer, slash commands |
+| **Projects** | `Alt+3` | Active project & worktree switcher with `Files`, `Diff Review`, `Git`, and `Terminal` |
+| **Agent Studio** | `Alt+4` | Multi-agent `/swarm` topology graph (`Coordinator → Workers → Verifier`), live board, pause/steer/approve |
+| **Plans & Automations** | `Alt+5` | Plain-language visual step plans, Mission Control workflows, approval inbox, and cron schedules |
+| **Computer** | `Alt+6` | Desktop snapshot & UIA action log with consent toggles + Emergency Stop, and built-in Browser pane |
+| **Research** | `Alt+7` | Deep Research query runner, Markdown report synthesis, and cited sources/findings |
+| **Instructions Studio** | `Alt+8` | Visual 4-layer `AGENTS.md` stack, Markdown editor/preview, conflict & variable linter, model compare |
+| **Integrations** | `Alt+9` | Providers & Model Gateway (Zen, Claude Code, Codex), MCP/Plugins catalog, Bots & Remote pairing |
+| **Settings** | `Alt+0` | Appearance (`Spleen Carbon`), Chat, Shortcuts, Memory, Git, Desktop, Updates |
 
-## 3. Typography & Spacing
+---
 
-- **UI Sans:** Geist Variable / Inter / system UI stack (`--font-sans`).
-- **Monospace:** Geist Mono / JetBrains Mono (`--font-mono`) for code, diffs, paths, terminal output, quota timers, and agent IDs.
-- **Scale:** 11–12px compact metadata, 13–14px standard UI controls, 14–15px conversation prose, 14–16px section headers.
-- **Grid:** 4px increments; compact desktop controls 28–32px; regular controls 34–40px; 1px borders; RTL logical properties (`ms-`/`me-`/`ps-`/`pe-`/`inset-s-`/`inset-e-`/`text-start`).
+## 5. Craft-Floor Rules
 
-## 4. Native Spleen Icon System (`packages/ui/src/components/icons/spleen/`)
-
-- **`SpleenMark`**: Four-point geometric prism sparkle (`#38BDF8 -> #6366F1 -> #A855F7`) with true SVG mask inner diamond cutout, collision-free `useId()` gradient IDs, color and monochrome variants, and optional activity pulse.
-- **`SwarmBeeIcon`**: 24×24 geometric bee representing coordinators, workers, verifiers, and monitors. Visual state strictly reflects live runtime state (`active`, `standing_by`, `verifying`, `verified`, `paused`, `retired`, `killed`).
-- **`HiveIcon`**: Compact three-hexagon cluster for Swarm controls, header toggle, and grouped activity.
-- **`ProviderIcon`**: Centralized developer-family SVG registry (`anthropic`, `google`, `openai`, `deepseek`, `nvidia`, `meta`, `upstage`, `reflection`, `minimax`, `qwen`, `moonshot`, `zai`, `mistral`, `openrouter`, `groq`, `cloudflare`, `opencode`, `kilo`) with neutral geometric fallback for unknown/stealth models. Always distinguishes model developer from inference gateway.
-
-## 5. Workspace Surfaces
-
-- **Left Sidebar**: Spleen branding, conversations, projects, worktrees, search, active runs, and navigation.
-- **Main Workspace**: Conversation stream, compact expandable tool calls, inline diffs, composer with slash autocomplete (`/swarm`, `/model`, `/plan`, `/agents`, `/rules`, `/goal`, `/loop`, `/import`), and Planner/Executor mode bar.
-- **Header Controls**: Hosted Model Selector trigger, Quota Usage HUD pill, `AGENTS.md · N layers` indicator, and `HiveIcon` Swarm Workspace toggle (`Alt+S`).
-- **Four-Tab Swarm Workspace**: `Overview`, `Board`, `Members`, and interactive Hexagon `Graph` with deterministic Time-Travel Replay.
-- **In-App `AGENTS.md` Inspector**: `Edit`, `Effective Preview`, and `Compare` modes across Global, Workspace/Directory, Provider, Exact Model, and Role layers.
+- **No eyebrow/kicker labels** above headings.
+- **No card-grid slop** (prefer structured hairline rows and split panes over repetitive icon+heading+text cards).
+- **No one-sided accent bars** on rounded boxes (use full 1px borders or subtle surface fills).
+- **No infinite CSS animations** on persistent UI elements (idle workers show calm status text; active work uses `Spinner` or `BusyDots`).
+- **Real state only**: every control reads/writes real Zustand stores and `/api/*` backend endpoints.

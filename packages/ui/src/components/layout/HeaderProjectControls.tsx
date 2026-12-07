@@ -13,7 +13,7 @@ import { ProjectActionRunIndicator } from './ProjectActionRunIndicator';
 import { resolveProjectActionIconName } from '@/lib/projectActions';
 import { OpenInAppButton } from '@/components/desktop/OpenInAppButton';
 import { useProjectActionsContext } from '@/hooks/useProjectActionsContext';
-import { PlatformHeaderControls } from '@/components/workspace/PlatformHeaderControls';
+import { IdeTopStrip } from '@/components/ide/IdeTopStrip';
 
 const HeaderProjectActionComponent: React.FC<{ buttonClassName: string }> = ({ buttonClassName }) => {
   const { t } = useI18n();
@@ -119,7 +119,7 @@ const HeaderProjectControlsComponent: React.FC<{ buttonClassName: string }> = ({
   const projectActionsContext = useProjectActionsContext();
   return (
     <>
-      <PlatformHeaderControls buttonClassName={buttonClassName} />
+      <IdeTopStrip buttonClassName={buttonClassName} />
       {projectActionsContext ? (
         <>
           <OpenInAppButton directory={projectActionsContext.directory} buttonClassName={buttonClassName} />

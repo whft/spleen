@@ -1,91 +1,49 @@
 # Spleen brand identity
 
-The Fold identity kit is the source of every Spleen mark. Its vectors
-live in `docs/brand/source`; its UI icon set is in `docs/brand/ui-icons`; its
-authored palette is in `docs/brand/tokens.json`. The app never redraws the mark
-by hand.
+Spleen uses an official dual-mark visual identity. Every vector lives in `docs/brand/source`; its UI icon set is in `docs/brand/ui-icons`; its authored palette is in `docs/brand/tokens.json`. The app never redraws either mark by hand.
 
-## Mark
+## Dual-Mark System
 
-The v2.0 Obsidian Prism mark is a 180-degree symmetric twin-blade geometric monogram in alabaster (`#FAFAFA`) framing an indigo (`#6366F1`) core prism diamond. Open cuts separate all three pieces cleanly at 16px taskbar and favicon sizes. The app tile uses deep obsidian (`#050507`) with a `#1E212B` edge and a corner radius of 224/1000.
+Both marks share a `128x128` coordinate system (`viewBox="0 0 128 128"`), preserve exact source geometry across every generated target, and ship in spectral and theme-adaptive monochrome variants:
 
-| Variant | Source | Use |
-|---|---|---|
-| App icon | `source/spleen-app-icon.svg` | Windows installer, taskbar, PWA, Apple touch, VS Code Marketplace, iOS and Android icons |
-| Round icon | `source/spleen-app-round.svg` | Android round launcher |
-| Light tile | `source/spleen-light-tile.svg` | light README badge, `logo-light-512x512.svg` |
-| Symbol | `source/spleen-symbol-color-transparent.svg` | in-app logo, splash, loading states |
-| Monochrome symbol | `source/spleen-symbol-bone-transparent.svg`, `spleen-symbol-ink-transparent.svg`, `spleen-symbol-white-transparent.svg` | single-colour contexts |
-| Tray | `source/spleen-tray-white.svg`, `spleen-tray-black.svg` | Windows notification area, no tile |
-| Ring | `source/spleen-ring-bone.svg`, `spleen-ring-white.svg` | optional splash artwork |
+| Mark | Component | Source SVGs | Role |
+|---|---|---|---|
+| **Spleen Primary** | `SpleenLogo` (`[data-brand-mark="primary"]`) | `spleen-primary.svg`, `spleen-primary-mono-dark.svg`, `spleen-primary-mono-light.svg` | Official application identity: app icons, installers, favicons, splash, sidebar brand, empty state |
+| **Spleen Intelligence** | `SpleenIntelligenceLogo` (`[data-brand-mark="intelligence"]`) | `spleen-intelligence.svg`, `spleen-intelligence-mono-dark.svg`, `spleen-intelligence-mono-light.svg` | Spleen AI, Bots, autonomous agents, swarms, research, and intelligence features |
 
-## Color
+### Spectral & Monochrome Variants
+
+- **Spectral primary gradients**:
+  - Spleen Primary: `#45C8AE -> #59A5F5 -> #8585F5 -> #D49AE5` and `#F2AB9D -> #D28BE1 -> #758EF5 -> #48B7E8`
+  - Spleen Intelligence: `spectrum` linear gradient (`#3CD1B5 -> #5CA3F9 -> #997FEF -> #E3A7C9`) with `warm` (`#F5A48E`) and `mint` (`#45D8BC`) radial glows
+- **Theme-adaptive monochrome variants**:
+  - Dark UI monochrome: `#E8E8EB`
+  - Light UI monochrome: `#242428`
+- **Active AI transitions**:
+  - Monochrome marks (`data-brand-mode="monochrome"`) smoothly transition (`280ms cubic-bezier(0.22, 1, 0.36, 1)`) to spectral colors (`data-brand-mode="spectral"`) when AI agents become active, think, generate, or execute tasks.
+  - Startup and completion animations use finite, non-looping CSS keyframes (`spleen-brand-startup`, `spleen-brand-complete`) honoring `prefers-reduced-motion`.
+
+## Color Tokens
 
 | Token | Value | Theme role |
 |---|---|---|
-| Sidebar / Recess | `#0C0E0D` | Dark sidebar and context rail |
-| Studio Canvas | `#131514` | Dark workspace canvas |
-| Popover / Overlay | `#252825` | Floating menus and command palette |
-| Raised Card / Composer | `#1E211F` | Composer and raised controls |
-| Selection | `#303831` | Selected rows and controls |
-| Border | `#353B35` | `interactive.border` |
-| Primary text and action | `#F3F2EC` | Dark foreground and primary fill |
-| Secondary | `#A5A8A2` | `surface.mutedForeground` |
-| Success | `#7BA85E` | `status.success` |
-| Warning | `#D4A85B` | `status.warning` |
-| Danger | `#D47070` | `status.error` |
-| Focus | `#DBEBCE` | `interactive.focus` |
+| Sidebar / Recess | `#0E0E0F` | Matte charcoal left sidebar |
+| Studio Canvas | `#121213` | Center conversation & space canvas |
+| Raised Card / Composer | `#17171A` | Floating composer & elevated panes |
+| Selection / Active Pill | `#242428` | Selected rows and active pills |
+| Border | `#27272C` | `interactive.border` (1px hairline) |
+| Primary text | `#ECECEF` | Dark foreground |
+| Secondary text | `#9898A0` | `surface.mutedForeground` |
+| Primary Accent | `#58A6FF` | Electric Blue focus, links, active actions (`#2F81F7` primary CTA fill) |
+| Success | `#3FB950` | `status.success` |
+| Warning | `#E3B341` | `status.warning` |
+| Danger | `#F85149` | `status.error` |
 
-`spleen-light` uses `#FAFAF6` for the canvas, `#EFEFE9` for the sidebar, and `#212521` for text. Both built-in themes use a muted green focus color.
+`spleen-carbon-light` uses `#F8FAFC` for the canvas, `#EEF2F6` for the sidebar, `#0F172A` for text, and `#0369A1` for primary links and actions. Both built-in themes contain zero legacy purple UI highlights.
 
-## Geometry and type
+## Asset Rules
 
-- UI icon grid: 24x24, 1.85 stroke, round caps and joins.
-- Control radii: 4, 6, 9, 12 px; spacing basis 4 px.
-- UI font stack: Geist Variable, Geist, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif.
-- Mono stack: Geist Mono Variable, Geist Mono, ui-monospace, SFMono-Regular, Menlo, monospace.
-- No gradients, glows, glass panels or decorative shadows in brand artwork.
-
-## Asset rules
-
-- Transparent exports keep their alpha. Tray and splash artwork never carry a
-  baked background.
-- The tray uses the monochrome glyph, never the rounded app tile.
-- The titanium core belongs to the brand mark and the app icon. Utility icons do not get a dot.
-- Light surfaces use the ink symbol or light tile. Never place bone artwork on
-  white.
-- Generic UI icons stay on the existing Remixicon `Icon` component. The kit's
-  24 UI SVGs are kept as shape reference and for app-specific marks only.
-- Every generated file comes from `bun run brand:generate`; `--check` fails when
-  a text output was edited by hand.
-
-## Where the assets go
-
-| Output | Consumer |
-|---|---|
-| `packages/desktop/src-tauri/icons/icon.ico`, `32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.png` | Tauri bundle, NSIS installer, taskbar and Start menu |
-| `packages/desktop/src-tauri/icons/installer-header.bmp`, `installer-sidebar.bmp` | NSIS header strip and welcome/finish panel |
-| `packages/desktop/src-tauri/icons/tray.png` | Tauri tray, compiled into the binary |
-| `packages/desktop/src-tauri/icons/app-icon.svg` | editable source copy for the desktop shell |
-| `packages/web/public/favicon.svg`, `favicon-16.png`, `favicon-32.png`, `apple-touch-icon*.png` | browser tabs, iOS home screen |
-| `packages/web/public/pwa-*.png` | web app manifest, installable PWA |
-| `packages/web/public/logo-dark-512x512.svg`, `logo-light-512x512.svg` | README and external links |
-| `packages/desktop/splash/index.html`, `packages/web/index.html`, `packages/vscode/src/webviewHtml.ts`, `packages/web/server/lib/opencode/static-routes-runtime.js` | pre-React loading mark |
-| `packages/ui/src/components/ui/spleenLogoArt.ts` | React `SpleenLogo` |
-| `packages/vscode/assets/app-icon.png`, `icon.svg`, `icon-titlebar.svg`, `icon-scm-titlebar.svg` | Marketplace icon, activity bar and view title icons |
-| `packages/mobile/ios/.../AppIcon-512@2x.png`, `Splash.imageset` | iOS app icon and launch screen |
-| `packages/mobile/android/.../mipmap-*`, `drawable-*` | Android launcher, adaptive icon, splash and notification small icon |
-| `packages/ui/src/components/icon/sprite.ts` (`spleen`) | brand glyph in model pickers and tool rows |
-| `docs/references/badges/spleen-logo-*.svg` | README header |
-
-## Verification
-
-```bash
-bun run brand:generate --check
-bun run brand:audit
-bun run --cwd packages/desktop test
-```
-
-The generator test checks that every generated text output matches the checked-in
-files and that the app icon keeps the tile, bone stroke and accent node. Windows
-builds then verify the installer, taskbar, tray and splash in the real app.
+- Exact SVG path geometry from `docs/brand/source/*.svg` is preserved verbatim across all generated ICO, PNG, favicon, installer, tray, PWA, VS Code, and mobile assets.
+- Tray and monochrome navigation icons use the monochrome glyph (`#E8E8EB` on dark, `#242428` on light), never the rounded app tile.
+- Generic UI icons stay on the `<Icon name="..." />` sprite component (`docs/brand/ui-icons`).
+- Every generated file comes from `bun run brand:generate`; `bun run brand:generate --check` fails if any generated text output drifts.

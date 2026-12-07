@@ -26,6 +26,7 @@ import { themeSchema, themeListSchema, type ThemeDefinition } from '@/lib/theme/
 import { ThemeImportError } from '@/lib/theme/importErrors';
 import { getRuntimeKey, subscribeRuntimeEndpointChanged } from '@/lib/runtime-switch';
 import { subscribeSpleenEvents } from '@/lib/spleenEvents';
+import { runV3WorkspaceMigration } from '@/lib/migrations/v3WorkspaceMigration';
 import {
   adoptThemePreferencesForRuntime,
   resolveThemePreferencesForRuntime,
@@ -81,6 +82,7 @@ const buildInitialPreferences = (defaultThemeId?: string): ThemePreferences => {
   let themeMode: ThemeMode = 'system';
 
   if (typeof window !== 'undefined') {
+    runV3WorkspaceMigration();
     const resolvedPreferences = resolveThemePreferencesForRuntime(getRuntimeKey());
     themeMode = resolvedPreferences.themeMode;
     lightThemeId = resolvedPreferences.lightThemeId;
