@@ -44,6 +44,8 @@ jobs:
             server/lib/deep-research/ \
             server/lib/opencode/core-routes.test.js
           bun run --cwd packages/desktop test
+          bun test packages/web/server/lib/tailscale-tunnel.test.js
+          bun test packages/web/server/lib/tunnels/executable-search.test.js
       - name: UI unit tests (isolated per file)
         shell: bash
         run: |

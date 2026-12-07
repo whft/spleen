@@ -1,7 +1,10 @@
 import { spawn, spawnSync } from 'child_process';
 import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import {
   createExecutableSearchEnv,
+  findExecutableOnPath,
   resolveExecutableLaunchTarget,
 } from './tunnels/executable-search.js';
 import { TUNNEL_MODE_FUNNEL, TunnelServiceError } from './tunnels/types.js';
@@ -16,13 +19,43 @@ const OPERATOR_HELP = 'Tailscale does not let this user share ports. Run: sudo t
 // external: https://github.com/tailscale/tailscale/blob/main/cmd/tailscale/tailscale.go The macOS app binary needs CLI mode when launched without terminal variables.
 const withCliEnv = (env) => ({ ...env, TAILSCALE_BE_CLI: '1' });
 
+const getWindowsTailscaleCandidates = (env) => {
+  const programFiles = env?.ProgramFiles || env?.PROGRAMFILES || env?.ProgramW6432 || 'C:\\Program Files';
+  const programFilesX86 = env?.['ProgramFiles(x86)'] || env?.['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)';
+  const localAppData = env?.LOCALAPPDATA || env?.LocalAppData || env?.localappdata
+    || path.win32.join(env?.USERPROFILE || env?.UserProfile || os.homedir(), 'AppData', 'Local');
+
+  return [
+    path.win32.join(programFiles, 'Tailscale', 'tailscale.exe'),
+    path.win32.join(programFilesX86, 'Tailscale', 'tailscale.exe'),
+    path.win32.join(programFiles, 'Tailscale IPN', 'tailscale.exe'),
+    path.win32.join(localAppData, 'Tailscale', 'tailscale.exe'),
+  ];
+};
+
 export function resolveTailscaleTarget({
   env = process.env,
   platform = process.platform,
   existsSync = fs.existsSync,
 } = {}) {
+  const searchEnv = withCliEnv(createExecutableSearchEnv({ env, platform }));
+  const override = (env?.SPLEEN_TAILSCALE_BIN || env?.TAILSCALE_BIN || '').trim();
+  if (override && existsSync(override)) {
+    return { command: override, env: searchEnv };
+  }
   if (platform === 'darwin' && existsSync(MAC_APP_CLI_PATH)) {
-    return { command: MAC_APP_CLI_PATH, env: withCliEnv(createExecutableSearchEnv({ env, platform })) };
+    return { command: MAC_APP_CLI_PATH, env: searchEnv };
+  }
+  if (platform === 'win32') {
+    const onPath = findExecutableOnPath('tailscale', { env, platform });
+    if (onPath) {
+      return { command: onPath, env: searchEnv };
+    }
+    for (const candidate of getWindowsTailscaleCandidates(env)) {
+      if (existsSync(candidate)) {
+        return { command: candidate, env: searchEnv };
+      }
+    }
   }
   const target = resolveExecutableLaunchTarget('tailscale', { env, platform });
   return target ? { command: target.command, env: withCliEnv(target.env) } : null;
@@ -61,7 +94,7 @@ export function checkTailscaleRunning({ target, spawnSyncImpl = spawnSync }) {
   if (state === 'Running') {
     return { ready: true, detail: 'Tailscale is running and signed in.' };
   }
-  if (state === 'NeedsLogin' || state === 'NeedsMachineAuth') {
+  if (state === 'NeedsLogin' || state === 'NeedsMachineAuth' || state === 'NoState') {
     return { ready: false, detail: 'Tailscale is not signed in. Open Tailscale and sign in.' };
   }
   if (state === 'Stopped') {
