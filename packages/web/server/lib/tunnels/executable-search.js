@@ -31,6 +31,27 @@ const getWindowsAppsDirectory = (env) => {
   return path.win32.join(os.homedir(), 'AppData', 'Local', 'Microsoft', 'WindowsApps');
 };
 
+const getWindowsFallbackDirectories = (env) => {
+  const programFiles = getEnvValue(env, ['ProgramFiles', 'PROGRAMFILES', 'ProgramW6432']) || 'C:\\Program Files';
+  const programFilesX86 = getEnvValue(env, ['ProgramFiles(x86)', 'PROGRAMFILES(X86)']) || 'C:\\Program Files (x86)';
+  const localAppData = getEnvValue(env, ['LOCALAPPDATA', 'LocalAppData', 'localappdata'])
+    || path.win32.join(getEnvValue(env, ['USERPROFILE', 'UserProfile', 'userprofile']) || os.homedir(), 'AppData', 'Local');
+  const programData = getEnvValue(env, ['ProgramData', 'PROGRAMDATA', 'ALLUSERSPROFILE']) || 'C:\\ProgramData';
+
+  return [
+    path.win32.join(programFiles, 'Tailscale'),
+    path.win32.join(programFilesX86, 'Tailscale'),
+    path.win32.join(programFiles, 'Tailscale IPN'),
+    path.win32.join(localAppData, 'Tailscale'),
+    path.win32.join(programFiles, 'cloudflared'),
+    path.win32.join(programFilesX86, 'cloudflared'),
+    path.win32.join(localAppData, 'Programs', 'cloudflared'),
+    path.win32.join(localAppData, 'Microsoft', 'WinGet', 'Links'),
+    path.win32.join(localAppData, 'ngrok'),
+    path.win32.join(programData, 'chocolatey', 'bin'),
+  ];
+};
+
 export function getExecutableSearchDirectories({ env = process.env, platform = process.platform } = {}) {
   const delimiter = platform === 'win32' ? ';' : ':';
   const pathValue = getEnvValue(env, ['PATH', 'Path', 'path']);
@@ -38,6 +59,7 @@ export function getExecutableSearchDirectories({ env = process.env, platform = p
 
   if (platform === 'win32') {
     directories.push(getWindowsAppsDirectory(env));
+    directories.push(...getWindowsFallbackDirectories(env));
   }
 
   const seen = new Set();

@@ -18,6 +18,31 @@ describe('getExecutableSearchDirectories', () => {
     });
 
     expect(directories).toContain('C:\\Users\\Ada\\AppData\\Local\\Microsoft\\WindowsApps');
+    expect(directories).toContain('C:\\Program Files\\Tailscale');
+    expect(directories).toContain('C:\\Program Files (x86)\\cloudflared');
+  });
+
+  it('finds tailscale.exe in Program Files on Windows even when PATH is empty', () => {
+    const tailscalePath = 'C:\\Program Files\\Tailscale\\tailscale.exe';
+    const resolved = findExecutableOnPath('tailscale', {
+      platform: 'win32',
+      env: {
+        PATH: '',
+        ProgramFiles: 'C:\\Program Files',
+        LOCALAPPDATA: 'C:\\Users\\Ada\\AppData\\Local',
+      },
+      fsLike: {
+        statSync: (candidate) => {
+          if (candidate === tailscalePath) {
+            return { isFile: () => true };
+          }
+          throw new Error('not found');
+        },
+        accessSync: () => {},
+      },
+    });
+
+    expect(resolved).toBe(tailscalePath);
   });
 
   it('reads Windows Path casing when PATH is not present', () => {

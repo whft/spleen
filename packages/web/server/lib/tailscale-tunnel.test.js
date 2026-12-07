@@ -80,6 +80,13 @@ describe('checkTailscaleRunning', () => {
     });
   });
 
+  it('asks to sign in when Tailscale is in NoState before initial login', () => {
+    expect(withStatus('{"BackendState":"NoState"}')).toEqual({
+      ready: false,
+      detail: 'Tailscale is not signed in. Open Tailscale and sign in.',
+    });
+  });
+
   it('asks to turn Tailscale on when it is stopped', () => {
     expect(withStatus('{"BackendState":"Stopped"}').detail).toBe('Tailscale is turned off. Turn it on and try again.');
   });
@@ -99,6 +106,25 @@ describe('resolveTailscaleTarget', () => {
 
   it('finds nothing on Linux without tailscale on PATH', () => {
     expect(resolveTailscaleTarget({ env: { PATH: '' }, platform: 'linux', existsSync: () => true })).toBeNull();
+  });
+
+  it('finds C:\\Program Files\\Tailscale\\tailscale.exe on Windows even when PATH is empty', () => {
+    const target = resolveTailscaleTarget({
+      env: { PATH: '', ProgramFiles: 'C:\\Program Files', LOCALAPPDATA: 'C:\\Users\\Ada\\AppData\\Local' },
+      platform: 'win32',
+      existsSync: (candidate) => candidate === 'C:\\Program Files\\Tailscale\\tailscale.exe',
+    });
+    expect(target?.command).toBe('C:\\Program Files\\Tailscale\\tailscale.exe');
+    expect(target?.env.TAILSCALE_BE_CLI).toBe('1');
+  });
+
+  it('honors SPLEEN_TAILSCALE_BIN when present', () => {
+    const target = resolveTailscaleTarget({
+      env: { PATH: '', SPLEEN_TAILSCALE_BIN: 'D:\\Tools\\tailscale.exe' },
+      platform: 'win32',
+      existsSync: (candidate) => candidate === 'D:\\Tools\\tailscale.exe',
+    });
+    expect(target?.command).toBe('D:\\Tools\\tailscale.exe');
   });
 });
 
