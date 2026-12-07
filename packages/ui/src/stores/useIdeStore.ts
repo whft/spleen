@@ -14,11 +14,20 @@ export type IdeSpaceId =
 
 export type ProjectsTabId = 'files' | 'diff' | 'git' | 'terminal';
 type ComputerTabId = 'desktop' | 'browser';
-export type IntegrationsTabId = 'providers' | 'catalog' | 'bots';
+export type IntegrationsTabId = 'plugins' | 'providers' | 'mcp';
 export type PlansTabId = 'plans' | 'workflows' | 'automations' | 'inbox';
-export type WorkspacePaneTabId = 'diffs' | 'files' | 'git' | 'terminal' | 'browser' | 'swarm';
+export type WorkspacePaneTabId =
+  | 'diffs'
+  | 'files'
+  | 'git'
+  | 'terminal'
+  | 'browser'
+  | 'discord'
+  | 'unknowncheats'
+  | 'swarm';
 
 const ACTIVE_SPACE_STORAGE_KEY = 'spleen.ide.activeSpace';
+const DISABLED_PLUGINS_STORAGE_KEY = 'spleen.ide.disabledPlugins';
 
 const VALID_SPACES: readonly IdeSpaceId[] = [
   'home',
@@ -52,6 +61,25 @@ const persistSpace = (space: IdeSpaceId) => {
   }
 };
 
+const readDisabledPlugins = (): string[] => {
+  try {
+    const raw = globalThis.localStorage?.getItem(DISABLED_PLUGINS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => Boolean(id)) : [];
+  } catch {
+    return [];
+  }
+};
+
+const persistDisabledPlugins = (ids: string[]) => {
+  try {
+    globalThis.localStorage?.setItem(DISABLED_PLUGINS_STORAGE_KEY, JSON.stringify(ids));
+  } catch {
+    return;
+  }
+};
+
 interface IdeState {
   activeSpace: IdeSpaceId;
   history: IdeSpaceId[];
@@ -64,6 +92,7 @@ interface IdeState {
   integrationsTab: IntegrationsTabId;
   plansTab: PlansTabId;
   showLegacyRightRail: boolean;
+  disabledPluginIds: string[];
   setActiveSpace: (space: IdeSpaceId) => void;
   goBack: () => void;
   goForward: () => void;
@@ -76,6 +105,8 @@ interface IdeState {
   setIntegrationsTab: (tab: IntegrationsTabId) => void;
   setPlansTab: (tab: PlansTabId) => void;
   setShowLegacyRightRail: (open: boolean) => void;
+  togglePlugin: (id: string) => void;
+  setPluginEnabled: (id: string, enabled: boolean) => void;
 }
 
 const initialSpace = readInitialSpace();
@@ -89,9 +120,10 @@ export const useIdeStore = create<IdeState>((set, get) => ({
   workspacePaneTab: 'diffs',
   projectsTab: 'files',
   computerTab: 'desktop',
-  integrationsTab: 'providers',
+  integrationsTab: 'plugins',
   plansTab: 'plans',
   showLegacyRightRail: false,
+  disabledPluginIds: readDisabledPlugins(),
 
   setActiveSpace: (space) => {
     const current = get();
@@ -134,4 +166,17 @@ export const useIdeStore = create<IdeState>((set, get) => ({
   setIntegrationsTab: (integrationsTab) => set({ integrationsTab }),
   setPlansTab: (plansTab) => set({ plansTab }),
   setShowLegacyRightRail: (showLegacyRightRail) => set({ showLegacyRightRail }),
+  togglePlugin: (id) => {
+    const current = get().disabledPluginIds;
+    const exists = current.includes(id);
+    const next = exists ? current.filter((item) => item !== id) : [...current, id];
+    persistDisabledPlugins(next);
+    set({ disabledPluginIds: next });
+  },
+  setPluginEnabled: (id, enabled) => {
+    const current = get().disabledPluginIds;
+    const next = enabled ? current.filter((item) => item !== id) : Array.from(new Set([...current, id]));
+    persistDisabledPlugins(next);
+    set({ disabledPluginIds: next });
+  },
 }));

@@ -19,6 +19,7 @@ import { planLocalSlashCommand, SESSION_IMPORT_COMMANDS } from '../../composer/s
 import { useSessionImportStore, type ImportProvider } from '@/hooks/useSessionImportDialog';
 import { createNewSwarm, useSwarmWorkspaceStore } from '@/hooks/useSwarmWorkspace';
 import { createOrchestratorPlan, useHostedPlatformStore } from '@/hooks/useHostedPlatform';
+import { useMissionHubStore } from '@/hooks/useMissionHub';
 import { useIdeStore } from '@/stores/useIdeStore';
 import { runForkCommand } from '../../composer/submit/forkCommand';
 import type { ChatInputProps } from './chatInputProps';
@@ -120,6 +121,35 @@ export async function runComposerActionCommand({
                 }
                 return;
             }
+            if (actionName === 'goal') {
+                const goalArg = commandPlan.command.argument.trim();
+                useIdeStore.getState().setPlansTab('workflows');
+                useIdeStore.getState().setActiveSpace('plans');
+                if (goalArg) {
+                    await useMissionHubStore.getState().startWorkflow(goalArg);
+                }
+                return;
+            }
+            if (actionName === 'loop') {
+                const loopArg = commandPlan.command.argument.trim();
+                useIdeStore.getState().setPlansTab('automations');
+                useIdeStore.getState().setActiveSpace('plans');
+                if (loopArg) {
+                    await useMissionHubStore.getState().startWorkflow(`Loop: ${loopArg}`);
+                    toast.success(`Loop created: ${loopArg}`);
+                }
+                return;
+            }
+            if (actionName === 'schedule') {
+                useIdeStore.getState().setPlansTab('automations');
+                useIdeStore.getState().setActiveSpace('plans');
+                return;
+            }
+            if (actionName === 'plugins') {
+                useIdeStore.getState().setIntegrationsTab('plugins');
+                useIdeStore.getState().setActiveSpace('integrations');
+                return;
+            }
             if (actionName === 'agents' || actionName === 'rules') {
                 useIdeStore.getState().setActiveSpace('instructions');
                 return;
@@ -130,7 +160,11 @@ export async function runComposerActionCommand({
                 return;
             }
             if (actionName === 'research') {
+                const topicArg = commandPlan.command.argument.trim();
                 useIdeStore.getState().setActiveSpace('research');
+                if (topicArg) {
+                    await useMissionHubStore.getState().startResearch(topicArg);
+                }
                 return;
             }
             if (actionName === 'computer') {

@@ -7,6 +7,10 @@
   --spleen-spectral-orchid: #d49ae5;
   --spleen-spectral-coral: #f2ab9d;
   --spleen-spectral-gradient: linear-gradient(125deg, #45c8ae 0%, #59a5f5 42%, #8585f5 76%, #d49ae5 100%);
+  --radius-composer: 22px;
+  --radius-panel: 16px;
+  --radius-card: 12px;
+  --radius-control: 10px;
 }
 
 ::selection {
@@ -50,8 +54,13 @@ textarea,
 .spleen-composer-shell {
   background-color: var(--surface-elevated);
   border: 1px solid var(--interactive-border);
-  border-radius: 16px;
-  transition: border-color 160ms ease-out;
+  border-radius: var(--radius-composer, 22px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+  transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.spleen-workspace-frame {
+  border-radius: var(--radius-panel, 16px);
 }
 
 .spleen-composer-shell:focus-within {

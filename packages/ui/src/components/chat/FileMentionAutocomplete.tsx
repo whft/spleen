@@ -2,7 +2,6 @@ import React from 'react';
 import { cn, truncatePathMiddle } from '@/lib/utils';
 import { useFileSearchStore } from '@/stores/useFileSearchStore';
 import { useConfigStore } from '@/stores/useConfigStore';
-import { filterVisibleAgents } from '@/stores/useAgentsStore';
 import { useProjectsStore } from '@/stores/useProjectsStore';
 import { useFilesViewTabsStore } from '@/stores/useFilesViewTabsStore';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -37,17 +36,15 @@ import { useGuestsStore } from '@/lib/guests/store';
 import { guestPackageIconSrc, resolveGuestIconName } from '@/lib/guests/icon';
 import { getRuntimeUrlResolver } from '@/lib/runtime-url';
 import { GuestIcon } from '@/components/layout/GuestRailIcon';
+import { IdeIcon } from '@/components/ide/IdeIcon';
+import { buildMentionAgentEntries, type MentionPluginEntry } from './pluginMentionEntries';
+import { useIdeStore } from '@/stores/useIdeStore';
 
 /** Subagents listed before the user types; the rest are a keystroke away. */
 const AGENTS_SHOWN_WITHOUT_QUERY = 6;
 
 type FileInfo = ProjectFileSearchHit;
-type AgentInfo = {
-  name: string;
-  displayName: string;
-  description?: string;
-  mode?: string | null;
-};
+type AgentInfo = MentionPluginEntry;
 
 /** The rows the list shows, top to bottom, and the search they answer. */
 type MentionRows = {
@@ -131,6 +128,7 @@ export const FileMentionAutocomplete = React.forwardRef<FileMentionHandle, FileM
   const verifiedPathsRef = React.useRef<Set<string>>(new Set());
   // Subscribed, not read once: the session's directory may still be loading its agents.
   const configAgents = useConfigStore((state) => state.agents);
+  const disabledPluginIds = useIdeStore((state) => state.disabledPluginIds);
   const searchFiles = useFileSearchStore((state) => state.searchFiles);
   const debouncedQuery = useDebouncedValue(searchQuery, 180);
   const showHidden = useDirectoryShowHidden();
@@ -140,15 +138,10 @@ export const FileMentionAutocomplete = React.forwardRef<FileMentionHandle, FileM
   const [search, setSearch] = React.useState<{ key: string; files: FileInfo[]; directories: FileInfo[] } | null>(null);
   // Derived, not stored: the subagent list follows the registry, and only the
   // ranking follows the query, in the same render as the keystroke.
-  const subagents = React.useMemo<AgentInfo[]>(() => filterVisibleAgents(configAgents)
-    .filter((agent) => agent.mode && agent.mode !== 'primary')
-    .map((agent) => ({
-      name: agent.name,
-      displayName: agent.displayName,
-      description: agent.description,
-      mode: agent.mode,
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name)), [configAgents]);
+  const subagents = React.useMemo<AgentInfo[]>(
+    () => buildMentionAgentEntries(configAgents, disabledPluginIds, onAgentSelect !== undefined),
+    [configAgents, disabledPluginIds, onAgentSelect],
+  );
   // The trigger lets a space through only for a session title; paths and
   // agent names hold none, so such a query lists sessions alone.
   const sessionsOnly = (searchQuery ?? '').includes(' ');
@@ -606,7 +599,13 @@ export const FileMentionAutocomplete = React.forwardRef<FileMentionHandle, FileM
                   onClick={() => handleAgentPick(agent.name)}
                   onMouseMove={() => { setSelectedIndex(index); }}
                 >
+                  {agent.pluginIcon ? <IdeIcon name={agent.pluginIcon} size={14} className="text-primary" /> : null}
                   <span className="max-w-[60%] shrink-0 truncate font-semibold">@{agent.name}</span>
+                  {agent.isPlugin ? (
+                    <span className="rounded-md bg-[var(--surface-subtle)] px-1.5 py-px text-[10px] font-medium text-primary">
+                      Plugin
+                    </span>
+                  ) : null}
                   <AutocompleteRowDetail description={agent.description} />
                 </div>
               );

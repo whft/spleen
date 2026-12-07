@@ -172,4 +172,14 @@ describe('the command table', () => {
             expect(command.errorToastKey.startsWith('chat.chatInput.toast.')).toBe(true);
         }
     });
+
+    test('platform workflow and plugin commands plan as immediate actions even without a session', () => {
+        for (const name of ['swarm', 'plan', 'goal', 'loop', 'research', 'computer', 'plugins', 'schedule', 'agents', 'rules', 'model', 'quota']) {
+            expect(planLocalSlashCommand(`/${name}`, 'normal', false, false)).toEqual({
+                command: { name, argument: '' },
+                kind: 'action',
+                attachedContext: 'none',
+            });
+        }
+    });
 });

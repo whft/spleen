@@ -8,15 +8,15 @@ import {
 } from './desktop';
 
 describe('desktop window controls position', () => {
-  test('defaults to right', () => {
-    expect(DEFAULT_DESKTOP_WINDOW_CONTROLS_POSITION).toBe('right');
-    expect(resolveDesktopWindowControlsSide(undefined)).toBe('right');
+  test('defaults to left', () => {
+    expect(DEFAULT_DESKTOP_WINDOW_CONTROLS_POSITION).toBe('left');
+    expect(resolveDesktopWindowControlsSide(undefined)).toBe('left');
     expect(resolveDesktopWindowControlsSide('right')).toBe('right');
     expect(resolveDesktopWindowControlsSide('left')).toBe('left');
   });
 
-  test('maps legacy auto to right', () => {
-    expect(normalizeDesktopWindowControlsPosition('auto')).toBe('right');
+  test('maps legacy auto to left', () => {
+    expect(normalizeDesktopWindowControlsPosition('auto')).toBe('left');
     expect(normalizeDesktopWindowControlsPosition('left')).toBe('left');
     expect(normalizeDesktopWindowControlsPosition('right')).toBe('right');
     expect(normalizeDesktopWindowControlsPosition('invalid')).toEqual(undefined);

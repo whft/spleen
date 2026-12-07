@@ -86,3 +86,14 @@ States are strictly separated: **Planned** | **Implemented** | **Tested** | **In
   - **Spleen Primary** (`docs/brand/source/spleen-primary.svg`, `SpleenLogo`): application icon, installer, tray, splash, and workspace identity.
   - **Spleen Intelligence** (`docs/brand/source/spleen-intelligence.svg`, `SpleenIntelligenceLogo`): Spleen AI, Bots, Agent Studio, Plans, and Research with theme-adaptive monochrome (`#E8E8EB` dark UI / `#242428` light UI) and `280ms` spectral active transitions.
 - **Unified Theme Pair**: `spleen-carbon-dark` / `spleen-carbon-light` with automatic data-preserving `v3WorkspaceMigration.ts` from legacy `frame-*`, `spleen-*`, and `obsidian-*` themes.
+
+---
+
+## 8. Spleen v3.1.0 — Pitch-Black Rounded UI, ChatGPT/Codex Plugins, Readers Dock, Full Slash & `@` Commands, Windows Tailscale & LAN IP Fix
+
+- **PR #17**: Fixed Windows Tailscale/tunnel CLI discovery (`executable-search.js`, `tailscale-tunnel.js`, `NoState` sign-in guidance); passed CI [`47764819805`](https://github.com/whft/spleen/actions/runs/47764819805) and merged at `e87f71c`.
+- **Theme, Rounded Shell & Traffic Lights**: Left traffic lights enabled by default (`initialState.ts`, `desktop.ts`, `persistence.ts` v31); deepened `spleen-carbon-dark` (`#070708`/`#0C0C0E`/`#131317`) and `ide-tokens.css` (`22px` composer radius, `rounded-2xl` floating workspace & dialogs).
+- **Custom Icons & Provider Badges**: Added `IdeIcon.tsx` custom geometric duotone icons and upgraded `ProviderIcon.tsx` + `providerKey.ts`.
+- **ChatGPT/Codex-Style Plugins & Right Readers Dock**: Moved `Computer`, `Research`, `Instructions` out of left sidebar into `Plugins & Capabilities` (`spleenPlugins.ts`, `IntegrationsSpace.tsx`); re-added `DiscordPanel` & `UnknownCheatsPanel` to `IdeWorkspacePane.tsx` with far-right `IdeRightDock.tsx`; decluttered `IdeTopStrip.tsx`; filtered media models out of default chat tab in `ModelProviderBrowser.tsx`.
+- **Slash Commands & `@` Plugin Mentions**: Registered and localized `/swarm`, `/plan`, `/goal`, `/loop`, `/schedule`, `/research`, `/computer`, `/plugins`, `/agents`, `/model`, `/quota` across 15 locales (`commands.i18n.ts`), wired `@deep-research` & built-in plugin mentions (`FileMentionAutocomplete.tsx`, `pluginMentionEntries.ts`), and added `ComposerToolsButton.tsx`.
+- **Remote Access & LAN IP Fix**: Removed `Quick Walkthrough` AI slop and fixed literal backticks in `ConnectDevicePanel.tsx`; added `lan-addresses.js` (+ Vitest) to skip Windows APIPA `169.254.x.x` addresses and prefer RFC1918 LAN IPs.

@@ -4,7 +4,7 @@
     "name": "Spleen Carbon Dark",
     "variant": "dark",
     "description": "Matte neutral charcoal Antigravity-inspired IDE workspace with Alabaster typography, crisp 1px borders, and Electric Blue accents.",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "author": "Spleen",
     "tags": [
       "dark",
@@ -23,26 +23,26 @@
       "muted": "#59a5f580"
     },
     "surface": {
-      "background": "#121213",
-      "foreground": "#ececef",
-      "muted": "#0e0e0f",
-      "mutedForeground": "#9898a0",
-      "elevated": "#17171a",
-      "elevatedForeground": "#f4f4f6",
-      "overlay": "#17171a",
-      "subtle": "#222226"
+      "background": "#0c0c0e",
+      "foreground": "#f2f2f5",
+      "muted": "#070708",
+      "mutedForeground": "#9494a0",
+      "elevated": "#131317",
+      "elevatedForeground": "#f7f7fa",
+      "overlay": "#131317",
+      "subtle": "#1c1c22"
     },
     "interactive": {
-      "border": "#27272c",
-      "borderHover": "#50505b",
+      "border": "#222229",
+      "borderHover": "#3f3f4a",
       "borderFocus": "#58a6ff",
-      "selection": "#242428",
-      "selectionForeground": "#ececef",
+      "selection": "#1e1e26",
+      "selectionForeground": "#f2f2f5",
       "focus": "#58a6ff",
       "focusRing": "#58a6ff66",
-      "cursor": "#ececef",
-      "hover": "#222226cc",
-      "active": "#2c2c3299"
+      "cursor": "#f2f2f5",
+      "hover": "#1c1c22cc",
+      "active": "#272730a6"
     },
     "status": {
       "error": "#f85149",
@@ -64,16 +64,16 @@
     },
     "syntax": {
       "base": {
-        "background": "#141416",
-        "foreground": "#ececef",
-        "comment": "#9898a0",
+        "background": "#111115",
+        "foreground": "#f2f2f5",
+        "comment": "#9494a0",
         "keyword": "#58a6ff",
         "string": "#3fb950",
         "number": "#e3b341",
         "function": "#79b8ff",
-        "variable": "#ececef",
+        "variable": "#f2f2f5",
         "type": "#56d4dd",
-        "operator": "#9898a0"
+        "operator": "#9494a0"
       },
       "tokens": {
         "commentDoc": "#9898a0",
@@ -94,25 +94,25 @@
       "merged": "#58a6ff"
     },
     "chat": {
-      "userMessageBackground": "#1a1a1f",
-      "divider": "#2f2f36",
-      "background": "#121213"
+      "userMessageBackground": "#16161c",
+      "divider": "#25252d",
+      "background": "#0c0c0e"
     },
     "markdown": {
       "link": "#58a6ff",
       "linkHover": "#79b8ff",
-      "inlineCode": "#ececef",
-      "inlineCodeBackground": "#1c1c20",
-      "blockquote": "#9898a0",
-      "blockquoteBorder": "#2f2f36",
-      "listMarker": "#9898a0",
-      "italic": "#f4f4f6"
+      "inlineCode": "#f2f2f5",
+      "inlineCodeBackground": "#1a1a21",
+      "blockquote": "#9494a0",
+      "blockquoteBorder": "#25252d",
+      "listMarker": "#9494a0",
+      "italic": "#f7f7fa"
     },
     "tools": {
-      "border": "#27272c",
-      "icon": "#9898a0",
-      "title": "#ececef",
-      "description": "#9898a0",
+      "border": "#222229",
+      "icon": "#9494a0",
+      "title": "#f2f2f5",
+      "description": "#9494a0",
       "edit": {
         "addedBackground": "#3fb95022",
         "removedBackground": "#f8514922",

@@ -309,3 +309,25 @@ test('the keyboard keeps its row while results update, and Enter picks the row i
   await press('Enter');
   expect(picked).toEqual(['src/map.ts', 'src/apple.ts']);
 });
+
+test('lists built-in @plugin mentions such as @deep-research when onAgentSelect is provided', async () => {
+  const pickedAgents: string[] = [];
+  await act(async () => root.render(
+    <SyncProvider sdk={sdk} directory="">
+      <I18nProvider>
+        <RuntimeAPIContext.Provider value={apis}>
+          <FileMentionAutocomplete
+            ref={handle}
+            searchQuery="deep"
+            onClose={() => undefined}
+            onFileSelect={(file) => picked.push(file.relativePath ?? file.path)}
+            onAgentSelect={(name) => pickedAgents.push(name)}
+          />
+        </RuntimeAPIContext.Provider>
+      </I18nProvider>
+    </SyncProvider>,
+  ));
+  expect(host.textContent).toContain('@deep-research');
+  await press('Enter');
+  expect(pickedAgents).toEqual(['deep-research']);
+});
