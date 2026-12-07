@@ -77,6 +77,9 @@ States are strictly separated: **Planned** | **Implemented** | **Tested** | **In
 
 ## 7. Spleen v3.0.0 — Antigravity+Freebuff IDE & Dual-Mark Brand Redesign
 
+- **PR & Merge**: PR [#16](https://github.com/whft/spleen/pull/16) passed GitHub Actions CI run [`47753326941`](https://github.com/whft/spleen/actions/runs/47753326941) (`web` 1m9s on Ubuntu, `desktop` 7m5s on Windows) and merged into `main` at `02b1077`.
+- **Release**: All 9 manifests, `bun.lock`, and `Cargo.lock` bumped to `3.0.0` and tagged `v3.0.0` to build and publish the Windows NSIS installer and `latest.json` via `.github/workflows/release.yml`.
+
 - **Branch & Worktree**: `feat/v3-ide-redesign` (`C:\Users\Admin\Documents\Spleen-worktrees\v3-ide-redesign`), preserving `C:\Users\Admin\Documents\Spleen` untouched.
 - **3-Column IDE Workbench**: Unified matte charcoal sidebar (`IdeLeftSidebar`, `#0E0E0F`), `38px` top strip (`IdeTopStrip`), 10-space center router (`IdeSpaceRouter`), and toggleable right split workspace pane (`IdeWorkspacePane`: `Diffs`, `Files`, `Git`, `Terminal`, `Browser`, `Swarm`) linked via Global Search (`Ctrl+K`) and `useIdeStore`.
 - **Official Dual-Mark Identity**:

@@ -1,6 +1,6 @@
 [package]
 name = "spleen-desktop"
-version = "2.0.0"
+version = "3.0.0"
 description = "Spleen Windows desktop host"
 edition = "2021"
 publish = false
