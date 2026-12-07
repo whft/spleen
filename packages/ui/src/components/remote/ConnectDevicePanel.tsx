@@ -8,7 +8,6 @@ import { useI18n } from '@/lib/i18n';
 export const ConnectDevicePanel: React.FC = () => {
   const remote = useRemoteConnect();
   const { t } = useI18n();
-  const [showGuide, setShowGuide] = React.useState(true);
   const [copied, setCopied] = React.useState(false);
 
   const copyLink = async () => {
@@ -27,54 +26,16 @@ export const ConnectDevicePanel: React.FC = () => {
       description={t('settings.pairing.intro')}
     >
       <div className="space-y-4">
-        {showGuide ? (
-          <div className="oc-tile rounded-lg p-3 space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro font-medium text-primary">Quick Walkthrough</span>
-                <span className="typography-ui-label font-medium text-foreground">How Remote Access Works</span>
-              </div>
-              <Button size="xs" variant="ghost" onClick={() => setShowGuide(false)}>Hide</Button>
-            </div>
-            <div className="grid gap-2 sm:grid-cols-4">
-              <div className="rounded-md border border-border/50 bg-background/40 p-2">
-                <div className="typography-micro font-medium text-foreground">1. Pick Transport</div>
-                <div className="typography-micro text-muted-foreground">Use Same Wi-Fi for instant direct LAN, or a self-hosted Private Relay for anywhere access.</div>
-              </div>
-              <div className="rounded-md border border-border/50 bg-background/40 p-2">
-                <div className="typography-micro font-medium text-foreground">2. Open Spleen Mobile</div>
-                <div className="typography-micro text-muted-foreground">{t('settings.pairing.appGuide')}</div>
-              </div>
-              <div className="rounded-md border border-border/50 bg-background/40 p-2">
-                <div className="typography-micro font-medium text-foreground">
-                  3. Scan Single-Use QR {remote.activePairing ? '✓' : ''}
-                </div>
-                <div className="typography-micro text-muted-foreground">Expires in 10 minutes. Verify the 8-character fingerprint matches on your phone.</div>
-              </div>
-              <div className="rounded-md border border-border/50 bg-background/40 p-2">
-                <div className="typography-micro font-medium text-foreground">
-                  4. Live Sync {remote.devices.length > 0 ? '✓ Paired' : ''}
-                </div>
-                <div className="typography-micro text-muted-foreground">Monitor goals, approve actions, or revoke any device instantly below.</div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="flex justify-end">
-            <Button size="xs" variant="ghost" onClick={() => setShowGuide(true)}>Show Remote Access Guide</Button>
-          </div>
-        )}
-
         <div className="grid gap-3 sm:grid-cols-2">
           <button
             type="button"
             onClick={() => remote.setMode('lan')}
-            className={`oc-tile rounded-lg p-3 text-start transition-colors ${remote.mode === 'lan' ? 'oc-selected' : 'hover:bg-interactive-hover'}`}
+            className={`oc-tile rounded-2xl p-3.5 text-start transition-colors ${remote.mode === 'lan' ? 'oc-selected' : 'hover:bg-interactive-hover'}`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="typography-ui-label font-semibold text-foreground">Local Network (Same Wi-Fi)</span>
               {remote.transports.localUrls.length > 0 ? (
-                <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro text-primary">Ready Out-of-Box</span>
+                <span className="oc-tile-inset rounded-lg px-2 py-0.5 typography-micro text-primary">Ready Out-of-Box</span>
               ) : null}
             </div>
             <p className="mt-1 typography-micro text-muted-foreground">
@@ -90,34 +51,42 @@ export const ConnectDevicePanel: React.FC = () => {
           <button
             type="button"
             onClick={() => remote.setMode('anywhere')}
-            className={`oc-tile rounded-lg p-3 text-start transition-colors ${remote.mode === 'anywhere' ? 'oc-selected' : 'hover:bg-interactive-hover'}`}
+            className={`oc-tile rounded-2xl p-3.5 text-start transition-colors ${remote.mode === 'anywhere' ? 'oc-selected' : 'hover:bg-interactive-hover'}`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="typography-ui-label font-semibold text-foreground">Access from Anywhere</span>
-              <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro text-muted-foreground">
+              <span className="oc-tile-inset rounded-lg px-2 py-0.5 typography-micro text-muted-foreground">
                 {remote.relay.enabled && !remote.relay.isPlaceholder ? remote.relay.state : 'Self-Hosted Relay'}
               </span>
             </div>
             <p className="mt-1 typography-micro text-muted-foreground">
-              End-to-end encrypted blind-courier Private Relay (or Tailscale / Cloudflare Tunnel). Requires your own relay URL (`SPLEEN_RELAY_URL`).
+              End-to-end encrypted blind-courier Private Relay, Tailscale, or Cloudflare Tunnel. Requires{' '}
+              <code className="rounded bg-[var(--surface-subtle)] px-1 py-0.5 font-mono text-[11px] text-foreground">
+                SPLEEN_RELAY_URL
+              </code>{' '}
+              or a tunnel below.
             </p>
           </button>
         </div>
 
         {remote.mode === 'anywhere' && remote.relay.isPlaceholder ? (
-          <div className="oc-tile rounded-lg p-3 space-y-2 bg-[var(--status-warning-background)]">
+          <div className="oc-tile rounded-2xl p-3.5 space-y-2 bg-[var(--status-warning-background)]">
             <div className="typography-ui-label font-medium text-foreground">
               Configure Your Private Relay Endpoint
             </div>
             <p className="typography-micro text-muted-foreground">
-              Spleen does not route your traffic through third-party relays. Enter your self-hosted Private Relay WebSocket URL (`wss://...`) or use a Tailscale / Cloudflare Tunnel URL below.
+              Spleen does not route your traffic through third-party relays. Enter your self-hosted Private Relay WebSocket URL (
+              <code className="rounded bg-[var(--surface-subtle)] px-1 py-0.5 font-mono text-[11px] text-foreground">
+                wss://...
+              </code>
+              ) or use a Tailscale / Cloudflare Tunnel URL below.
             </p>
             <div className="flex flex-wrap gap-2">
               <Input
                 value={remote.customRelayUrl}
                 onChange={(e) => remote.setCustomRelayUrl(e.target.value)}
                 placeholder="wss://relay.yourdomain.com/ws"
-                className="flex-1 min-w-[220px]"
+                className="flex-1 min-w-[220px] rounded-xl"
               />
               <Button size="sm" disabled={remote.busy} onClick={() => void remote.enableCustomRelay()}>
                 Connect Relay
@@ -126,13 +95,13 @@ export const ConnectDevicePanel: React.FC = () => {
           </div>
         ) : null}
 
-        <div className="oc-tile rounded-lg p-4 space-y-3">
+        <div className="oc-tile rounded-2xl p-4 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <Input
               value={remote.deviceLabel}
               onChange={(e) => remote.setDeviceLabel(e.target.value)}
               placeholder="Device name (e.g. Pixel 9, iPhone 16)"
-              className="flex-1 min-w-[200px]"
+              className="flex-1 min-w-[200px] rounded-xl"
             />
             <Button
               size="sm"
@@ -149,24 +118,24 @@ export const ConnectDevicePanel: React.FC = () => {
           </div>
 
           {remote.error ? (
-            <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 typography-micro text-destructive">
+            <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 typography-micro text-destructive">
               {remote.error}
             </div>
           ) : null}
 
           {remote.activePairing ? (
-            <div className="flex flex-col items-start gap-4 rounded-lg border border-border/60 bg-background/50 p-3 sm:flex-row sm:items-center">
+            <div className="flex flex-col items-start gap-4 rounded-xl border border-border/60 bg-background/50 p-3 sm:flex-row sm:items-center">
               {remote.activePairing.qrDataUrl ? (
                 <img
                   src={remote.activePairing.qrDataUrl}
                   alt="Spleen Device Pairing QR Code"
-                  className="h-[168px] w-[168px] rounded-lg border border-border bg-white p-1.5"
+                  className="h-[168px] w-[168px] rounded-xl border border-border bg-white p-1.5"
                 />
               ) : null}
               <div className="space-y-2 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro text-primary">Single-Use · 10 min TTL</span>
-                  <span className="oc-tile-inset rounded px-1.5 py-0.5 typography-micro font-mono">Fingerprint: {remote.activePairing.fingerprint}</span>
+                  <span className="oc-tile-inset rounded-lg px-2 py-0.5 typography-micro text-primary">Single-Use · 10 min TTL</span>
+                  <span className="oc-tile-inset rounded-lg px-2 py-0.5 typography-micro font-mono">Fingerprint: {remote.activePairing.fingerprint}</span>
                 </div>
                 <p className="typography-micro text-muted-foreground">
                   {t('settings.pairing.scanInstructions')}
@@ -184,7 +153,7 @@ export const ConnectDevicePanel: React.FC = () => {
           ) : null}
         </div>
 
-        <div className="oc-tile rounded-lg p-4 space-y-2.5">
+        <div className="oc-tile rounded-2xl p-4 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="typography-ui-label font-semibold text-foreground">
               Connected Devices ({remote.devices.length})
@@ -200,13 +169,13 @@ export const ConnectDevicePanel: React.FC = () => {
               {remote.devices.map((device) => (
                 <div
                   key={device.id}
-                  className="oc-tile-inset flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2"
+                  className="oc-tile-inset flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="typography-ui-label font-medium text-foreground">{device.label}</span>
-                      <span className="oc-tile rounded px-1.5 py-0.5 typography-micro text-muted-foreground">{device.clientKind || 'mobile'}</span>
-                      <span className="oc-tile rounded px-1.5 py-0.5 typography-micro text-muted-foreground">
+                      <span className="oc-tile rounded-md px-1.5 py-0.5 typography-micro text-muted-foreground">{device.clientKind || 'mobile'}</span>
+                      <span className="oc-tile rounded-md px-1.5 py-0.5 typography-micro text-muted-foreground">
                         {device.usesRelay ? 'Private Relay' : 'Direct LAN'}
                       </span>
                     </div>

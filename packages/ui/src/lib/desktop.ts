@@ -81,7 +81,7 @@ const getDesktopPlatform = (): string | null => {
   return typeof platform === 'string' ? platform : null;
 };
 
-export const DEFAULT_DESKTOP_WINDOW_CONTROLS_POSITION: DesktopWindowControlsPosition = 'right';
+export const DEFAULT_DESKTOP_WINDOW_CONTROLS_POSITION: DesktopWindowControlsPosition = 'left';
 
 export const usesFramelessDesktopChrome = (): boolean => {
   if (!hasDesktopRuntime()) return false;
@@ -105,7 +105,7 @@ export const normalizeDesktopWindowControlsPosition = (
 export const resolveDesktopWindowControlsSide = (
   preference: DesktopWindowControlsPosition | undefined,
 ): DesktopWindowControlsSide => {
-  return preference === 'left' ? 'left' : DEFAULT_DESKTOP_WINDOW_CONTROLS_POSITION;
+  return preference === 'right' ? 'right' : DEFAULT_DESKTOP_WINDOW_CONTROLS_POSITION;
 };
 
 export const getDesktopWindowControlsOrder = (

@@ -1,7 +1,7 @@
 import React from 'react';
 import { SpleenLogo } from '@/components/ui/SpleenLogo';
 import { SpleenIntelligenceLogo } from '@/components/ui/SpleenIntelligenceLogo';
-import { Icon } from '@/components/icon/Icon';
+import { IdeIcon } from './IdeIcon';
 import { ProviderIcon } from '@/components/icons/spleen';
 import { cn } from '@/lib/utils';
 import { useIdeStore } from '@/stores/useIdeStore';
@@ -25,9 +25,9 @@ const MODES: ReadonlyArray<{ id: LaunchMode; label: string; placeholder: string 
 ];
 
 const STARTER_CHIPS = [
-  { mode: 'swarm' as const, text: 'Audit TypeScript errors and fix failing unit tests' },
-  { mode: 'plan' as const, text: 'Refactor auth middleware with zero-regression tests' },
-  { mode: 'research' as const, text: 'Compare Tauri 2 IPC security best practices' },
+  { mode: 'swarm' as const, label: '/swarm', text: 'Audit TypeScript errors and fix failing unit tests' },
+  { mode: 'plan' as const, label: '/plan', text: 'Refactor auth middleware with zero-regression tests' },
+  { mode: 'research' as const, label: '@deep-research', text: 'Compare Tauri 2 IPC security best practices' },
 ];
 
 export const HomeSpace: React.FC = () => {
@@ -156,9 +156,9 @@ export const HomeSpace: React.FC = () => {
             <button
               type="button"
               onClick={() => setModelBrowserOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
             >
-              <ProviderIcon developerId={developerId} size={14} />
+              <ProviderIcon developerId={developerId} modelName={shortModel} size={14} />
               <span className="truncate max-w-[14rem]">{shortModel}</span>
             </button>
 
@@ -169,7 +169,7 @@ export const HomeSpace: React.FC = () => {
               aria-label="Submit prompt"
               className="spleen-send-circle inline-flex size-8 items-center justify-center disabled:opacity-40"
             >
-              <Icon name="arrow-right" className="size-4" />
+              <IdeIcon name="arrow-right" size={16} />
             </button>
           </div>
         </div>
@@ -183,9 +183,9 @@ export const HomeSpace: React.FC = () => {
                 setMode(chip.mode);
                 setPrompt(chip.text);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-[var(--surface-elevated)] px-3 py-1.5 typography-micro text-muted-foreground transition-colors hover:border-[var(--interactive-border-hover)] hover:text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-[var(--surface-elevated)] px-3 py-1.5 typography-micro text-muted-foreground transition-colors hover:border-[var(--interactive-border-hover)] hover:text-foreground"
             >
-              <span className="font-mono text-primary">/{chip.mode}</span>
+              <span className="font-mono text-primary">{chip.label}</span>
               <span>{chip.text}</span>
             </button>
           ))}
@@ -206,9 +206,9 @@ export const HomeSpace: React.FC = () => {
                 New Chat →
               </button>
             </div>
-            <div className="divide-y divide-border rounded-lg border border-border bg-[var(--surface-elevated)]">
+            <div className="divide-y divide-border rounded-2xl border border-border bg-[var(--surface-elevated)] overflow-hidden">
               {recentSessions.length === 0 ? (
-                <div className="px-3 py-4 typography-meta text-muted-foreground">
+                <div className="px-3.5 py-4 typography-meta text-muted-foreground">
                   No recent sessions yet.
                 </div>
               ) : (
@@ -220,12 +220,12 @@ export const HomeSpace: React.FC = () => {
                       setActiveSpace('conversations');
                       void openSession(session.id, { directory: session.directory ?? null });
                     }}
-                    className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start transition-colors hover:bg-[var(--surface-subtle)]"
+                    className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-start transition-colors hover:bg-[var(--surface-subtle)]"
                   >
                     <span className="truncate typography-ui-label text-foreground" dir="auto">
                       {session.title?.trim() || 'Untitled conversation'}
                     </span>
-                    <Icon name="arrow-right" className="size-3.5 shrink-0 text-muted-foreground" />
+                    <IdeIcon name="arrow-right" size={14} className="text-muted-foreground" />
                   </button>
                 ))
               )}
@@ -234,7 +234,7 @@ export const HomeSpace: React.FC = () => {
 
           <div className="flex flex-col gap-2">
             <h2 className="typography-ui-label font-medium text-foreground">Workspace Telemetry</h2>
-            <div className="divide-y divide-border rounded-lg border border-border bg-[var(--surface-elevated)]">
+            <div className="divide-y divide-border rounded-2xl border border-border bg-[var(--surface-elevated)] overflow-hidden">
               <button
                 type="button"
                 onClick={() => setModelBrowserOpen(true)}

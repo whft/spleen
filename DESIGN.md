@@ -17,14 +17,14 @@ Spleen v3.0 is an **agent-first, multi-space AI development IDE** inspired by th
 
 | Role | `spleen-carbon-dark` | `spleen-carbon-light` | Usage |
 |---|---|---|---|
-| Sidebar / Recess (`--surface-muted`) | `#0E0E0F` | `#EEF2F6` | Left navigation & session sidebar |
-| Workspace Canvas (`--surface-background`) | `#121213` | `#F8FAFC` | Center conversation & space canvas |
-| Elevated / Composer (`--surface-elevated`) | `#17171A` | `#FFFFFF` | Floating composer, right split pane, cards |
-| Subtle / Hover (`--surface-subtle`) | `#222226` | `#E2E8F0` | Active pills, hover states |
-| Hairline Border (`--interactive-border`) | `#27272C` | `#D0D8E4` | 1px structural dividers |
-| Hover Border (`--interactive-border-hover`) | `#50505B` | `#B8C3D2` | Focused inputs & interactive edges |
-| Primary Text (`--surface-foreground`) | `#ECECEF` | `#0F172A` | Headings, body prose |
-| Muted Text (`--surface-muted-foreground`) | `#9898A0` | `#475569` | Timestamps, secondary metadata |
+| Sidebar / Recess (`--surface-muted`) | `#070708` | `#F1F3F6` | Left navigation, outer shell & right readers dock |
+| Workspace Canvas (`--surface-background`) | `#0C0C0E` | `#F9FAFB` | Center conversation & floating `rounded-2xl` canvas |
+| Elevated / Composer (`--surface-elevated`) | `#131317` | `#FFFFFF` | Floating composer (`22px` radius), right split pane, plugin cards |
+| Subtle / Hover (`--surface-subtle`) | `#1C1C22` | `#E2E8F0` | Active pills, hover states |
+| Hairline Border (`--interactive-border`) | `#222229` | `#DDE2EA` | 1px structural dividers |
+| Hover Border (`--interactive-border-hover`) | `#3F3F4A` | `#B8C3D2` | Focused inputs & interactive edges |
+| Primary Text (`--surface-foreground`) | `#F2F2F5` | `#0F172A` | Headings, body prose |
+| Muted Text (`--surface-muted-foreground`) | `#9494A0` | `#475569` | Timestamps, secondary metadata |
 | Primary Accent (`--primary-base`) | `#58A6FF` | `#0369A1` | Links, active focus rings, indicators |
 | Primary Send CTA (`.spleen-send-circle`) | `#2F81F7` | `#0369A1` | Circular submit button |
 | Success (`--status-success`) | `#3FB950` | `#059669` | Diff additions, passing checks |
@@ -90,3 +90,13 @@ All text/surface pairs meet **WCAG >= 4.5:1** contrast (verified automatically b
 - **No one-sided accent bars** on rounded boxes (use full 1px borders or subtle surface fills).
 - **No infinite CSS animations** on persistent UI elements (idle workers show calm status text; active work uses `Spinner` or `BusyDots`).
 - **Real state only**: every control reads/writes real Zustand stores and `/api/*` backend endpoints.
+
+---
+
+## 6. Spleen v3.1.0 Additions
+
+- **Pitch-Black Rounded Floating Shell**: `#070708` outer shell & sidebar, `#0C0C0E` floating `rounded-2xl` workspace panel, `#131317` cards/modals, `22px` composer radius, and macOS-style left traffic lights enabled by default (`desktopWindowControlsPosition: 'left'`, `desktopWindowControlsStyle: 'traffic-lights'`).
+- **Custom Geometric Duotone `IdeIcon` & Upgraded `ProviderIcon`**: Replaced generic thin icons with custom `20x20` rounded duotone glyphs across navigation, Right Readers Dock, Plugins Hub, and composer tools, plus inferred provider icons (`liquidai`, `xai`, `cohere`, `perplexity`, `together`, `fireworks`, `ollama`, `lmstudio`) and rounded monogram fallbacks.
+- **ChatGPT/Codex-Style Plugins Architecture**: Removed `Computer`, `Research`, and `Instructions` clutter from top-level left sidebar navigation; consolidated them into `Plugins -> Plugins & Capabilities` (`SPLEEN_BUILTIN_PLUGINS`) with `@` plugin mentions (`@deep-research`, `@computer-use`, `@browser`, `@plan`, `@swarm`, `@discord`, `@unknowncheats`, `@instructions`), starter prompts, enable/disable switches, and a Composer Tools popover.
+- **Right Readers & Tools Dock (`IdeRightDock`)**: `44px` vertical dock on the far-right edge hosting `Diffs`, `Files`, `Git`, `Terminal`, `Browser`, `Discord Reader`, `UnknownCheats Reader`, and `Swarm`.
+- **Full Slash Command Suite**: Registered `/swarm`, `/plan`, `/goal`, `/loop`, `/schedule`, `/research`, `/computer`, `/plugins`, `/agents` (`/rules`), `/model`, `/quota` across `SPLEEN_COMMANDS`, all 15 i18n locales, `/` autocomplete, and `Ctrl+K` Command Palette.

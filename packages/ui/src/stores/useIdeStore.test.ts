@@ -31,4 +31,19 @@ describe('useIdeStore', () => {
     useIdeStore.getState().setModelBrowserOpen(true);
     expect(useIdeStore.getState().modelBrowserOpen).toBe(true);
   });
+
+  test('opens reader pane tabs and toggles plugins', () => {
+    useIdeStore.getState().openWorkspacePaneTab('discord');
+    expect(useIdeStore.getState().workspacePaneOpen).toBe(true);
+    expect(useIdeStore.getState().workspacePaneTab).toBe('discord');
+
+    useIdeStore.getState().openWorkspacePaneTab('unknowncheats');
+    expect(useIdeStore.getState().workspacePaneTab).toBe('unknowncheats');
+
+    useIdeStore.getState().setPluginEnabled('discord', false);
+    expect(useIdeStore.getState().disabledPluginIds).toContain('discord');
+
+    useIdeStore.getState().togglePlugin('discord');
+    expect(useIdeStore.getState().disabledPluginIds).not.toContain('discord');
+  });
 });

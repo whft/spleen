@@ -123,10 +123,10 @@ const readLegacyThemePreferences = (): StoredThemePreferences => {
   const legacyLightId = readLocalStorageItem('lightThemeId')?.trim();
   const legacyDarkId = readLocalStorageItem('darkThemeId')?.trim();
   if (legacyLightId) {
-    lightThemeId = legacyLightId;
+    lightThemeId = getThemeById(legacyLightId)?.metadata.id ?? legacyLightId;
   }
   if (legacyDarkId) {
-    darkThemeId = legacyDarkId;
+    darkThemeId = getThemeById(legacyDarkId)?.metadata.id ?? legacyDarkId;
   }
 
   return { themeMode, lightThemeId, darkThemeId };
@@ -163,8 +163,10 @@ export const resolveThemePreferencesFromSettingsSync = (
     themeMode = settings.themeVariant;
   }
 
-  const lightThemeId = settings.lightThemeId?.trim() || current.lightThemeId;
-  const darkThemeId = settings.darkThemeId?.trim() || current.darkThemeId;
+  const rawLightId = settings.lightThemeId?.trim();
+  const rawDarkId = settings.darkThemeId?.trim();
+  const lightThemeId = (rawLightId ? getThemeById(rawLightId)?.metadata.id ?? rawLightId : null) || current.lightThemeId;
+  const darkThemeId = (rawDarkId ? getThemeById(rawDarkId)?.metadata.id ?? rawDarkId : null) || current.darkThemeId;
 
   if (themeMode === current.themeMode && lightThemeId === current.lightThemeId && darkThemeId === current.darkThemeId) {
     return null;

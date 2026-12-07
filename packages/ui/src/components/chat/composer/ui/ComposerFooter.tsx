@@ -18,6 +18,7 @@ import { isDictationCaptureSupported } from '@/lib/dictation/use-dictation-audio
 import { ModelControls } from '../../ModelControls';
 import { ComposerActionButtons } from './ComposerActionButtons';
 import { ComposerAttachmentControls, type ComposerTrackerPicker } from './ComposerAttachmentControls';
+import { ComposerToolsButton } from '@/components/ide/ComposerToolsButton';
 import { PermissionAutoAcceptButton } from './PermissionAutoAcceptButton';
 import type { PermissionMode } from '@/stores/utils/permissionAutoAccept';
 import type { BtwSelection } from '@/stores/useBtwStore';
@@ -250,6 +251,7 @@ function ComposerFooterView(props: ComposerFooterProps) {
                             onOpenGuestAttach={onOpenGuestAttach}
                             filesOnly={isBtw}
                         />
+                        {!isBtw ? <ComposerToolsButton footerIconButtonClass={footerIconButtonClass} /> : null}
                         <PermissionAutoAcceptButton
                             footerIconButtonClass={footerIconButtonClass}
                             iconSizeClass={iconSizeClass}

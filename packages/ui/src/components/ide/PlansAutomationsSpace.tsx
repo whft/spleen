@@ -1,7 +1,8 @@
 import React from 'react';
 import { Input } from '@/components/ui/input';
-import { Icon } from '@/components/icon/Icon';
+import { IdeIcon } from './IdeIcon';
 import { SpleenIntelligenceLogo } from '@/components/ui/SpleenIntelligenceLogo';
+import { toast } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { useIdeStore, type PlansTabId } from '@/stores/useIdeStore';
 import { useIdeSpaceMount } from '@/hooks/useIdeSpaceMount';
@@ -53,6 +54,9 @@ export const PlansAutomationsSpace: React.FC = () => {
       await createOrchestratorPlan(goal, directory || undefined);
       setGoalInput('');
       setActiveTab('plans');
+      toast.success('Execution plan created');
+    } catch {
+      toast.error('Unable to create plan — verify runtime connection');
     } finally {
       setCreating(false);
     }
@@ -66,6 +70,9 @@ export const PlansAutomationsSpace: React.FC = () => {
       await startWorkflow(title);
       setGoalInput('');
       setActiveTab('workflows');
+      toast.success('Workflow started');
+    } catch {
+      toast.error('Unable to start workflow — verify runtime connection');
     } finally {
       setCreating(false);
     }
@@ -75,7 +82,7 @@ export const PlansAutomationsSpace: React.FC = () => {
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[var(--surface-background)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--surface-muted)] px-4 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--surface-muted)] px-4 py-2.5">
         <div className="flex flex-1 flex-wrap items-center gap-2 min-w-0">
           <SpleenIntelligenceLogo size={16} variant="auto" active={creating} state={creating ? 'thinking' : 'idle'} />
           <Input
@@ -87,14 +94,14 @@ export const PlansAutomationsSpace: React.FC = () => {
                 void handleCreatePlan();
               }
             }}
-            placeholder="Describe a goal in plain language to generate steps…"
-            className="h-7 min-w-[240px] flex-1 max-w-lg bg-[var(--surface-elevated)] typography-ui-label"
+            placeholder="Describe a goal or loop in plain language to generate steps…"
+            className="h-8 min-w-[240px] flex-1 max-w-lg rounded-xl bg-[var(--surface-elevated)] typography-ui-label"
           />
           <button
             type="button"
             disabled={!goalInput.trim() || creating}
             onClick={() => void handleCreatePlan()}
-            className="rounded-md bg-[#2f81f7] px-2.5 py-1 typography-micro font-medium text-white hover:bg-[#58a6ff] disabled:opacity-40"
+            className="rounded-xl bg-primary px-3 py-1.5 typography-micro font-medium text-primary-foreground hover:opacity-90 disabled:opacity-40"
           >
             Create Plan
           </button>
@@ -102,13 +109,13 @@ export const PlansAutomationsSpace: React.FC = () => {
             type="button"
             disabled={!goalInput.trim() || creating}
             onClick={() => void handleStartWorkflow()}
-            className="rounded-md border border-border bg-[var(--surface-elevated)] px-2.5 py-1 typography-micro font-medium text-foreground hover:bg-[var(--surface-subtle)] disabled:opacity-40"
+            className="rounded-xl border border-border bg-[var(--surface-elevated)] px-3 py-1.5 typography-micro font-medium text-foreground hover:bg-[var(--surface-subtle)] disabled:opacity-40"
           >
             Start Workflow
           </button>
         </div>
 
-        <div className="flex items-center gap-1" role="tablist" aria-label="Plans & Automations Tabs">
+        <div className="flex items-center gap-1" role="tablist" aria-label="Plans and Automations Tabs">
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -117,7 +124,7 @@ export const PlansAutomationsSpace: React.FC = () => {
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 typography-micro font-medium transition-colors',
+                'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 typography-micro font-medium transition-colors',
                 activeTab === tab.id
                   ? 'bg-[var(--interactive-selection)] text-foreground'
                   : 'text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground',
@@ -125,7 +132,7 @@ export const PlansAutomationsSpace: React.FC = () => {
             >
               <span>{tab.label}</span>
               {tab.id === 'workflows' && pendingInboxCount > 0 ? (
-                <span className="tabular-nums rounded bg-[var(--surface-subtle)] px-1 text-[10px] text-primary">
+                <span className="tabular-nums rounded-md bg-[var(--surface-subtle)] px-1.5 text-[10px] text-primary">
                   {pendingInboxCount}
                 </span>
               ) : null}
@@ -136,14 +143,14 @@ export const PlansAutomationsSpace: React.FC = () => {
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {activeTab === 'plans' ? (
-          <div className="mx-auto max-w-4xl space-y-4 p-5">
+          <div className="mx-auto max-w-4xl space-y-4 p-6">
             {orchestratorRuns.length === 0 ? (
-              <div className="rounded-lg border border-border bg-[var(--surface-elevated)] p-6 text-center typography-meta text-muted-foreground">
-                No plans generated yet. Enter a goal above to create a step-by-step execution plan.
+              <div className="rounded-2xl border border-border bg-[var(--surface-elevated)] p-6 text-center typography-meta text-muted-foreground">
+                No plans generated yet. Enter a goal above or run <code className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-foreground">/plan</code> in chat to create a step-by-step execution plan.
               </div>
             ) : (
               orchestratorRuns.map((run) => (
-                <div key={run.runId} className="rounded-lg border border-border bg-[var(--surface-elevated)] p-4 space-y-3">
+                <div key={run.runId} className="rounded-2xl border border-border bg-[var(--surface-elevated)] p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="typography-ui-label font-semibold text-foreground">{run.goal}</h3>
@@ -155,16 +162,16 @@ export const PlansAutomationsSpace: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void approveOrchestratorPlan(run.runId)}
-                        className="rounded-md bg-[#2f81f7] px-2.5 py-1 typography-micro font-medium text-white hover:bg-[#58a6ff]"
+                        className="rounded-xl bg-primary px-3 py-1.5 typography-micro font-medium text-primary-foreground hover:opacity-90"
                       >
                         Approve &amp; Execute
                       </button>
                     ) : null}
                   </div>
-                  <div className="divide-y divide-border rounded-md border border-border bg-[var(--surface-background)]">
+                  <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-[var(--surface-background)]">
                     {run.steps.map((step, index) => (
-                      <div key={step.stepId} className="flex items-start gap-3 px-3 py-2.5">
-                        <span className="tabular-nums mt-0.5 rounded bg-[var(--surface-elevated)] px-1.5 py-px font-mono text-[10px] text-muted-foreground">
+                      <div key={step.stepId} className="flex items-start gap-3 px-3.5 py-2.5">
+                        <span className="tabular-nums mt-0.5 rounded-md bg-[var(--surface-elevated)] px-1.5 py-px font-mono text-[10px] text-muted-foreground">
                           {index + 1}
                         </span>
                         <div className="min-w-0 flex-1 space-y-0.5">
@@ -187,13 +194,13 @@ export const PlansAutomationsSpace: React.FC = () => {
         ) : null}
 
         {activeTab === 'workflows' ? (
-          <div className="mx-auto max-w-4xl space-y-5 p-5">
+          <div className="mx-auto max-w-4xl space-y-5 p-6">
             {inbox.length > 0 ? (
               <div className="space-y-2">
                 <h2 className="typography-ui-label font-semibold text-foreground">Approval Inbox</h2>
-                <div className="divide-y divide-border rounded-lg border border-border bg-[var(--surface-elevated)]">
+                <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-[var(--surface-elevated)]">
                   {inbox.map((item) => (
-                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                       <div className="min-w-0 flex-1">
                         <div className="typography-ui-label font-medium text-foreground">{item.title}</div>
                         <div className="typography-micro text-muted-foreground">{item.details}</div>
@@ -203,14 +210,14 @@ export const PlansAutomationsSpace: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => void resolveInbox(item.id, 'approve')}
-                            className="rounded bg-[var(--status-success)] px-2.5 py-1 typography-micro font-medium text-[#0b0c0e]"
+                            className="rounded-xl bg-[var(--status-success)] px-3 py-1 typography-micro font-medium text-[var(--status-success-foreground)]"
                           >
                             Approve
                           </button>
                           <button
                             type="button"
                             onClick={() => void resolveInbox(item.id, 'reject')}
-                            className="rounded border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground"
+                            className="rounded-xl border border-border bg-[var(--surface-background)] px-3 py-1 typography-micro text-foreground"
                           >
                             Reject
                           </button>
@@ -227,13 +234,13 @@ export const PlansAutomationsSpace: React.FC = () => {
             <div className="space-y-2">
               <h2 className="typography-ui-label font-semibold text-foreground">Workflow Runs</h2>
               {runs.length === 0 ? (
-                <div className="rounded-lg border border-border bg-[var(--surface-elevated)] p-6 text-center typography-meta text-muted-foreground">
+                <div className="rounded-2xl border border-border bg-[var(--surface-elevated)] p-6 text-center typography-meta text-muted-foreground">
                   No active workflow runs.
                 </div>
               ) : (
-                <div className="divide-y divide-border rounded-lg border border-border bg-[var(--surface-elevated)]">
+                <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-[var(--surface-elevated)]">
                   {runs.map((run) => (
-                    <div key={run.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+                    <div key={run.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                       <div>
                         <div className="typography-ui-label font-medium text-foreground">{run.title}</div>
                         <div className="tabular-nums typography-micro text-muted-foreground">
@@ -244,17 +251,17 @@ export const PlansAutomationsSpace: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => void advanceWorkflow(run.id)}
-                          className="inline-flex items-center gap-1 rounded border border-border bg-[var(--surface-background)] px-2 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
+                          className="inline-flex items-center gap-1 rounded-xl border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
                         >
-                          <Icon name="play" className="size-3" />
+                          <IdeIcon name="play" size={12} />
                           <span>Advance</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => void stopWorkflow(run.id)}
-                          className="inline-flex items-center gap-1 rounded border border-[var(--status-error-border)] bg-[var(--status-error-background)] px-2 py-1 typography-micro text-[var(--status-error)]"
+                          className="inline-flex items-center gap-1 rounded-xl border border-[var(--status-error-border)] bg-[var(--status-error-background)] px-2.5 py-1 typography-micro text-[var(--status-error)]"
                         >
-                          <Icon name="stop" className="size-3" />
+                          <IdeIcon name="stop" size={12} />
                           <span>Stop</span>
                         </button>
                       </div>
@@ -267,9 +274,9 @@ export const PlansAutomationsSpace: React.FC = () => {
             {artifacts.length > 0 ? (
               <div className="space-y-2">
                 <h2 className="typography-ui-label font-semibold text-foreground">Run Artifacts</h2>
-                <div className="divide-y divide-border rounded-lg border border-border bg-[var(--surface-elevated)]">
+                <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-[var(--surface-elevated)]">
                   {artifacts.map((art) => (
-                    <div key={art.id} className="flex items-center justify-between px-3 py-2 typography-micro">
+                    <div key={art.id} className="flex items-center justify-between px-4 py-2.5 typography-micro">
                       <span className="text-foreground">{art.title}</span>
                       <span className="text-muted-foreground">{art.stage} · {art.kind}</span>
                     </div>

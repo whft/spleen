@@ -20,6 +20,7 @@ import { ComputerUseOverlay } from '../computer-use/ComputerUseOverlay';
 import { IdeLeftSidebar } from '@/components/ide/IdeLeftSidebar';
 import { IdeSpaceRouter } from '@/components/ide/IdeSpaceRouter';
 import { IdeWorkspacePane } from '@/components/ide/IdeWorkspacePane';
+import { IdeRightDock } from '@/components/ide/IdeRightDock';
 import { useIdeStore } from '@/stores/useIdeStore';
 import { useIdeShortcuts } from '@/hooks/useIdeShortcuts';
 import { SessionDialogs } from '@/components/session/SessionDialogs';
@@ -197,9 +198,9 @@ export const MainLayout: React.FC = () => {
                 ) : null}
 
                 <TitlebarLeftControls />
-                <div className="flex flex-1 overflow-hidden" data-page-scroll-lock="true">
+                <div className="flex flex-1 overflow-hidden bg-[var(--surface-muted)]" data-page-scroll-lock="true">
                     <LeftSidebar isMobile={isMobile} />
-                    <div className="oc-app-content-panel relative flex flex-1 min-w-0 flex-col overflow-hidden bg-background" data-page-scroll-lock="true">
+                    <div className="oc-app-content-panel relative flex flex-1 min-w-0 flex-col overflow-hidden bg-background md:my-1.5 md:me-1.5 md:rounded-2xl md:border md:border-border/80" data-page-scroll-lock="true">
                         <Header />
                         <div className="relative flex flex-1 min-h-0 overflow-hidden bg-background" data-page-scroll-lock="true">
                             <div className="relative flex flex-1 min-w-0 flex-col overflow-hidden bg-background" data-page-scroll-lock="true">
@@ -235,6 +236,7 @@ export const MainLayout: React.FC = () => {
                                         <IdeWorkspacePane />
                                         <ContextPanel zone="right" />
                                         <ContextSurfacePanes />
+                                        {!isMobile ? <IdeRightDock /> : null}
                                         <ZoneDropOverlay />
                                         <ZoneFitArbiter />
                                     </div>

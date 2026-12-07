@@ -29,6 +29,7 @@ import {
   isUnsafeUnauthenticatedLanAllowed,
   readAdvertisedLanUrl,
 } from './lib/security/bind-host.js';
+import { selectPreferredLanIpv4Addresses } from './lib/network/lan-addresses.js';
 import { isEnterpriseMode, isNetworkAccessBlocked, NETWORK_ACCESS_BLOCKED_ERROR, readEnterprisePolicy, watchEnterprisePolicy } from './lib/enterprise-mode.js';
 import {
   TUNNEL_MODE_MANAGED_LOCAL,
@@ -2496,12 +2497,8 @@ async function main(options = {}) {
       lanHost = requestReachedLanAddress(req);
       try {
         if (!lanHost) {
-          for (const list of Object.values(os.networkInterfaces())) {
-            for (const entry of (list || [])) {
-              if (entry.family === 'IPv4' && !entry.internal) { lanHost = entry.address; break; }
-            }
-            if (lanHost) break;
-          }
+          const preferred = selectPreferredLanIpv4Addresses(os.networkInterfaces());
+          if (preferred.length > 0) lanHost = preferred[0];
         }
       } catch {
         lanHost = null;
@@ -2525,10 +2522,8 @@ async function main(options = {}) {
     if (isNetworkExposedBindHost(effectiveBindHost)) {
       push(requestReachedLanAddress(req));
       try {
-        for (const list of Object.values(os.networkInterfaces())) {
-          for (const entry of (list || [])) {
-            if (entry.family === 'IPv4' && !entry.internal) push(entry.address);
-          }
+        for (const address of selectPreferredLanIpv4Addresses(os.networkInterfaces())) {
+          push(address);
         }
       } catch {
         // interface scan failure → whatever we already collected

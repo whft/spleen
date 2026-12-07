@@ -4,7 +4,7 @@
     "name": "Spleen Carbon Light",
     "variant": "light",
     "description": "High-legibility daylight companion for Spleen Carbon with slate surfaces and Signal Cyan-Blue accents.",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "author": "Spleen",
     "tags": [
       "light",
@@ -23,9 +23,9 @@
       "muted": "#0284c780"
     },
     "surface": {
-      "background": "#f8fafc",
+      "background": "#f9fafb",
       "foreground": "#0f172a",
-      "muted": "#eef2f6",
+      "muted": "#f1f3f6",
       "mutedForeground": "#475569",
       "elevated": "#ffffff",
       "elevatedForeground": "#0f172a",
@@ -33,7 +33,7 @@
       "subtle": "#e2e8f0"
     },
     "interactive": {
-      "border": "#d0d8e4",
+      "border": "#dde2ea",
       "borderHover": "#b8c3d2",
       "borderFocus": "#0284c7",
       "selection": "#e0f2fe",
