@@ -38,14 +38,21 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
-test('renders the Spleen monogram blades and titanium core', async () => {
+test('renders exact Spleen primary rise and fall paths with spectral gradients', async () => {
   await render(<SpleenLogo />);
   const paths = [...host.querySelectorAll('svg path')].map((path) => path.getAttribute('d'));
-  expect(paths).toEqual([...ART.shell, ART.core]);
-  const core = host.querySelector('svg > g > path');
-  expect(core?.getAttribute('d')).toBe(ART.core);
-  expect(core?.getAttribute('fill')).toBe(ART.accent);
+  expect(paths).toContain(ART.primary.risePath);
+  expect(paths).toContain(ART.primary.fallPath);
+  expect(host.querySelector('svg')?.getAttribute('data-brand-mode')).toBe('spectral');
   expect(opacity()).toBe(1);
+});
+
+test('auto variant transitions from monochrome to spectral when active', async () => {
+  await render(<SpleenLogo variant="auto" active={false} />);
+  expect(host.querySelector('svg')?.getAttribute('data-brand-mode')).toBe('monochrome');
+
+  await render(<SpleenLogo variant="auto" active />);
+  expect(host.querySelector('svg')?.getAttribute('data-brand-mode')).toBe('spectral');
 });
 
 test('a loading logo breathes without touching its geometry', async () => {

@@ -814,8 +814,8 @@ export const createSettingsRuntime = (deps) => {
       return { settings, changed: false };
     }
 
-    const defaultLight = 'frame-light';
-    const defaultDark = 'frame-dark';
+    const defaultLight = 'spleen-carbon-light';
+    const defaultDark = 'spleen-carbon-dark';
 
     let nextLightThemeId = hasLight ? settings.lightThemeId : undefined;
     let nextDarkThemeId = hasDark ? settings.darkThemeId : undefined;

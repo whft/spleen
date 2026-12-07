@@ -50,7 +50,12 @@ jobs:
           for test_file in \
             packages/ui/src/lib/theme/definition.test.ts \
             packages/ui/src/components/ui/SpleenLogo.test.tsx \
+            packages/ui/src/components/ui/SpleenIntelligenceLogo.test.tsx \
+            packages/ui/src/components/ui/AppStartupOverlay.test.tsx \
             packages/ui/src/components/icons/spleen/spleenIcons.test.tsx \
+            packages/ui/src/lib/migrations/v3WorkspaceMigration.test.ts \
+            packages/ui/src/stores/useIdeStore.test.ts \
+            packages/ui/src/components/ide/instructionsLinter.test.ts \
             packages/ui/src/components/workspace/platformComponents.test.tsx \
             packages/ui/src/components/swarm/PixelBeeSprite.test.tsx \
             packages/ui/src/hooks/useRemoteConnect.test.tsx \

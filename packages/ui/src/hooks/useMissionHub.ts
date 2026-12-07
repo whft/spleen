@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { getRuntimeUrlResolver } from '@/lib/runtime-url';
+import { useIdeStore } from '@/stores/useIdeStore';
 
-export type MissionHubTab = 'workflows' | 'research' | 'desktop';
+type MissionHubTab = 'workflows' | 'research' | 'desktop';
 
 interface MissionRunRecord {
   id: string;
@@ -103,7 +104,17 @@ export const useMissionHubStore = create<MissionHubState>((set, get) => ({
 
   setOpen: (open, tab) => {
     set((state) => ({ open, activeTab: tab ?? state.activeTab }));
-    if (open) void get().refreshAll();
+    if (open) {
+      const targetTab = tab ?? get().activeTab;
+      if (targetTab === 'research') {
+        useIdeStore.getState().setActiveSpace('research');
+      } else if (targetTab === 'desktop') {
+        useIdeStore.getState().setActiveSpace('computer');
+      } else {
+        useIdeStore.getState().setActiveSpace('plans');
+      }
+      void get().refreshAll();
+    }
   },
 
   setActiveTab: (activeTab) => set({ activeTab }),

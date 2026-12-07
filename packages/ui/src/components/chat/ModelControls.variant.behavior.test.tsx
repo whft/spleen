@@ -475,11 +475,11 @@ const renderModelControls = async (
 ) => {
   const dom = installDom();
   const root = createRoot(dom.container);
-  const theme = getThemeById('spleen-dark');
+  const theme = getThemeById('spleen-carbon-dark');
   if (!theme) throw new Error('Expected built-in theme');
   const themeContext: ThemeContextValue = {
     currentTheme: theme, availableThemes: [theme], customThemeIds: [], customThemesLoading: false,
-    isSystemPreference: false, themeMode: 'dark', lightThemeId: 'spleen-light', darkThemeId: 'spleen-dark',
+    isSystemPreference: false, themeMode: 'dark', lightThemeId: 'spleen-carbon-light', darkThemeId: 'spleen-carbon-dark',
     setTheme: () => undefined, setSystemPreference: () => undefined, setThemeMode: () => undefined,
     setLightThemePreference: () => undefined, setDarkThemePreference: () => undefined,
     reloadCustomThemes: async () => undefined, importTheme: async () => theme, deleteImportedTheme: async () => undefined,

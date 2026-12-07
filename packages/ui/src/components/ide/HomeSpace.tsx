@@ -1,0 +1,282 @@
+import React from 'react';
+import { SpleenLogo } from '@/components/ui/SpleenLogo';
+import { SpleenIntelligenceLogo } from '@/components/ui/SpleenIntelligenceLogo';
+import { Icon } from '@/components/icon/Icon';
+import { ProviderIcon } from '@/components/icons/spleen';
+import { cn } from '@/lib/utils';
+import { useIdeStore } from '@/stores/useIdeStore';
+import { useProjectsStore } from '@/stores/useProjectsStore';
+import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';
+import { useSessionUIStore } from '@/sync/session-ui-store';
+import { useInputStore } from '@/sync/input-store';
+import { openSession } from '@/lib/router/openSessionFromRoute';
+import { createNewSwarm, useSwarmWorkspaceStore } from '@/hooks/useSwarmWorkspace';
+import { createOrchestratorPlan, useHostedPlatformStore } from '@/hooks/useHostedPlatform';
+import { useMissionHubStore } from '@/hooks/useMissionHub';
+import { useEffectiveDirectory } from '@/hooks/useEffectiveDirectory';
+
+type LaunchMode = 'chat' | 'swarm' | 'plan' | 'research';
+
+const MODES: ReadonlyArray<{ id: LaunchMode; label: string; placeholder: string }> = [
+  { id: 'chat', label: 'Conversation', placeholder: 'Ask Spleen to build, debug, or inspect your workspace…' },
+  { id: 'swarm', label: 'Swarm', placeholder: 'Describe a multi-agent task (/swarm)…' },
+  { id: 'plan', label: 'Plan', placeholder: 'Describe a goal to generate a step-by-step plan…' },
+  { id: 'research', label: 'Research', placeholder: 'Enter a topic for multi-source deep research…' },
+];
+
+const STARTER_CHIPS = [
+  { mode: 'swarm' as const, text: 'Audit TypeScript errors and fix failing unit tests' },
+  { mode: 'plan' as const, text: 'Refactor auth middleware with zero-regression tests' },
+  { mode: 'research' as const, text: 'Compare Tauri 2 IPC security best practices' },
+];
+
+export const HomeSpace: React.FC = () => {
+  const setActiveSpace = useIdeStore((s) => s.setActiveSpace);
+  const setModelBrowserOpen = useIdeStore((s) => s.setModelBrowserOpen);
+  const directory = useEffectiveDirectory() || '';
+
+  const projects = useProjectsStore((s) => s.projects);
+  const activeProject = useProjectsStore((s) => s.getActiveProject());
+  const activeSessions = useGlobalSessionsStore((s) => s.activeSessions);
+
+  const selectedModelId = useHostedPlatformStore((s) => s.selectedModelId);
+  const hourLedger = useHostedPlatformStore((s) => s.hourLedger);
+  const activeSwarm = useSwarmWorkspaceStore((s) => s.activeSwarm);
+  const inbox = useMissionHubStore((s) => s.inbox);
+  const startResearch = useMissionHubStore((s) => s.startResearch);
+
+  const [mode, setMode] = React.useState<LaunchMode>('chat');
+  const [prompt, setPrompt] = React.useState('');
+  const [submitting, setSubmitting] = React.useState(false);
+
+  const developerId = selectedModelId.split('::')[0] || 'unknown';
+  const shortModel = (selectedModelId.split('::')[1] || selectedModelId).split('/').pop() || selectedModelId;
+
+  const recentSessions = React.useMemo(
+    () =>
+      [...activeSessions]
+        .sort((a, b) => (b.time?.updated ?? b.time?.created ?? 0) - (a.time?.updated ?? a.time?.created ?? 0))
+        .slice(0, 6),
+    [activeSessions],
+  );
+
+  const pendingInboxCount = React.useMemo(
+    () => inbox.filter((i) => i.status === 'pending').length,
+    [inbox],
+  );
+
+  const activeWorkersCount = React.useMemo(() => {
+    if (!activeSwarm) return 0;
+    return activeSwarm.members.filter((m) => m.status === 'active' || m.status === 'verifying').length;
+  }, [activeSwarm]);
+
+  const activeModeMeta = MODES.find((m) => m.id === mode) ?? MODES[0];
+
+  const handleLaunch = async (overrideMode?: LaunchMode, overridePrompt?: string) => {
+    const targetMode = overrideMode ?? mode;
+    const text = (overridePrompt ?? prompt).trim();
+    if (!text || submitting) return;
+    setSubmitting(true);
+    try {
+      if (targetMode === 'chat') {
+        setActiveSpace('conversations');
+        useSessionUIStore.getState().openNewSessionDraft();
+        useInputStore.getState().setPendingInputText(text);
+      } else if (targetMode === 'swarm') {
+        setActiveSpace('agents');
+        await createNewSwarm(text, directory || undefined, ['type-check', 'unit-tests']);
+      } else if (targetMode === 'plan') {
+        setActiveSpace('plans');
+        await createOrchestratorPlan(text, directory || undefined);
+      } else {
+        setActiveSpace('research');
+        await startResearch(text);
+      }
+      setPrompt('');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="flex h-full w-full flex-col overflow-y-auto bg-[var(--surface-background)] px-6 py-8">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 my-auto">
+        <div className="flex flex-col items-start gap-2">
+          <div className="flex items-center gap-2.5">
+            <SpleenLogo width={28} height={28} variant="spectral" state="startup" />
+            <h1 className="typography-settings-page-title text-foreground">Spleen Workspace</h1>
+          </div>
+          <p className="typography-meta text-muted-foreground">
+            {activeProject ? `${activeProject.path}` : 'No active project selected — open a folder in Projects or start a conversation.'}
+          </p>
+        </div>
+
+        <div className="spleen-composer-shell flex flex-col gap-3 p-3.5">
+          <div className="flex flex-wrap items-center gap-1">
+            {MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setMode(m.id)}
+                className={cn(
+                  'group inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 typography-micro font-medium transition-colors',
+                  mode === m.id
+                    ? 'bg-[var(--interactive-selection)] text-foreground'
+                    : 'text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground',
+                )}
+              >
+                {m.id !== 'chat' ? (
+                  <SpleenIntelligenceLogo
+                    size={13}
+                    variant="auto"
+                    active={mode === m.id}
+                    state={mode === m.id ? 'active' : 'idle'}
+                  />
+                ) : null}
+                <span>{m.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <textarea
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                void handleLaunch();
+              }
+            }}
+            rows={2}
+            placeholder={activeModeMeta.placeholder}
+            className="w-full resize-none bg-transparent typography-markdown text-foreground placeholder:text-muted-foreground focus:outline-none"
+          />
+
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setModelBrowserOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
+            >
+              <ProviderIcon developerId={developerId} size={14} />
+              <span className="truncate max-w-[14rem]">{shortModel}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={!prompt.trim() || submitting}
+              onClick={() => void handleLaunch()}
+              aria-label="Submit prompt"
+              className="spleen-send-circle inline-flex size-8 items-center justify-center disabled:opacity-40"
+            >
+              <Icon name="arrow-right" className="size-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {STARTER_CHIPS.map((chip) => (
+            <button
+              key={chip.text}
+              type="button"
+              onClick={() => {
+                setMode(chip.mode);
+                setPrompt(chip.text);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-[var(--surface-elevated)] px-3 py-1.5 typography-micro text-muted-foreground transition-colors hover:border-[var(--interactive-border-hover)] hover:text-foreground"
+            >
+              <span className="font-mono text-primary">/{chip.mode}</span>
+              <span>{chip.text}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <h2 className="typography-ui-label font-medium text-foreground">Recent Conversations</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveSpace('conversations');
+                  useSessionUIStore.getState().openNewSessionDraft();
+                }}
+                className="typography-micro text-primary hover:underline"
+              >
+                New Chat →
+              </button>
+            </div>
+            <div className="divide-y divide-border rounded-lg border border-border bg-[var(--surface-elevated)]">
+              {recentSessions.length === 0 ? (
+                <div className="px-3 py-4 typography-meta text-muted-foreground">
+                  No recent sessions yet.
+                </div>
+              ) : (
+                recentSessions.map((session) => (
+                  <button
+                    key={session.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveSpace('conversations');
+                      void openSession(session.id, { directory: session.directory ?? null });
+                    }}
+                    className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start transition-colors hover:bg-[var(--surface-subtle)]"
+                  >
+                    <span className="truncate typography-ui-label text-foreground" dir="auto">
+                      {session.title?.trim() || 'Untitled conversation'}
+                    </span>
+                    <Icon name="arrow-right" className="size-3.5 shrink-0 text-muted-foreground" />
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h2 className="typography-ui-label font-medium text-foreground">Workspace Telemetry</h2>
+            <div className="divide-y divide-border rounded-lg border border-border bg-[var(--surface-elevated)]">
+              <button
+                type="button"
+                onClick={() => setModelBrowserOpen(true)}
+                className="flex w-full items-center justify-between px-3 py-2 text-start hover:bg-[var(--surface-subtle)]"
+              >
+                <span className="typography-ui-label text-muted-foreground">Active Model &amp; Quota</span>
+                <span className="tabular-nums typography-micro font-medium text-foreground">
+                  {shortModel} · {hourLedger ? `${hourLedger.dailyRemainingHours.toFixed(1)}h` : 'Ready'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSpace('agents')}
+                className="flex w-full items-center justify-between px-3 py-2 text-start hover:bg-[var(--surface-subtle)]"
+              >
+                <span className="typography-ui-label text-muted-foreground">Agent Studio (Swarm)</span>
+                <span className="tabular-nums typography-micro font-medium text-foreground">
+                  {activeWorkersCount > 0 ? `${activeWorkersCount} active` : 'Idle'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSpace('plans')}
+                className="flex w-full items-center justify-between px-3 py-2 text-start hover:bg-[var(--surface-subtle)]"
+              >
+                <span className="typography-ui-label text-muted-foreground">Approvals &amp; Plans</span>
+                <span className="tabular-nums typography-micro font-medium text-foreground">
+                  {pendingInboxCount} pending
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSpace('projects')}
+                className="flex w-full items-center justify-between px-3 py-2 text-start hover:bg-[var(--surface-subtle)]"
+              >
+                <span className="typography-ui-label text-muted-foreground">Registered Projects</span>
+                <span className="tabular-nums typography-micro font-medium text-foreground">{projects.length}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

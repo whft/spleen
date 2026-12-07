@@ -1,4 +1,4 @@
-@import "./frame-theme.css";
+@import "./ide-tokens.css";
 
 @layer components {
   /* Semantic typography classes - font-size only */

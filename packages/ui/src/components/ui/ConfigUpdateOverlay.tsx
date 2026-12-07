@@ -17,8 +17,11 @@ export const ConfigUpdateOverlay: React.FC = () => {
   }
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-background/90">
-      <SpleenLogo width={80} height={80} isAnimated />
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-background/95">
+      <div className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-2.5">
+        <SpleenLogo width={28} height={28} isAnimated />
+        <span className="typography-ui-label text-foreground">Updating workspace configuration…</span>
+      </div>
     </div>
   );
 };

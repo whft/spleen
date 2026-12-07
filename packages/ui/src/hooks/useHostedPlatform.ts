@@ -2,6 +2,7 @@ import React from 'react';
 import { create } from 'zustand';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { getRuntimeUrlResolver } from '@/lib/runtime-url';
+import { useIdeStore } from '@/stores/useIdeStore';
 import { toast } from '@/components/ui';
 
 export type HostedModelDefinition = {
@@ -95,7 +96,7 @@ export type RoutingConfig = {
   specialistModelId: string | null;
 };
 
-export type OrchestratorConfig = {
+type OrchestratorConfig = {
   enabled: boolean;
   plannerModelId: string;
   executorModelId: string;
@@ -158,12 +159,23 @@ export const useHostedPlatformStore = create<HostedPlatformState>((set) => ({
   orchestratorRuns: [],
   busy: false,
   error: null,
-  setModelPickerOpen: (modelPickerOpen) => set({ modelPickerOpen }),
+  setModelPickerOpen: (modelPickerOpen) => {
+    set({ modelPickerOpen });
+    useIdeStore.getState().setModelBrowserOpen(modelPickerOpen);
+  },
   setQuotaDrawerOpen: (quotaDrawerOpen) => set({ quotaDrawerOpen }),
-  setOrchestratorOpen: (orchestratorOpen) => set({ orchestratorOpen }),
+  setOrchestratorOpen: (orchestratorOpen) => {
+    set({ orchestratorOpen });
+    if (orchestratorOpen) {
+      useIdeStore.getState().setPlansTab('plans');
+      useIdeStore.getState().setActiveSpace('plans');
+    }
+  },
   setSelectedModelId: (selectedModelId) => set({ selectedModelId }),
   setData: (patch) => set(patch),
 }));
+
+let autoSyncAttempted = false;
 
 export async function refreshHostedPlatform() {
   const store = useHostedPlatformStore.getState();
@@ -175,8 +187,14 @@ export async function refreshHostedPlatform() {
       runtimeFetch(resolver.api('/api/hosted-platform/quota')).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       runtimeFetch(resolver.api('/api/orchestrator/config')).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
+    const nextGroups = catRes?.groups ?? store.groups;
+    const totalHostedModels =
+      (nextGroups.no_account_free?.length ?? 0) +
+      (nextGroups.free_daily_api?.length ?? 0) +
+      (nextGroups.hour_metered_unmetered?.length ?? 0) +
+      (nextGroups.connected_paid?.length ?? 0);
     store.setData({
-      groups: catRes?.groups ?? store.groups,
+      groups: nextGroups,
       gateways: Array.isArray(catRes?.gateways) ? catRes.gateways : store.gateways,
       routing: catRes?.routing ?? quotaRes?.routing ?? store.routing,
       hourLedger: quotaRes?.hourLedger ?? store.hourLedger,
@@ -186,6 +204,10 @@ export async function refreshHostedPlatform() {
       orchestratorConfig: orchRes?.config ?? store.orchestratorConfig,
       orchestratorRuns: Array.isArray(orchRes?.runs) ? orchRes.runs : store.orchestratorRuns,
     });
+    if (catRes && totalHostedModels === 0 && !autoSyncAttempted) {
+      autoSyncAttempted = true;
+      void syncHostedCatalog(undefined, { silent: true });
+    }
   } catch (err) {
     store.setData({ error: err instanceof Error ? err.message : 'Failed to load hosted platform state' });
   } finally {
@@ -193,7 +215,7 @@ export async function refreshHostedPlatform() {
   }
 }
 
-export async function syncHostedCatalog(gatewayId?: string) {
+export async function syncHostedCatalog(gatewayId?: string, options?: { silent?: boolean }) {
   const store = useHostedPlatformStore.getState();
   store.setData({ busy: true, error: null });
   try {
@@ -206,7 +228,9 @@ export async function syncHostedCatalog(gatewayId?: string) {
     const data = await res.json().catch(() => null);
     if (res.ok && data?.catalog) {
       store.setData({ groups: data.catalog.groups, gateways: data.catalog.gateways });
-      toast.success(`Synced ${data.catalog.totalModels} hosted models`);
+      if (!options?.silent) {
+        toast.success(`Synced ${data.catalog.totalModels} hosted models`);
+      }
     }
   } finally {
     store.setData({ busy: false });
@@ -233,19 +257,6 @@ export async function updateHostedRouting(patch: Partial<RoutingConfig>) {
   const data = await res.json().catch(() => null);
   if (res.ok && data?.routing) {
     useHostedPlatformStore.getState().setData({ routing: data.routing });
-  }
-}
-
-export async function updateOrchestratorConfig(patch: Partial<OrchestratorConfig>) {
-  const resolver = getRuntimeUrlResolver();
-  const res = await runtimeFetch(resolver.api('/api/orchestrator/config'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(patch),
-  });
-  const data = await res.json().catch(() => null);
-  if (res.ok && data?.config) {
-    useHostedPlatformStore.getState().setData({ orchestratorConfig: data.config });
   }
 }
 
@@ -277,6 +288,7 @@ export async function approveOrchestratorPlan(runId: string) {
 
 export function useHostedPlatformLifecycle() {
   const modelPickerOpen = useHostedPlatformStore((s) => s.modelPickerOpen);
+  const modelBrowserOpen = useIdeStore((s) => s.modelBrowserOpen);
   const quotaDrawerOpen = useHostedPlatformStore((s) => s.quotaDrawerOpen);
   const orchestratorOpen = useHostedPlatformStore((s) => s.orchestratorOpen);
 
@@ -285,8 +297,8 @@ export function useHostedPlatformLifecycle() {
   }, []);
 
   React.useEffect(() => {
-    if (modelPickerOpen || quotaDrawerOpen || orchestratorOpen) {
+    if (modelPickerOpen || modelBrowserOpen || quotaDrawerOpen || orchestratorOpen) {
       void refreshHostedPlatform();
     }
-  }, [modelPickerOpen, quotaDrawerOpen, orchestratorOpen]);
+  }, [modelPickerOpen, modelBrowserOpen, quotaDrawerOpen, orchestratorOpen]);
 }

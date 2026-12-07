@@ -17,7 +17,11 @@ import { useGuestPages } from '@/hooks/useGuestSurfaces';
 import { subscribeRuntimeEndpointChanged } from '@/lib/runtime-switch';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { ComputerUseOverlay } from '../computer-use/ComputerUseOverlay';
-import { SessionSidebar } from '@/components/session/SessionSidebar';
+import { IdeLeftSidebar } from '@/components/ide/IdeLeftSidebar';
+import { IdeSpaceRouter } from '@/components/ide/IdeSpaceRouter';
+import { IdeWorkspacePane } from '@/components/ide/IdeWorkspacePane';
+import { useIdeStore } from '@/stores/useIdeStore';
+import { useIdeShortcuts } from '@/hooks/useIdeShortcuts';
 import { SessionDialogs } from '@/components/session/SessionDialogs';
 import { SpaceActionsSheet, SpaceDeleteDialog } from '@/components/session/spaces/SpaceActions';
 import { DiffWorkerProvider } from '@/contexts/DiffWorkerProvider';
@@ -79,7 +83,7 @@ const OnDemand: React.FC<{
 const LeftSidebar = React.memo<{ isMobile: boolean }>(({ isMobile }) => {
     const isSidebarOpen = useUIStore((state) => state.isSidebarOpen);
     const peek = useSidebarPeek({ enabled: !isSidebarOpen && !isMobile, layoutAnimationMs: useLayoutAnimationMs() });
-    const [listControlsSlot, setListControlsSlot] = React.useState<HTMLDivElement | null>(null);
+    const [, setListControlsSlot] = React.useState<HTMLDivElement | null>(null);
     return (
         <Sidebar
             isOpen={isSidebarOpen}
@@ -88,13 +92,14 @@ const LeftSidebar = React.memo<{ isMobile: boolean }>(({ isMobile }) => {
             topBar={<SidebarTopBar actionsSlotRef={setListControlsSlot} />}
             peek={peek}
         >
-            <SessionSidebar isVisible={isSidebarOpen || peek.state !== false} listControlsSlot={listControlsSlot} />
+            <IdeLeftSidebar isMobile={isMobile} />
         </Sidebar>
     );
 });
 LeftSidebar.displayName = 'LeftSidebar';
 
 export const MainLayout: React.FC = () => {
+    useIdeShortcuts();
     useSessionListSync({ isVSCode: false });
     usePaletteShortcuts();
     useTerminalSessionKeepalive();
@@ -127,7 +132,9 @@ export const MainLayout: React.FC = () => {
     }, [openGuestPageId, guestPage]);
     React.useEffect(() => subscribeRuntimeEndpointChanged(() => useUIStore.getState().setOpenGuestPage(null)), []);
     React.useEffect(() => followZonePlacementOfOtherWindows(), []);
-    const isSurfacePageOpen = isScheduledTasksPageOpen || isArchivePageOpen || isIntegrationsCatalogOpen || isUsageStatsPageOpen || isSourceBoardOpen || isOverviewOpen || Boolean(worktreesPageProjectId) || isSpacesPageOpen || isRunOverviewOpen || Boolean(guestPage);
+    const isIdeSpaceOverlayOpen = useIdeStore((state) => state.activeSpace !== 'conversations');
+    const showLegacyRightRail = useIdeStore((state) => state.showLegacyRightRail);
+    const isSurfacePageOpen = isIdeSpaceOverlayOpen || isScheduledTasksPageOpen || isArchivePageOpen || isIntegrationsCatalogOpen || isUsageStatsPageOpen || isSourceBoardOpen || isOverviewOpen || Boolean(worktreesPageProjectId) || isSpacesPageOpen || isRunOverviewOpen || Boolean(guestPage);
     const mainRef = React.useRef<HTMLElement | null>(null);
     React.useEffect(() => {
         if (!isSurfacePageOpen) return;
@@ -143,7 +150,10 @@ export const MainLayout: React.FC = () => {
         const unsubscribeSession = useSessionUIStore.subscribe((state, prev) => {
             const sessionSelected = Boolean(state.currentSessionId) && state.currentSessionId !== prev.currentSessionId;
             const draftOpened = Boolean(state.newSessionDraft?.open) && state.newSessionDraft !== prev.newSessionDraft;
-            if (sessionSelected || draftOpened) closeSurfacePages();
+            if (sessionSelected || draftOpened) {
+                closeSurfacePages();
+                useIdeStore.getState().setActiveSpace('conversations');
+            }
         });
         return () => {
             unsubscribeSession();
@@ -218,9 +228,11 @@ export const MainLayout: React.FC = () => {
                                                 <ErrorBoundary><PluginPane mode={`plugin:${guestPage.id}`} surface="page" item={null}
                                                     onDismiss={() => useUIStore.getState().setOpenGuestPage(null)} /></ErrorBoundary>
                                             </div>}
+                                            <IdeSpaceRouter />
                                         </main>
                                         <ContextPanel zone="bottom" />
                                         </div>
+                                        <IdeWorkspacePane />
                                         <ContextPanel zone="right" />
                                         <ContextSurfacePanes />
                                         <ZoneDropOverlay />
@@ -228,9 +240,11 @@ export const MainLayout: React.FC = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div data-page-scroll-lock="true">
-                                <ErrorBoundary><ContextPanelRail /></ErrorBoundary>
-                            </div>
+                            {showLegacyRightRail ? (
+                                <div data-page-scroll-lock="true">
+                                    <ErrorBoundary><ContextPanelRail /></ErrorBoundary>
+                                </div>
+                            ) : null}
                             <ErrorBoundary><GuestHosts /></ErrorBoundary>
                         </div>
                     </div>

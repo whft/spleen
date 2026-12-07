@@ -1,0 +1,112 @@
+/* Spleen v3.0 centralized spectral tokens, browser surfaces, and purposeful motion */
+
+:root {
+  --spleen-spectral-mint: #45c8ae;
+  --spleen-spectral-sky: #59a5f5;
+  --spleen-spectral-indigo: #8585f5;
+  --spleen-spectral-orchid: #d49ae5;
+  --spleen-spectral-coral: #f2ab9d;
+  --spleen-spectral-gradient: linear-gradient(125deg, #45c8ae 0%, #59a5f5 42%, #8585f5 76%, #d49ae5 100%);
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--primary-base) 26%, transparent);
+  color: var(--surface-foreground);
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: var(--primary-base);
+}
+
+:focus-visible {
+  outline: 2px solid var(--interactive-focus);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--surface-muted-foreground) 24%, transparent);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--surface-muted-foreground) 44%, transparent);
+}
+
+.spleen-composer-shell {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--interactive-border);
+  border-radius: 16px;
+  transition: border-color 160ms ease-out;
+}
+
+.spleen-composer-shell:focus-within {
+  border-color: color-mix(in srgb, var(--spleen-spectral-sky) 55%, var(--interactive-border-hover));
+}
+
+.spleen-send-circle {
+  background-color: #2f81f7;
+  color: #ffffff;
+  border-radius: 9999px;
+  transition: background-color 120ms ease-out, transform 120ms ease-out;
+}
+
+.spleen-send-circle:hover:not(:disabled) {
+  background-color: #59a5f5;
+}
+
+.group:hover .spleen-spectral-layer {
+  opacity: 1 !important;
+}
+
+@keyframes spleenBrandStartup {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes spleenBrandComplete {
+  0% {
+    transform: scale(0.95);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.spleen-brand-startup {
+  animation: spleenBrandStartup 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.spleen-brand-complete {
+  animation: spleenBrandComplete 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spleen-brand-startup,
+  .spleen-brand-complete {
+    animation: none;
+  }
+}

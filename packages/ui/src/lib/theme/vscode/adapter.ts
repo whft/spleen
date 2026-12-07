@@ -288,7 +288,7 @@ export const readVSCodeThemePalette = (
 export const buildVSCodeThemeFromPalette = (source: VSCodeThemePalette): Theme => {
   const palette = { ...source, colors: { ...source.colors } };
   const isDark = palette.kind === 'dark' || palette.kind === 'high-contrast';
-  const base = getThemeById(isDark ? 'spleen-dark' : 'spleen-light') ?? getDefaultTheme(isDark);
+  const base = getThemeById(isDark ? 'spleen-carbon-dark' : 'spleen-carbon-light') ?? getDefaultTheme(isDark);
   const colors = palette.colors;
   const canvas = colors['chat.list.background'] ?? colors['editor.background'] ?? base.colors.surface.background;
   const text = colors['interactive-session.foreground'] ?? colors.foreground ?? colors['editor.foreground'] ?? onColor(canvas, canvas);

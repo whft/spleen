@@ -177,8 +177,9 @@ export const createStaticRoutesRuntime = (dependencies) => {
 </head>
 <body>
   <main>
-    <svg class="logo" viewBox="0 0 1000 1000" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spleen logo">
-      <!-- brand:flat-logo:start --><g fill="currentColor"><path d="M 240 448 L 488 156 H 760 V 284 H 544 L 402 448 Z"/><path d="M 760 552 L 512 844 H 240 V 716 H 456 L 598 552 Z"/></g><path d="M 500 380 L 628 500 L 500 620 L 372 500 Z" fill="#6366F1"/><!-- brand:flat-logo:end -->
+    <svg class="logo" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spleen logo">
+      <!-- brand:flat-logo:start --><defs><linearGradient id="sp-rise" x1="18" y1="104" x2="79" y2="18" gradientUnits="userSpaceOnUse"><stop stop-color="#45C8AE"/><stop offset=".42" stop-color="#59A5F5"/><stop offset=".76" stop-color="#8585F5"/><stop offset="1" stop-color="#D49AE5"/></linearGradient>
+ <linearGradient id="sp-fall" x1="68" y1="25" x2="115" y2="103" gradientUnits="userSpaceOnUse"><stop stop-color="#F2AB9D"/><stop offset=".31" stop-color="#D28BE1"/><stop offset=".67" stop-color="#758EF5"/><stop offset="1" stop-color="#48B7E8"/></linearGradient></defs><path fill="url(#sp-rise)" d="M12 103 C26 90 34 70 43 44 C50 23 61 12 73 19 C78 22 81 28 84 35 C72 28 64 37 58 52 C47 79 42 96 12 103 Z"/><path fill="url(#sp-fall)" d="M68 47 C76 37 82 39 88 52 C96 72 105 91 116 103 C95 100 81 87 74 69 C70 59 68 52 68 47 Z"/><!-- brand:flat-logo:end -->
     </svg>
     <h1>Spleen is running in headless mode</h1>
     <p>This server is ready. Open it from the Spleen desktop or mobile app to use it.</p>

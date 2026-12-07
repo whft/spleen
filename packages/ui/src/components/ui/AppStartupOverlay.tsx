@@ -32,7 +32,10 @@ export const AppStartupOverlay: React.FC<{ ready: boolean; animated?: boolean }>
       }}
       style={{ pointerEvents: ready ? 'none' : 'auto' }}
     >
-      <SpleenLogo width={120} height={120} isAnimated={animated} variant="splash" />
+      <div className="flex flex-col items-center gap-3">
+        <SpleenLogo width={44} height={44} isAnimated={animated} variant="splash" />
+        <span className="typography-micro font-medium tracking-[0.18em] uppercase text-muted-foreground">Spleen</span>
+      </div>
       {slow ? (
         <p role="status" className="absolute inset-x-0 top-[calc(50%+84px)] px-6 text-center typography-small text-muted-foreground">
           {t('startup.overlay.slow')}

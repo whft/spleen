@@ -251,8 +251,8 @@ describe('settings runtime', () => {
     const { runtime, cleanup } = await createRuntime();
     try {
       await expect(runtime.readSettingsFromDiskMigrated()).resolves.toMatchObject({
-        lightThemeId: 'frame-light',
-        darkThemeId: 'frame-dark',
+        lightThemeId: 'spleen-carbon-light',
+        darkThemeId: 'spleen-carbon-dark',
       });
     } finally {
       await cleanup();

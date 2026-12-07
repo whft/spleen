@@ -39,7 +39,7 @@ test('consumers share allocations and update together on roster and theme change
   }
   function Controls() {
     const theme = useThemeSystem();
-    changeTheme = () => theme.setTheme(theme.currentTheme.metadata.variant === 'dark' ? 'spleen-light' : 'spleen-dark');
+    changeTheme = () => theme.setTheme(theme.currentTheme.metadata.variant === 'dark' ? 'spleen-carbon-light' : 'spleen-carbon-dark');
     return null;
   }
   try {

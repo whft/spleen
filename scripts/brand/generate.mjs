@@ -23,6 +23,7 @@ import {
   markIconSvg,
   notificationIconXml,
   roundIconSvg,
+  sourceSvg,
   traySvg,
 } from './geometry.mjs';
 import { encodeBmp, encodeIco, svgToPng, svgToPngSize, composeOnSquare, flattenTo, centerOn } from './raster.mjs';
@@ -53,14 +54,20 @@ export const textOutputs = () => {
   const outputs = [
     [at('packages/ui/src/components/ui/spleenLogoArt.ts'), logoArtModule()],
     [at('packages/web/public/favicon.svg'), appIconSvg({ size: 32 })],
+    [at('packages/web/public/spleen-primary.svg'), sourceSvg('spleen-primary.svg')],
+    [at('packages/web/public/spleen-primary-mono-dark.svg'), sourceSvg('spleen-primary-mono-dark.svg')],
+    [at('packages/web/public/spleen-primary-mono-light.svg'), sourceSvg('spleen-primary-mono-light.svg')],
+    [at('packages/web/public/spleen-intelligence.svg'), sourceSvg('spleen-intelligence.svg')],
+    [at('packages/web/public/spleen-intelligence-mono-dark.svg'), sourceSvg('spleen-intelligence-mono-dark.svg')],
+    [at('packages/web/public/spleen-intelligence-mono-light.svg'), sourceSvg('spleen-intelligence-mono-light.svg')],
     [at('packages/web/public/logo-light-512x512.svg'), lightTileSvg({ size: 512 })],
     [at('packages/web/public/logo-dark-512x512.svg'), appIconSvg({ size: 512 })],
     [at('packages/desktop/src-tauri/icons/app-icon.svg'), appIconSvg({ size: 1024 })],
     [at('docs/references/badges/spleen-logo-dark.svg'), appIconSvg({ size: 64 })],
     [at('docs/references/badges/spleen-logo-light.svg'), lightTileSvg({ size: 64 })],
-    [at('packages/vscode/assets/icon.svg'), markIconSvg({ size: 24, color: 'currentColor', dot: false })],
-    [at('packages/vscode/assets/icon-titlebar.svg'), markIconSvg({ size: 24, color: '#F1F2EF' })],
-    [at('packages/vscode/assets/icon-scm-titlebar.svg'), markIconSvg({ size: 24, color: '#C5C5C5', dot: false })],
+    [at('packages/vscode/assets/icon.svg'), markIconSvg({ size: 24, color: 'currentColor', spectral: false })],
+    [at('packages/vscode/assets/icon-titlebar.svg'), markIconSvg({ size: 24, color: '#E8E8EB', spectral: false })],
+    [at('packages/vscode/assets/icon-scm-titlebar.svg'), markIconSvg({ size: 24, color: '#C5C5C5', spectral: false })],
     [at('packages/mobile/android/app/src/main/res/drawable/ic_stat_notify.xml'), notificationIconXml()],
   ];
   for (const file of INLINE_FILES) {
@@ -74,15 +81,15 @@ export const textOutputs = () => {
 export const imageOutputs = async () => {
   const iconPng = (size) => svgToPng(appIconSvg({ size }), size);
   const roundPng = (size) => svgToPng(roundIconSvg({ size }), size);
-  const markPng = (size, color = SPLEEN_INK, dot = true) => (
-    svgToPng(flatLogoSvg({ size, color, dot }), size)
+  const markPng = (size, color = SPLEEN_INK, spectral = true) => (
+    svgToPng(flatLogoSvg({ size, color, spectral }), size)
   );
   const maskablePng = async (size) => {
-    const inset = Math.ceil(size * 0.05);
+    const inset = Math.ceil(size * 0.18);
     return composeOnSquare({
       png: await markPng(size - inset * 2),
       size,
-      background: { r: 9, g: 9, b: 11, alpha: 1 },
+      background: { r: 17, g: 18, b: 22, alpha: 1 },
       inset,
     });
   };
@@ -107,7 +114,7 @@ export const imageOutputs = async () => {
     [at('packages/desktop/src-tauri/icons/128x128.png'), await iconPng(128)],
     [at('packages/desktop/src-tauri/icons/128x128@2x.png'), await iconPng(256)],
     [at('packages/desktop/src-tauri/icons/icon.png'), await iconPng(512)],
-    [at('packages/desktop/src-tauri/icons/tray.png'), await svgToPng(traySvg({ size: 32, color: '#FFFFFF' }), 32)],
+    [at('packages/desktop/src-tauri/icons/tray.png'), await svgToPng(traySvg({ size: 32, color: '#E8E8EB' }), 32)],
     [at('packages/desktop/src-tauri/icons/installer-header.bmp'), await encodeBmp(await svgToPngSize(installerHeaderSvg(), 150, 57))],
     [at('packages/desktop/src-tauri/icons/installer-sidebar.bmp'), await encodeBmp(await svgToPngSize(installerSidebarSvg(), 164, 314))],
     [at('packages/desktop/src-tauri/icons/icon.ico'), encodeIco(icoEntries)],
