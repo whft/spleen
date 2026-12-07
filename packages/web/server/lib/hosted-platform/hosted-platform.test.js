@@ -194,6 +194,13 @@ describe('Hosted Free Model Platform, Quota Engine, Failover & Privacy', () => {
     expect(after429.ok).toBe(false);
     expect(after429.code).toBe('NO_ELIGIBLE_MODEL');
 
+    const cleared = platform2.quotaEngine.clearCooldowns({ resetIpBuckets: true });
+    expect(cleared.cleared).toBeGreaterThanOrEqual(1);
+    const cooldownSnap = platform2.quotaEngine.getSnapshot();
+    expect(cooldownSnap.cooldowns).toHaveLength(0);
+    expect(cooldownSnap.buckets.some((b) => b.bucketKey === 'opencode-zen:free' && b.accountScope === 'ip_free_tier' && b.resetPolicy === 'rolling_1h')).toBe(true);
+    expect(cooldownSnap.buckets.some((b) => b.bucketKey === 'kilo:free' && b.accountScope === 'ip_free_tier' && b.resetPolicy === 'rolling_1h')).toBe(true);
+
     platform2.close();
   });
 });

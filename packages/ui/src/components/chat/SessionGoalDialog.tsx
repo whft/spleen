@@ -21,6 +21,7 @@ import { useI18n } from '@/lib/i18n';
 import { MobileOverlayPanel } from '@/components/ui/MobileOverlayPanel';
 import { useUIStore } from '@/stores/useUIStore';
 import { ScrollableOverlay } from '@/components/ui/ScrollableOverlay';
+import { GoalElapsedTimer } from './GoalElapsedTimer';
 
 interface SessionGoalDialogProps {
   open: boolean;
@@ -119,9 +120,10 @@ function SessionGoalDialogBody({ mobile, onOpenChange, sessionId, directory }: S
         <div className="space-y-3">
           {goal && (
             <div className="space-y-1 p-2 rounded-lg" style={{ backgroundColor: 'var(--surface-elevated)' }}>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="h-2 w-2 rounded-full flex-shrink-0" style={{ backgroundColor: sessionGoalStatusColor[goal.status] }} aria-hidden="true" />
                 <span className="typography-ui-label text-foreground">{t(sessionGoalStatusLabelKey[goal.status] as never)}</span>
+                <GoalElapsedTimer createdAt={goal.createdAt} updatedAt={goal.updatedAt} status={goal.status} />
                 <span className="typography-meta text-muted-foreground tabular-nums">
                   {goal.tokenBudget
                     ? t('chat.goal.usage.tokensWithBudget', {

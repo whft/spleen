@@ -26,6 +26,17 @@ export const createHostedPlatform = ({ dataDir, fetchImpl = globalThis.fetch, en
   });
   quotaEngine.reconcileOnStartup();
   quotaEngine.upsertBucket({
+    bucketKey: 'opencode-zen:free',
+    provider: 'opencode-zen',
+    accountScope: 'ip_free_tier',
+    modelScope: '*:free',
+    quotaType: 'requests_per_hour',
+    limitAmount: null,
+    resetPolicy: 'rolling_1h',
+    source: 'provider_documented',
+    confidence: 'provider_documented',
+  });
+  quotaEngine.upsertBucket({
     bucketKey: 'kilo:free',
     provider: 'kilo',
     accountScope: 'ip_free_tier',

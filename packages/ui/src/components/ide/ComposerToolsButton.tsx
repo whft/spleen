@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { IdeIcon } from './IdeIcon';
+import { PixelBeeSprite } from '@/components/swarm/PixelBeeSprite';
 import { SPLEEN_BUILTIN_PLUGINS } from '@/lib/ide/spleenPlugins';
 import { useIdeStore } from '@/stores/useIdeStore';
 import { useInputStore } from '@/sync/input-store';
@@ -83,8 +84,11 @@ export const ComposerToolsButton: React.FC<ComposerToolsButtonProps> = ({ footer
           onSelect={() => insertToken('/swarm')}
           className="flex items-center justify-between rounded-xl px-2.5 py-1.5 cursor-pointer"
         >
-          <span className="font-mono typography-micro text-foreground">/swarm</span>
-          <span className="typography-micro text-muted-foreground">Multi-agent board</span>
+          <span className="inline-flex items-center gap-1.5 font-mono typography-micro font-medium text-[#58a6ff]">
+            <PixelBeeSprite state="coding" size={15} />
+            <span>/swarm</span>
+          </span>
+          <span className="typography-micro text-muted-foreground">Parallel bee agents</span>
         </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => insertToken('/plan')}

@@ -4,12 +4,15 @@ import { SpleenIntelligenceLogo } from '@/components/ui/SpleenIntelligenceLogo';
 import { cn } from '@/lib/utils';
 import { useIdeStore, type IdeSpaceId } from '@/stores/useIdeStore';
 import { useProjectsStore } from '@/stores/useProjectsStore';
+import { useDirectoryStore } from '@/stores/useDirectoryStore';
+import { filterVisibleProjects } from '@/lib/ide/visibleProjects';
 import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';
 import { useSessionUIStore } from '@/sync/session-ui-store';
 import { openSession } from '@/lib/router/openSessionFromRoute';
 import { useSwarmWorkspaceStore } from '@/hooks/useSwarmWorkspace';
 import { useMissionHubStore } from '@/hooks/useMissionHub';
 import { useUIStore } from '@/stores/useUIStore';
+import { sessionEvents } from '@/lib/sessionEvents';
 
 interface NavEntry {
   id: IdeSpaceId;
@@ -20,6 +23,7 @@ interface NavEntry {
 
 const NAV_ENTRIES: readonly NavEntry[] = [
   { id: 'home', label: 'Home', icon: 'home', shortcut: 'Alt+1' },
+  { id: 'bot', label: 'Spleen Bot', icon: 'bots', shortcut: 'Alt+2' },
   { id: 'agents', label: 'Agent Studio', icon: 'tools', shortcut: 'Alt+4' },
   { id: 'plans', label: 'Automations', icon: 'automations', shortcut: 'Alt+5' },
   { id: 'integrations', label: 'Plugins', icon: 'plugins', shortcut: 'Alt+9' },
@@ -47,7 +51,12 @@ export const IdeLeftSidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
   const activeSpace = useIdeStore((s) => s.activeSpace);
   const setActiveSpace = useIdeStore((s) => s.setActiveSpace);
   const setSidebarOpen = useUIStore((s) => s.setSidebarOpen);
-  const projects = useProjectsStore((s) => s.projects);
+  const rawProjects = useProjectsStore((s) => s.projects);
+  const homeDirectory = useDirectoryStore((s) => s.homeDirectory);
+  const projects = React.useMemo(
+    () => filterVisibleProjects(rawProjects, homeDirectory),
+    [rawProjects, homeDirectory],
+  );
   const activeProjectId = useProjectsStore((s) => s.activeProjectId);
   const setActiveProject = useProjectsStore((s) => s.setActiveProject);
   const activeSessions = useGlobalSessionsStore((s) => s.activeSessions);
@@ -115,15 +124,20 @@ export const IdeLeftSidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
       aria-label="Workspace Navigation"
       className="flex h-full flex-col bg-[var(--surface-muted)] text-foreground select-none"
     >
-      <div className="px-2.5 pt-2.5 pb-1.5">
+      <div className="px-2.5 pt-2 pb-1.5">
         <button
           type="button"
           data-testid="ide-new-conversation"
           onClick={handleNewConversation}
-          className="flex w-full items-center gap-2 rounded-xl border border-border bg-[var(--surface-elevated)] px-3 py-2 text-start typography-ui-label font-medium text-foreground transition-colors hover:border-[var(--interactive-border-hover)] hover:bg-[var(--surface-subtle)]"
+          className="spleen-surface-card group flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-border/90 bg-[var(--surface-elevated)] px-2.5 text-start text-[13px] font-medium text-foreground/95 transition-colors hover:border-[var(--interactive-border-hover)] hover:bg-[var(--surface-subtle)]"
         >
-          <IdeIcon name="new-chat" size={16} className="text-muted-foreground" />
-          <span className="truncate">New Conversation</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <IdeIcon name="new-chat" size={15} className="text-muted-foreground group-hover:text-foreground" />
+            <span className="truncate">New conversation</span>
+          </span>
+          <span className="hidden group-hover:inline font-mono text-[10px] text-muted-foreground/75">
+            Ctrl N
+          </span>
         </button>
       </div>
 
@@ -184,17 +198,18 @@ export const IdeLeftSidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
             <button
               type="button"
               onClick={() => setProjectsExpanded((v) => !v)}
-              className="typography-micro font-medium text-muted-foreground hover:text-foreground"
+              className="text-[11px] font-medium text-muted-foreground/80 hover:text-foreground"
             >
               Projects
             </button>
             <button
               type="button"
-              aria-label="Open Projects Space"
-              onClick={() => handleNavigate('projects')}
-              className="rounded-md p-0.5 text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground"
+              aria-label="Open project folder"
+              title="Open project folder"
+              onClick={() => sessionEvents.requestDirectoryDialog()}
+              className="rounded-md p-0.5 text-muted-foreground/75 hover:bg-[var(--surface-subtle)] hover:text-foreground"
             >
-              <IdeIcon name="new-chat" size={13} />
+              <IdeIcon name="plus" size={13} />
             </button>
           </div>
           {projectsExpanded ? (
@@ -202,8 +217,8 @@ export const IdeLeftSidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
               {projects.length === 0 ? (
                 <button
                   type="button"
-                  onClick={() => handleNavigate('projects')}
-                  className="flex h-7 w-full items-center gap-2 rounded-lg px-2 typography-micro text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground"
+                  onClick={() => sessionEvents.requestDirectoryDialog()}
+                  className="flex h-7 w-full items-center gap-2 rounded-lg px-2 text-[12px] text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground"
                 >
                   <IdeIcon name="projects" size={14} />
                   <span className="truncate">Open project folder…</span>
@@ -240,17 +255,17 @@ export const IdeLeftSidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
             <button
               type="button"
               onClick={() => setConversationsExpanded((v) => !v)}
-              className="typography-micro font-medium text-muted-foreground hover:text-foreground"
+              className="text-[11px] font-medium text-muted-foreground/80 hover:text-foreground"
             >
               Conversations
             </button>
             <button
               type="button"
-              aria-label="New Conversation"
+              aria-label="New conversation"
               onClick={handleNewConversation}
-              className="rounded-md p-0.5 text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground"
+              className="rounded-md p-0.5 text-muted-foreground/75 hover:bg-[var(--surface-subtle)] hover:text-foreground"
             >
-              <IdeIcon name="new-chat" size={13} />
+              <IdeIcon name="plus" size={13} />
             </button>
           </div>
           {conversationsExpanded ? (
@@ -259,7 +274,7 @@ export const IdeLeftSidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
                 <button
                   type="button"
                   onClick={handleNewConversation}
-                  className="flex h-7 w-full items-center gap-2 rounded-lg px-2 typography-micro text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground"
+                  className="flex h-7 w-full items-center gap-2 rounded-lg px-2 text-[12px] text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground"
                 >
                   <IdeIcon name="chat" size={14} />
                   <span className="truncate">Start first conversation…</span>
@@ -275,17 +290,17 @@ export const IdeLeftSidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
                       type="button"
                       onClick={() => handleOpenConversation(session.id, session.directory)}
                       className={cn(
-                        'flex h-7 w-full items-center gap-2 rounded-lg px-2 typography-ui-label transition-colors',
+                        'flex h-7 w-full items-center gap-2 rounded-lg px-2 text-[13px] transition-colors',
                         selected
                           ? 'bg-[var(--interactive-selection)] font-medium text-foreground'
-                          : 'text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground',
+                          : 'text-foreground/78 hover:bg-[var(--surface-subtle)] hover:text-foreground',
                       )}
                     >
                       <span className="min-w-0 flex-1 truncate text-start" dir="auto">
                         {title}
                       </span>
                       {age ? (
-                        <span className="shrink-0 tabular-nums typography-micro text-muted-foreground">
+                        <span className="shrink-0 tabular-nums text-[11px] text-muted-foreground/65">
                           {age}
                         </span>
                       ) : null}

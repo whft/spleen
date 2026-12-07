@@ -6,6 +6,7 @@ import { useSessionGoal } from '@/hooks/useSessionGoal';
 import { setSessionGoalStatus } from '@/lib/sessionGoalActions';
 import { sessionGoalStatusColor } from '@/lib/sessionGoalPresentation';
 import { SessionGoalDialog } from '@/components/chat/SessionGoalDialog';
+import { GoalElapsedTimer } from '@/components/chat/GoalElapsedTimer';
 import { WorkStatusRow, WorkStatusRowAction } from './WorkStatusPrimitives';
 
 type Props = {
@@ -53,16 +54,23 @@ export const WorkStatusGoalRow: React.FC<Props> = ({ sessionId, directory }) => 
         labelDir="auto"
         onClick={() => setDialogOpen(true)}
         ariaLabel={t('chat.workStatus.goal.open')}
-        value={canPause || canResume ? (
-          <WorkStatusRowAction
-            tone={canPause ? 'info' : 'warning'}
-            disabled={busy}
-            ariaLabel={canPause ? t('chat.workStatus.goal.pause') : t('chat.workStatus.goal.resume')}
-            onClick={() => { void handleToggleStatus(canPause ? 'paused' : 'active'); }}
-          >
-            {canPause ? t('chat.workStatus.goal.pause') : t('chat.workStatus.goal.resume')}
-          </WorkStatusRowAction>
-        ) : undefined}
+        value={(
+          <div className="flex items-center gap-1.5">
+            {goal ? (
+              <GoalElapsedTimer createdAt={goal.createdAt} updatedAt={goal.updatedAt} status={goal.status} compact />
+            ) : null}
+            {canPause || canResume ? (
+              <WorkStatusRowAction
+                tone={canPause ? 'info' : 'warning'}
+                disabled={busy}
+                ariaLabel={canPause ? t('chat.workStatus.goal.pause') : t('chat.workStatus.goal.resume')}
+                onClick={() => { void handleToggleStatus(canPause ? 'paused' : 'active'); }}
+              >
+                {canPause ? t('chat.workStatus.goal.pause') : t('chat.workStatus.goal.resume')}
+              </WorkStatusRowAction>
+            ) : null}
+          </div>
+        )}
       />
       <SessionGoalDialog
         open={dialogOpen}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { cn } from '@/lib/utils';
 
 export type BeeSpriteState =
   | 'researching'
@@ -33,6 +34,7 @@ export const PixelBeeSprite: React.FC<PixelBeeSpriteProps> = ({
   className,
 }) => {
   const { accent, wingOffsetY, badge } = STATE_PALETTE[state];
+  const isActive = state !== 'idle' && state !== 'complete' && state !== 'blocked';
 
   return (
     <svg
@@ -41,7 +43,7 @@ export const PixelBeeSprite: React.FC<PixelBeeSpriteProps> = ({
       viewBox="0 0 16 16"
       role="img"
       aria-label={`Swarm bee (${state})`}
-      className={className}
+      className={cn(isActive && 'spleen-bee-active', className)}
     >
       <rect x="4" y={3 + wingOffsetY} width="3" height="2" fill="#e2e8f0" />
       <rect x="8" y={3 + wingOffsetY} width="3" height="2" fill="#cbd5e1" />

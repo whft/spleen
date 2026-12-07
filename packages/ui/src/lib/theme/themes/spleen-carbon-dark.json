@@ -4,7 +4,7 @@
     "name": "Spleen Carbon Dark",
     "variant": "dark",
     "description": "Matte neutral charcoal Antigravity-inspired IDE workspace with Alabaster typography, crisp 1px borders, and Electric Blue accents.",
-    "version": "3.1.0",
+    "version": "3.2.0",
     "author": "Spleen",
     "tags": [
       "dark",
@@ -23,25 +23,25 @@
       "muted": "#59a5f580"
     },
     "surface": {
-      "background": "#0c0c0e",
-      "foreground": "#f2f2f5",
-      "muted": "#070708",
-      "mutedForeground": "#9494a0",
-      "elevated": "#131317",
+      "background": "#0e0e11",
+      "foreground": "#f3f3f6",
+      "muted": "#08080a",
+      "mutedForeground": "#9595a2",
+      "elevated": "#141419",
       "elevatedForeground": "#f7f7fa",
-      "overlay": "#131317",
-      "subtle": "#1c1c22"
+      "overlay": "#141419",
+      "subtle": "#1d1d24"
     },
     "interactive": {
-      "border": "#222229",
-      "borderHover": "#3f3f4a",
+      "border": "#24242c",
+      "borderHover": "#383844",
       "borderFocus": "#58a6ff",
-      "selection": "#1e1e26",
-      "selectionForeground": "#f2f2f5",
+      "selection": "#1f2029",
+      "selectionForeground": "#f5f5f8",
       "focus": "#58a6ff",
       "focusRing": "#58a6ff66",
-      "cursor": "#f2f2f5",
-      "hover": "#1c1c22cc",
+      "cursor": "#f3f3f6",
+      "hover": "#1d1d24cc",
       "active": "#272730a6"
     },
     "status": {
@@ -94,9 +94,9 @@
       "merged": "#58a6ff"
     },
     "chat": {
-      "userMessageBackground": "#16161c",
-      "divider": "#25252d",
-      "background": "#0c0c0e"
+      "userMessageBackground": "#17171e",
+      "divider": "#24242c",
+      "background": "#0e0e11"
     },
     "markdown": {
       "link": "#58a6ff",

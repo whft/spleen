@@ -5,6 +5,7 @@ import {
   isLimitErrorType,
   isOpenCodeZenProvider,
   isUsageAutoContinueAllowed,
+  normalizeProviderId,
   parseLimitResetAt,
 } from '../limit-failover/policy.js';
 
@@ -51,9 +52,9 @@ const isZenQuickContinueLimit = (error, providerID) => {
   if (type === 'provider.free-limit') return true;
   if (type === 'provider.go-limit') return false;
   const resolved = asText(providerID) || extractProviderIdFromError(error);
-  if (resolved && isOpenCodeZenProvider(resolved, ['opencode', 'opencode-zen'])) return true;
+  if (resolved && (isOpenCodeZenProvider(resolved, ['opencode', 'opencode-zen']) || normalizeProviderId(resolved) === 'kilo')) return true;
   const text = `${asText(error?.message)} ${asText(error?.response?.body)} ${asText(error?.body)}`;
-  return /free\s+usage\s+limit|opencode\s+zen/i.test(text);
+  return /free\s+usage\s+limit|opencode\s+zen|ip\s+(?:rate|usage)?\s*limit/i.test(text);
 };
 
 export const providerLimitResetAt = (error, now, waits = 0, failedAt = now, providerID = '') => {

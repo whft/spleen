@@ -5,7 +5,7 @@ import { titlebarControlsWidthReaderRef } from './titlebarControlsWidth';
 export const SidebarTopBar: React.FC<{ actionsSlotRef: React.Ref<HTMLDivElement> }> = ({ actionsSlotRef }) => (
   <div
     className="flex shrink-0"
-    style={{ height: 'var(--oc-header-height, 3rem)' }}
+    style={{ height: 'var(--oc-header-height, 2.75rem)' }}
   >
     <div
       aria-hidden

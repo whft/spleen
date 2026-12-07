@@ -260,6 +260,35 @@ export async function updateHostedRouting(patch: Partial<RoutingConfig>) {
   }
 }
 
+export async function clearHostedCooldowns(gatewayId?: string) {
+  const resolver = getRuntimeUrlResolver();
+  const res = await runtimeFetch(resolver.api('/api/hosted-platform/quota/cooldowns/clear'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ gatewayId: gatewayId ?? null, resetIpBuckets: true }),
+  });
+  if (res.ok) {
+    toast.success('Free-tier cooldowns and IP buckets reset');
+    await refreshHostedPlatform();
+  }
+}
+
+export async function updateOrchestratorConfig(patch: Partial<OrchestratorConfig>) {
+  const store = useHostedPlatformStore.getState();
+  const optimistic = { ...store.orchestratorConfig, ...patch };
+  store.setData({ orchestratorConfig: optimistic });
+  const resolver = getRuntimeUrlResolver();
+  const res = await runtimeFetch(resolver.api('/api/orchestrator/config'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  }).catch(() => null);
+  const data = await res?.json().catch(() => null);
+  if (res?.ok && data?.config) {
+    useHostedPlatformStore.getState().setData({ orchestratorConfig: data.config });
+  }
+}
+
 export async function createOrchestratorPlan(goal: string, directory?: string) {
   const resolver = getRuntimeUrlResolver();
   const res = await runtimeFetch(resolver.api('/api/orchestrator/runs'), {

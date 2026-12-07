@@ -19,6 +19,11 @@ function legacyRootForHome(home: string | null | undefined): string | null {
 }
 
 const DOT_SEGMENT = /(?:^|\/)\.\.?(?:\/|$)/;
+const INTERNAL_SPLEEN_CHATS_PATTERN = /(?:\/appdata\/(?:roaming|local)\/spleen\/chats|\/\.config\/spleen\/chats|\/spleen\/chats)(?:\/|$)/i;
+
+function isInternalSpleenChatPath(directory: string): boolean {
+  return INTERNAL_SPLEEN_CHATS_PATTERN.test(directory) && !DOT_SEGMENT.test(directory);
+}
 
 function isWithinRoot(directory: string, root: string): boolean {
   const inside = directory === root
@@ -32,10 +37,17 @@ function cachedRoots(): ChatRoots | undefined {
 
 export function getChatsRootFromDirectory(directory: string | null | undefined): string | null {
   const normalized = normalizePath(directory);
+  if (!normalized) return null;
   const roots = cachedRoots();
-  if (!normalized || !roots) return null;
-  if (isWithinRoot(normalized, roots.configured) || isWithinRoot(normalized, roots.canonicalConfigured)) return roots.configured;
-  return isWithinRoot(normalized, roots.legacy) || isWithinRoot(normalized, roots.canonicalLegacy) ? roots.legacy : null;
+  if (roots) {
+    if (isWithinRoot(normalized, roots.configured) || isWithinRoot(normalized, roots.canonicalConfigured)) return roots.configured;
+    if (isWithinRoot(normalized, roots.legacy) || isWithinRoot(normalized, roots.canonicalLegacy)) return roots.legacy;
+  }
+  if (isInternalSpleenChatPath(normalized)) {
+    const match = normalized.match(/^(.*?(?:\/appdata\/(?:roaming|local)\/spleen\/chats|\/\.config\/spleen\/chats|\/spleen\/chats))(?:\/|$)/i);
+    return match?.[1] ?? normalized;
+  }
+  return null;
 }
 
 export function isChatDirectoryPath(directory: string | null | undefined): boolean {
@@ -45,8 +57,10 @@ export function isChatDirectoryPath(directory: string | null | undefined): boole
 export function isChatDirectoryForHome(directory: string | null | undefined, home: string | null | undefined): boolean {
   if (isChatDirectoryPath(directory)) return true;
   const normalized = normalizePath(directory);
+  if (!normalized) return false;
+  if (isInternalSpleenChatPath(normalized)) return true;
   const legacy = legacyRootForHome(home);
-  return Boolean(normalized && legacy && isWithinRoot(normalized, legacy));
+  return Boolean(legacy && isWithinRoot(normalized, legacy));
 }
 
 export function getChatsRoot(): string | null {

@@ -15,6 +15,7 @@ import {
 import { useMissionHubStore } from '@/hooks/useMissionHub';
 import { useEffectiveDirectory } from '@/hooks/useEffectiveDirectory';
 import { ScheduledTasksView } from '@/components/session/ScheduledTasksDialog';
+import { GoalElapsedTimer } from '@/components/chat/GoalElapsedTimer';
 
 const TABS: ReadonlyArray<{ id: PlansTabId; label: string }> = [
   { id: 'plans', label: 'Visual Plans' },
@@ -40,6 +41,7 @@ export const PlansAutomationsSpace: React.FC = () => {
 
   const [goalInput, setGoalInput] = React.useState('');
   const [creating, setCreating] = React.useState(false);
+  const runStartTimesRef = React.useRef<Map<string, number>>(new Map());
 
   useIdeSpaceMount(() => {
     void refreshHostedPlatform();
@@ -95,13 +97,13 @@ export const PlansAutomationsSpace: React.FC = () => {
               }
             }}
             placeholder="Describe a goal or loop in plain language to generate steps…"
-            className="h-8 min-w-[240px] flex-1 max-w-lg rounded-xl bg-[var(--surface-elevated)] typography-ui-label"
+            className="h-8 min-w-[240px] flex-1 max-w-lg rounded-lg bg-[var(--surface-elevated)] typography-ui-label"
           />
           <button
             type="button"
             disabled={!goalInput.trim() || creating}
             onClick={() => void handleCreatePlan()}
-            className="rounded-xl bg-primary px-3 py-1.5 typography-micro font-medium text-primary-foreground hover:opacity-90 disabled:opacity-40"
+            className="rounded-lg bg-primary px-3 py-1.5 typography-micro font-medium text-primary-foreground hover:opacity-90 disabled:opacity-40"
           >
             Create Plan
           </button>
@@ -109,7 +111,7 @@ export const PlansAutomationsSpace: React.FC = () => {
             type="button"
             disabled={!goalInput.trim() || creating}
             onClick={() => void handleStartWorkflow()}
-            className="rounded-xl border border-border bg-[var(--surface-elevated)] px-3 py-1.5 typography-micro font-medium text-foreground hover:bg-[var(--surface-subtle)] disabled:opacity-40"
+            className="rounded-lg border border-border bg-[var(--surface-elevated)] px-3 py-1.5 typography-micro font-medium text-foreground hover:bg-[var(--surface-subtle)] disabled:opacity-40"
           >
             Start Workflow
           </button>
@@ -124,7 +126,7 @@ export const PlansAutomationsSpace: React.FC = () => {
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 typography-micro font-medium transition-colors',
+                'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 typography-micro font-medium transition-colors',
                 activeTab === tab.id
                   ? 'bg-[var(--interactive-selection)] text-foreground'
                   : 'text-muted-foreground hover:bg-[var(--surface-subtle)] hover:text-foreground',
@@ -150,19 +152,20 @@ export const PlansAutomationsSpace: React.FC = () => {
               </div>
             ) : (
               orchestratorRuns.map((run) => (
-                <div key={run.runId} className="rounded-2xl border border-border bg-[var(--surface-elevated)] p-4 space-y-3">
+                <div key={run.runId} className="spleen-surface-card rounded-xl border border-border bg-[var(--surface-elevated)] p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
+                    <div className="space-y-1">
                       <h3 className="typography-ui-label font-semibold text-foreground">{run.goal}</h3>
-                      <p className="typography-micro text-muted-foreground">
-                        Status: {run.status} · Planner: {run.plannerModelId.split('/').pop()}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-1.5 typography-micro text-muted-foreground">
+                        <span className="rounded-md bg-[var(--surface-background)] px-1.5 py-0.5 text-foreground">{run.status}</span>
+                        <span>{run.plannerModelId.split('/').pop()}</span>
+                      </div>
                     </div>
                     {run.status === 'pending_approval' || run.status === 'draft' ? (
                       <button
                         type="button"
                         onClick={() => void approveOrchestratorPlan(run.runId)}
-                        className="rounded-xl bg-primary px-3 py-1.5 typography-micro font-medium text-primary-foreground hover:opacity-90"
+                        className="rounded-lg bg-primary px-3 py-1.5 typography-micro font-medium text-primary-foreground hover:opacity-90"
                       >
                         Approve &amp; Execute
                       </button>
@@ -239,34 +242,49 @@ export const PlansAutomationsSpace: React.FC = () => {
                 </div>
               ) : (
                 <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-[var(--surface-elevated)]">
-                  {runs.map((run) => (
-                    <div key={run.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                      <div>
-                        <div className="typography-ui-label font-medium text-foreground">{run.title}</div>
-                        <div className="tabular-nums typography-micro text-muted-foreground">
-                          Stage: {run.currentStage} · Status: {run.status} · Steps {run.stepsUsed}/{run.maxSteps}
+                  {runs.map((run) => {
+                    const isDone = run.status === 'completed' || run.status === 'done' || run.currentStage === 'done';
+                    const isStopped = run.status === 'stopped' || run.status === 'cancelled';
+                    const timerStatus = isDone ? 'complete' : isStopped ? 'paused' : 'active';
+                    let startedAt = run.createdAt ?? runStartTimesRef.current.get(run.id);
+                    if (!startedAt) {
+                      startedAt = Date.now();
+                      runStartTimesRef.current.set(run.id, startedAt);
+                    }
+                    return (
+                      <div key={run.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="typography-ui-label font-medium text-foreground">{run.title}</span>
+                            <GoalElapsedTimer createdAt={startedAt} updatedAt={run.updatedAt} status={timerStatus} compact />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 tabular-nums typography-micro text-muted-foreground">
+                            <span className="rounded-md bg-[var(--surface-background)] px-1.5 py-0.5 text-foreground">{run.currentStage}</span>
+                            <span>{run.status}</span>
+                            <span>{run.stepsUsed}/{run.maxSteps} steps</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => void advanceWorkflow(run.id)}
+                            className="inline-flex items-center gap-1 rounded-xl border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
+                          >
+                            <IdeIcon name="play" size={12} />
+                            <span>Advance</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void stopWorkflow(run.id)}
+                            className="inline-flex items-center gap-1 rounded-xl border border-[var(--status-error-border)] bg-[var(--status-error-background)] px-2.5 py-1 typography-micro text-[var(--status-error)]"
+                          >
+                            <IdeIcon name="stop" size={12} />
+                            <span>Stop</span>
+                          </button>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => void advanceWorkflow(run.id)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
-                        >
-                          <IdeIcon name="play" size={12} />
-                          <span>Advance</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void stopWorkflow(run.id)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[var(--status-error-border)] bg-[var(--status-error-background)] px-2.5 py-1 typography-micro text-[var(--status-error)]"
-                        >
-                          <IdeIcon name="stop" size={12} />
-                          <span>Stop</span>
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

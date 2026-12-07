@@ -8,7 +8,13 @@ import { QuotaDrawer } from '@/components/quota/QuotaDrawer';
 import { SwarmRoleGraph } from '@/components/ide/SwarmRoleGraph';
 import { SwarmBoardPane } from '@/components/ide/SwarmBoardPane';
 import { IdeLeftSidebar } from '@/components/ide/IdeLeftSidebar';
+import { SpleenBotSpace } from '@/components/ide/SpleenBotSpace';
+import { DeepResearchPlanCard } from '@/components/ide/DeepResearchPlanCard';
+import { buildDefaultResearchSteps } from '@/components/ide/deepResearchPlan';
+import { GoalElapsedTimer } from '@/components/chat/GoalElapsedTimer';
+import { OrchestratorModelBar } from '@/components/ide/OrchestratorModelBar';
 import { useIdeStore } from '@/stores/useIdeStore';
+import { useProjectsStore } from '@/stores/useProjectsStore';
 import { useHostedPlatformStore } from '@/hooks/useHostedPlatform';
 import { useSwarmWorkspaceStore, type SwarmSnapshot } from '@/hooks/useSwarmWorkspace';
 import { useInstructionsInspectorStore } from '@/hooks/useInstructionsInspector';
@@ -146,6 +152,12 @@ describe('Spleen v3 IDE UI components', () => {
   test('mount IdeLeftSidebar, ModelProviderBrowser, QuotaDrawer, and Swarm views cleanly without update loops', async () => {
     useIdeStore.setState({ activeSpace: 'home', modelBrowserOpen: false });
     useSwarmWorkspaceStore.setState({ activeSwarm: SAMPLE_SWARM });
+    useProjectsStore.setState({
+      projects: [
+        { id: 'proj-chat', path: 'C:/Users/Admin/AppData/Roaming/Spleen/chats/2026-12-07/session-abc', label: 'session-abc' },
+        { id: 'proj-real', path: 'C:/Users/Admin/Documents/Spleen', label: 'Spleen' },
+      ],
+    });
     await act(async () => {
       root.render(
         <I18nProvider>
@@ -154,12 +166,34 @@ describe('Spleen v3 IDE UI components', () => {
           <QuotaDrawer />
           <SwarmRoleGraph swarm={SAMPLE_SWARM} selectedMemberId="w-1" onSelectMember={() => undefined} />
           <SwarmBoardPane />
+          <SpleenBotSpace />
+          <DeepResearchPlanCard
+            query="best aimer in the world"
+            title="Best aimer research"
+            steps={buildDefaultResearchSteps('best aimer in the world')}
+            elapsedSeconds={4}
+            running={false}
+            onStepsChange={() => undefined}
+            onStart={() => undefined}
+            onCancel={() => undefined}
+          />
+          <GoalElapsedTimer createdAt={Date.now() - 65_000} status="active" />
+          <GoalElapsedTimer createdAt={Date.now() - 125_000} updatedAt={Date.now()} status="complete" />
+          <OrchestratorModelBar />
         </I18nProvider>,
       );
     });
 
-    expect(host.textContent).toContain('New Conversation');
+    expect(host.textContent).toContain('New conversation');
+    expect(host.textContent).toContain('Spleen Bot');
+    expect(host.textContent).not.toContain('session-abc');
     expect(host.textContent).toContain('Role Topology');
     expect(host.textContent).toContain('@worker-1');
+    expect(host.querySelector('[aria-label^="Swarm bee"]')).not.toBeNull();
+    expect(host.textContent).toContain('Deep research');
+    expect(host.textContent).toContain('Worked for 4s');
+    expect(host.textContent).toContain('Orchestrator Mode');
+    expect(host.textContent).toContain('Running');
+    expect(host.textContent).toContain('Done in');
   });
 });

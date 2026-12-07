@@ -1,5 +1,6 @@
 import React from 'react';
-import { SpleenIntelligenceLogo } from '@/components/ui/SpleenIntelligenceLogo';
+import { PixelBeeSprite } from '@/components/swarm/PixelBeeSprite';
+import { formatSwarmHandle, memberBeeState } from './swarmBeeState';
 import { cn } from '@/lib/utils';
 import type { SwarmSnapshot, SwarmMemberRecord } from '@/hooks/useSwarmWorkspace';
 
@@ -62,40 +63,30 @@ export const SwarmRoleGraph: React.FC<SwarmRoleGraphProps> = ({
     const selected = member.memberId === selectedMemberId;
     const badgeClass = statusBadgeClass(member.status);
     const label = statusLabel(member.status);
-    const aiState =
-      member.status === 'active' || member.status === 'verifying'
-        ? 'thinking'
-        : member.status === 'verified'
-          ? 'complete'
-          : 'idle';
+    const beeState = memberBeeState(member);
     return (
       <button
         key={member.memberId}
         type="button"
         onClick={() => onSelectMember(member.memberId)}
         className={cn(
-          'flex w-full flex-col gap-1 rounded-lg border px-2.5 py-2 text-start transition-colors',
+          'flex w-full flex-col gap-1 rounded-xl border px-2.5 py-2 text-start transition-colors',
           selected
             ? 'border-primary bg-[var(--interactive-selection)]'
             : 'border-border bg-[var(--surface-background)] hover:bg-[var(--surface-subtle)]',
         )}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex min-w-0 items-center gap-1.5 font-mono typography-micro font-semibold text-foreground">
-            <SpleenIntelligenceLogo
-              size={13}
-              variant="auto"
-              active={aiState !== 'idle'}
-              state={aiState}
-            />
-            <span className="truncate">@{member.handle}</span>
+          <span className="inline-flex min-w-0 items-center gap-2 font-mono typography-micro font-semibold text-foreground">
+            <PixelBeeSprite state={beeState} size={20} className="shrink-0" />
+            <span className="truncate">{formatSwarmHandle(member.handle)}</span>
           </span>
-          <span className={cn('rounded border px-1.5 py-px text-[10px] font-medium', badgeClass)}>
+          <span className={cn('rounded-md border px-1.5 py-px text-[10px] font-medium', badgeClass)}>
             {label}
           </span>
         </div>
         <span className="truncate typography-micro text-muted-foreground">
-          {member.modelId ? member.modelId.split('/').pop() : member.role}
+          {member.latestActivity || (member.modelId ? member.modelId.split('/').pop() : member.role)}
         </span>
       </button>
     );

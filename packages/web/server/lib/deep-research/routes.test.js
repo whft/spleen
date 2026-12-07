@@ -70,6 +70,15 @@ describe('deep-research routes', () => {
     expect(report.statusCode).toBe(200);
     expect(report.body.markdown).toContain('[1]');
     expect(report.body.markdown).toContain('https://opencode.ai/docs');
+
+    const sourcesList = await call('GET /api/deep-research/sessions/:id/sources', { params: { id } });
+    expect(sourcesList.statusCode).toBe(200);
+    expect(sourcesList.body.sources).toHaveLength(1);
+
+    const findingsList = await call('GET /api/deep-research/sessions/:id/findings', { params: { id } });
+    expect(findingsList.statusCode).toBe(200);
+    expect(findingsList.body.findings).toHaveLength(1);
+
     expect((await call('GET /api/deep-research/sessions/:id/report', { params: { id: 'missing' } })).statusCode).toBe(404);
   });
 });

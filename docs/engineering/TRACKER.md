@@ -97,3 +97,12 @@ States are strictly separated: **Planned** | **Implemented** | **Tested** | **In
 - **ChatGPT/Codex-Style Plugins & Right Readers Dock**: Moved `Computer`, `Research`, `Instructions` out of left sidebar into `Plugins & Capabilities` (`spleenPlugins.ts`, `IntegrationsSpace.tsx`); re-added `DiscordPanel` & `UnknownCheatsPanel` to `IdeWorkspacePane.tsx` with far-right `IdeRightDock.tsx`; decluttered `IdeTopStrip.tsx`; filtered media models out of default chat tab in `ModelProviderBrowser.tsx`.
 - **Slash Commands & `@` Plugin Mentions**: Registered and localized `/swarm`, `/plan`, `/goal`, `/loop`, `/schedule`, `/research`, `/computer`, `/plugins`, `/agents`, `/model`, `/quota` across 15 locales (`commands.i18n.ts`), wired `@deep-research` & built-in plugin mentions (`FileMentionAutocomplete.tsx`, `pluginMentionEntries.ts`), and added `ComposerToolsButton.tsx`.
 - **Remote Access & LAN IP Fix**: Removed `Quick Walkthrough` AI slop and fixed literal backticks in `ConnectDevicePanel.tsx`; added `lan-addresses.js` (+ Vitest) to skip Windows APIPA `169.254.x.x` addresses and prefer RFC1918 LAN IPs.
+
+---
+
+## 9. Spleen v3.2.0 — Frontend-Design Studio Polish & Layout Overhaul
+
+- **Unified Flush Titlebar & Workspace Framing**: Moved the floating rounded studio frame below `<Header />` (`MainLayout.tsx`), bounded `TitlebarLeftControls.tsx` strictly inside `--oc-left-sidebar-width`, and moved `Back`/`Forward` + `Ctrl K` search into `Header.tsx` while scoping conversation-only header actions to `activeSpace === 'conversations'`.
+- **No Duplicate Right ContextPanel**: Suppressed legacy `<ContextPanel />` and `<ContextSurfacePanes />` when an IDE space or `IdeWorkspacePane` is open.
+- **FileTreeToolbar & ProjectsSpace**: Extracted `FileTreeToolbar.tsx` so the file search input always spans 100% width; upgraded `ProjectsSpace.tsx` with `Open folder` CTA and filtered out internal `chats` AppData paths.
+- **Studio Tokens & Hierarchy of Radii**: Updated `spleen-carbon-dark.json`, `spleen-carbon-light.json`, `ide-tokens.css`, `IdeLeftSidebar.tsx`, `HomeSpace.tsx`, `IntegrationsSpace.tsx`, `ModelProviderBrowser.tsx`, `AgentStudioSpace.tsx`, `PlansAutomationsSpace.tsx`, and `IdeRightDock.tsx`.

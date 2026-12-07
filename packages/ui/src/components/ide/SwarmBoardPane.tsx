@@ -1,6 +1,8 @@
 import React from 'react';
 import { Input } from '@/components/ui/input';
-import { Icon } from '@/components/icon/Icon';
+import { IdeIcon } from './IdeIcon';
+import { PixelBeeSprite } from '@/components/swarm/PixelBeeSprite';
+import { formatSwarmHandle, memberBeeState } from './swarmBeeState';
 import { cn } from '@/lib/utils';
 import {
   postSwarmBoardMessage,
@@ -44,7 +46,7 @@ export const SwarmBoardPane: React.FC<{ compact?: boolean }> = ({ compact = fals
             >
               <div className="min-w-0 flex-1">
                 <span className="font-mono typography-micro font-semibold text-foreground">
-                  @{approval.memberHandle}
+                  @{approval.memberHandle.replace(/^@+/, '')}
                 </span>{' '}
                 <span className="typography-micro text-foreground">{approval.summary}</span>
               </div>
@@ -75,39 +77,54 @@ export const SwarmBoardPane: React.FC<{ compact?: boolean }> = ({ compact = fals
             Waiting for coordinator and workers to post to the board…
           </div>
         ) : (
-          activeSwarm.boardPosts.map((post) => (
-            <div key={post.eventId} className="py-2.5 space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-mono typography-micro font-semibold text-primary">
-                    @{post.actorHandle}
-                  </span>
-                  <span className="typography-micro text-muted-foreground">{post.actorRole}</span>
-                  {post.modelId ? (
-                    <span className="rounded bg-[var(--surface-elevated)] px-1.5 py-px font-mono text-[10px] text-muted-foreground">
-                      {post.modelId.split('/').pop()}
+          activeSwarm.boardPosts.map((post) => {
+            const member = activeSwarm.members.find((m) => m.memberId === post.actorId || m.handle === post.actorHandle);
+            const beeState = member
+              ? memberBeeState(member)
+              : post.actorRole === 'verifier'
+                ? 'reviewing'
+                : 'messaging';
+            return (
+              <div key={post.eventId} className="py-2.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {post.actorRole === 'user' ? (
+                      <span className="inline-flex size-5 items-center justify-center rounded-md bg-[var(--interactive-selection)] typography-micro font-semibold text-foreground">
+                        U
+                      </span>
+                    ) : (
+                      <PixelBeeSprite state={beeState} size={18} className="shrink-0" />
+                    )}
+                    <span className="font-mono typography-micro font-semibold text-primary">
+                      {formatSwarmHandle(post.actorHandle)}
                     </span>
-                  ) : null}
+                    <span className="typography-micro text-muted-foreground">{post.actorRole}</span>
+                    {post.modelId ? (
+                      <span className="rounded bg-[var(--surface-elevated)] px-1.5 py-px font-mono text-[10px] text-muted-foreground">
+                        {post.modelId.split('/').pop()}
+                      </span>
+                    ) : null}
+                  </div>
+                  <span className="tabular-nums typography-micro text-muted-foreground">
+                    #{post.postNumber}
+                  </span>
                 </div>
-                <span className="tabular-nums typography-micro text-muted-foreground">
-                  #{post.postNumber}
-                </span>
+
+                <p className="whitespace-pre-wrap typography-ui-label text-foreground">{post.message}</p>
+
+                {post.diffSummary ? (
+                  <pre className="overflow-x-auto rounded-md border border-border bg-[var(--surface-elevated)] p-2 font-mono typography-micro text-[var(--status-success)]">
+                    {post.diffSummary}
+                  </pre>
+                ) : null}
+                {post.testOutput ? (
+                  <pre className="overflow-x-auto rounded-md border border-border bg-[var(--surface-elevated)] p-2 font-mono typography-micro text-muted-foreground">
+                    {post.testOutput}
+                  </pre>
+                ) : null}
               </div>
-
-              <p className="whitespace-pre-wrap typography-ui-label text-foreground">{post.message}</p>
-
-              {post.diffSummary ? (
-                <pre className="overflow-x-auto rounded-md border border-border bg-[var(--surface-elevated)] p-2 font-mono typography-micro text-[var(--status-success)]">
-                  {post.diffSummary}
-                </pre>
-              ) : null}
-              {post.testOutput ? (
-                <pre className="overflow-x-auto rounded-md border border-border bg-[var(--surface-elevated)] p-2 font-mono typography-micro text-muted-foreground">
-                  {post.testOutput}
-                </pre>
-              ) : null}
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 
@@ -131,7 +148,7 @@ export const SwarmBoardPane: React.FC<{ compact?: boolean }> = ({ compact = fals
           aria-label="Send board message"
           className="spleen-send-circle inline-flex size-8 shrink-0 items-center justify-center disabled:opacity-40"
         >
-          <Icon name="arrow-right" className="size-4" />
+          <IdeIcon name="send" size={16} />
         </button>
       </div>
     </div>

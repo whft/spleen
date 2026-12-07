@@ -33,9 +33,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { CodeMirrorEditor } from '@/components/ui/CodeMirrorEditor';
 import { GoToLineDialog } from './GoToLineDialog';
 import { FilePathLabel } from './files/FilePathLabel';
+import { FileTreeToolbar } from './files/FileTreeToolbar';
 import { DelegatedTooltip } from '@/components/ui/row-tooltip';
 import { DocumentSymbolsPanel } from './DocumentSymbolsPanel';
-import { GitignoredToggleButton } from '@/components/layout/GitignoredToggleButton';
 import { DetachableEditorMarker, useZoneInteractive } from '@/components/layout/zoneInteractiveContext';
 import { whenLayoutSettled } from '@/lib/layoutAnimation';
 import { MarkdownPreviewSearch } from './MarkdownPreviewSearch';
@@ -5322,71 +5322,25 @@ export const FilesView: React.FC<FilesViewProps> = ({ mode = 'full', visible = t
       "flex min-h-0 flex-col overflow-hidden",
       isMobile ? "h-full w-full bg-background" : "h-full rounded-xl border border-edge bg-background/70"
     )}>
-      <div className={cn("flex flex-col gap-2 py-2", isMobile ? "px-3" : "px-2")}>
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1 min-w-0">
-            <Icon name="search" className="pointer-events-none absolute inset-s-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              ref={searchInputRef}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('filesView.tree.search.placeholder')}
-              className="h-8 ps-8 pe-8 typography-meta"
-            />
-            {searchQuery.trim().length > 0 && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label={t('filesView.tree.search.clearAria')}
-                    className="absolute inset-e-2 top-2 inline-flex size-4 items-center justify-center text-muted-foreground hover:text-foreground"
-                    onClick={() => {
-                      setSearchQuery('');
-                      searchInputRef.current?.focus();
-                    }}
-                  >
-                    <Icon name="close" className="size-4" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" sideOffset={6}>{t('filesView.tree.search.clearAria')}</TooltipContent>
-              </Tooltip>
-            )}
-          </div>
-          {/* Beside the 32px search field, so the row keeps one height. */}
-          <ToolbarTooltipButton
-            label={t('filesView.tree.actions.newFileTitle')}
-            icon="file-add"
-            className="size-8"
-            iconClassName="size-4"
-            onClick={() => handleOpenDialog('createFile', { path: currentDirectory, type: 'directory' })}
-          />
-          <ToolbarTooltipButton
-            label={t('filesView.tree.actions.newFolderTitle')}
-            icon="folder-add"
-            className="size-8"
-            iconClassName="size-4"
-            onClick={() => handleOpenDialog('createFolder', { path: currentDirectory, type: 'directory' })}
-          />
-          {canUpload && (
-            <ToolbarTooltipButton
-              label={t('sidebarFilesTree.actions.uploadFilesTitle')}
-              icon={isUploading ? 'loader-4' : 'upload-2'}
-              className="size-8"
-              iconClassName={cn('size-4', isUploading && 'animate-spin')}
-              disabled={!root || isUploading}
-              onClick={() => pickFiles(root)}
-            />
-          )}
-          <GitignoredToggleButton className="size-8" iconClassName="size-4" />
-          <ToolbarTooltipButton
-            label={t('filesView.tree.actions.refreshTitle')}
-            icon="refresh"
-            className="size-8"
-            iconClassName="size-4"
-            onClick={() => void refreshRoot()}
-          />
-        </div>
-      </div>
+      <FileTreeToolbar
+        isMobile={isMobile}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchInputRef={searchInputRef}
+        searchPlaceholder={t('filesView.tree.search.placeholder')}
+        clearSearchLabel={t('filesView.tree.search.clearAria')}
+        newFileLabel={t('filesView.tree.actions.newFileTitle')}
+        newFolderLabel={t('filesView.tree.actions.newFolderTitle')}
+        uploadLabel={t('sidebarFilesTree.actions.uploadFilesTitle')}
+        refreshLabel={t('filesView.tree.actions.refreshTitle')}
+        canUpload={canUpload}
+        isUploading={isUploading}
+        hasRoot={Boolean(root)}
+        onCreateFile={() => handleOpenDialog('createFile', { path: currentDirectory, type: 'directory' })}
+        onCreateFolder={() => handleOpenDialog('createFolder', { path: currentDirectory, type: 'directory' })}
+        onUpload={() => pickFiles(root)}
+        onRefresh={() => void refreshRoot()}
+      />
 
       {/* A container, so an error row can take the pane's width in a wider tree. */}
       <ScrollableOverlay outerClassName="flex-1 min-h-0" className={cn("@container py-2", isMobile ? "px-3" : "px-2")}>
