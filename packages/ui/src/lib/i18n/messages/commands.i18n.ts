@@ -4,7 +4,7 @@ export const commandsI18n = {
     'commands.help.description': 'Search every command, and see why one is unavailable',
     'commands.status.description': 'Show whether this chat is idle or working. Never interrupts a running turn',
     'commands.stop.description': 'Stop the running turn in this chat',
-    'commands.swarm.description': 'Launch a multi-agent swarm or open Agent Studio',
+    'commands.swarm.description': '(Preview & Quota Heavy) Run a swarm: several agents working in parallel on a shared board',
     'commands.plan.description': 'Create a structured execution plan or open Plans & Automations',
     'commands.goal.description': 'Start a tracked autonomous goal workflow',
     'commands.loop.description': 'Start or inspect a recurring automation loop',

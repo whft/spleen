@@ -4,6 +4,8 @@ import { SpleenIntelligenceLogo } from '@/components/ui/SpleenIntelligenceLogo';
 import { cn } from '@/lib/utils';
 import { useIdeStore, type IdeSpaceId } from '@/stores/useIdeStore';
 import { useProjectsStore } from '@/stores/useProjectsStore';
+import { useDirectoryStore } from '@/stores/useDirectoryStore';
+import { filterVisibleProjects } from '@/lib/ide/visibleProjects';
 import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';
 import { useSessionUIStore } from '@/sync/session-ui-store';
 import { openSession } from '@/lib/router/openSessionFromRoute';
@@ -21,6 +23,7 @@ interface NavEntry {
 
 const NAV_ENTRIES: readonly NavEntry[] = [
   { id: 'home', label: 'Home', icon: 'home', shortcut: 'Alt+1' },
+  { id: 'bot', label: 'Spleen Bot', icon: 'bots', shortcut: 'Alt+2' },
   { id: 'agents', label: 'Agent Studio', icon: 'tools', shortcut: 'Alt+4' },
   { id: 'plans', label: 'Automations', icon: 'automations', shortcut: 'Alt+5' },
   { id: 'integrations', label: 'Plugins', icon: 'plugins', shortcut: 'Alt+9' },
@@ -48,7 +51,12 @@ export const IdeLeftSidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
   const activeSpace = useIdeStore((s) => s.activeSpace);
   const setActiveSpace = useIdeStore((s) => s.setActiveSpace);
   const setSidebarOpen = useUIStore((s) => s.setSidebarOpen);
-  const projects = useProjectsStore((s) => s.projects);
+  const rawProjects = useProjectsStore((s) => s.projects);
+  const homeDirectory = useDirectoryStore((s) => s.homeDirectory);
+  const projects = React.useMemo(
+    () => filterVisibleProjects(rawProjects, homeDirectory),
+    [rawProjects, homeDirectory],
+  );
   const activeProjectId = useProjectsStore((s) => s.activeProjectId);
   const setActiveProject = useProjectsStore((s) => s.setActiveProject);
   const activeSessions = useGlobalSessionsStore((s) => s.activeSessions);
@@ -201,7 +209,7 @@ export const IdeLeftSidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
               onClick={() => sessionEvents.requestDirectoryDialog()}
               className="rounded-md p-0.5 text-muted-foreground/75 hover:bg-[var(--surface-subtle)] hover:text-foreground"
             >
-              <IdeIcon name="new-chat" size={13} />
+              <IdeIcon name="plus" size={13} />
             </button>
           </div>
           {projectsExpanded ? (
@@ -257,7 +265,7 @@ export const IdeLeftSidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile = fa
               onClick={handleNewConversation}
               className="rounded-md p-0.5 text-muted-foreground/75 hover:bg-[var(--surface-subtle)] hover:text-foreground"
             >
-              <IdeIcon name="new-chat" size={13} />
+              <IdeIcon name="plus" size={13} />
             </button>
           </div>
           {conversationsExpanded ? (

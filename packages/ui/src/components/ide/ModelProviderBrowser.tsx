@@ -3,32 +3,24 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { IdeIcon } from './IdeIcon';
+import { OrchestratorModelBar } from './OrchestratorModelBar';
 import { ProviderIcon } from '@/components/icons/spleen';
-import { resolveProviderKey } from '@/components/icons/spleen/providerKey';
 import { cn } from '@/lib/utils';
 import {
   useHostedPlatformStore,
   syncHostedCatalog,
   toggleModelFavorite,
   updateHostedRouting,
-  type HostedModelDefinition,
 } from '@/hooks/useHostedPlatform';
 import { useConfigStore } from '@/stores/useConfigStore';
 import { useIdeStore } from '@/stores/useIdeStore';
+import {
+  buildUnifiedModelCatalog,
+  groupModelsByProvider,
+  type UnifiedModelEntry,
+} from '@/lib/ide/modelCatalog';
 
 type FilterMode = 'all' | 'free' | 'reasoning' | 'vision' | 'tools' | 'favorites' | 'media';
-
-const KNOWN_PROVIDER_KEYS = new Set([
-  'anthropic', 'google', 'google-vertex', 'openai', 'deepseek', 'nvidia', 'meta',
-  'liquidai', 'xai', 'cohere', 'perplexity', 'together', 'fireworks', 'ollama',
-  'lmstudio', 'upstage', 'reflection', 'minimax', 'qwen', 'alibaba', 'moonshot',
-  'zai', 'mistral', 'openrouter', 'groq', 'cloudflare', 'opencode', 'kilo', 'github-copilot',
-]);
-
-const NON_CHAT_MEDIA_PATTERN = /\b(lyria|clip|imagen|whisper|tts|audio-preview|music|embedding|embed|rerank|moderation|dall-e|sora|veo)\b/i;
-
-const isNonChatMediaModel = (m: HostedModelDefinition): boolean =>
-  NON_CHAT_MEDIA_PATTERN.test(`${m.displayName} ${m.upstreamModelId}`);
 
 const formatContextWindow = (tokens: number | null): string => {
   if (!tokens) return '—';
@@ -36,16 +28,6 @@ const formatContextWindow = (tokens: number | null): string => {
   if (tokens >= 1_000) return `${Math.round(tokens / 1_000)}K ctx`;
   return `${tokens} ctx`;
 };
-
-const TIER_SECTIONS: ReadonlyArray<{
-  key: keyof ReturnType<typeof useHostedPlatformStore.getState>['groups'];
-  label: string;
-}> = [
-  { key: 'no_account_free', label: 'Free — No Account Required' },
-  { key: 'free_daily_api', label: 'Free Daily API' },
-  { key: 'hour_metered_unmetered', label: 'Metered & Workspace' },
-  { key: 'connected_paid', label: 'Connected Paid' },
-];
 
 export const ModelProviderBrowser: React.FC = () => {
   const open = useIdeStore((s) => s.modelBrowserOpen);
@@ -64,98 +46,51 @@ export const ModelProviderBrowser: React.FC = () => {
 
   const [query, setQuery] = React.useState('');
   const [filter, setFilter] = React.useState<FilterMode>('all');
+  const [collapsedProviders, setCollapsedProviders] = React.useState<Record<string, boolean>>({});
 
-  const localModels = React.useMemo<HostedModelDefinition[]>(() => {
-    const seen = new Set<string>();
-    const list: HostedModelDefinition[] = [];
-    for (const p of providers) {
-      const models = p.models;
-      for (const m of models) {
-        const id = `${p.id}::${m.id}`;
-        if (seen.has(id)) continue;
-        seen.add(id);
-        const capReasoning = Boolean((m.variants && m.variants.length > 0) || m.capabilities?.output?.includes('reasoning'));
-        const capVision = Boolean(m.capabilities?.input?.includes('image'));
-        const capTools = Boolean(m.capabilities?.tools);
-        const baseCost = m.cost?.[0];
-        list.push({
-          id,
-          displayName: m.name || m.id,
-          developerId: p.id,
-          gatewayId: p.id,
-          upstreamModelId: m.id,
-          contextWindow: m.limit?.context ?? null,
-          maxOutputTokens: m.limit?.output ?? null,
-          capabilities: {
-            streaming: true,
-            tools: capTools,
-            vision: capVision,
-            reasoning: capReasoning,
-            structuredOutput: null,
-          },
-          access: {
-            authenticationRequired: false,
-            entitlementRequired: false,
-            tier: 'local',
-            available: true,
-          },
-          pricing: {
-            inputCost: baseCost !== undefined ? String(baseCost.input) : null,
-            outputCost: baseCost !== undefined ? String(baseCost.output) : null,
-            currency: 'USD',
-            verifiedFree: baseCost !== undefined && baseCost.input === 0 && baseCost.output === 0,
-          },
-          quotaPolicyId: null,
-          hourMultiplier: null,
-          privacy: { training: 'unknown', retention: 'unknown' },
-        });
-      }
-    }
-    return list;
-  }, [providers]);
+  const allModels = React.useMemo(
+    () => buildUnifiedModelCatalog(providers, groups),
+    [providers, groups],
+  );
 
   const matchesFilter = React.useCallback(
-    (m: HostedModelDefinition): boolean => {
-      const media = isNonChatMediaModel(m);
+    (m: UnifiedModelEntry): boolean => {
       const needle = query.trim().toLowerCase();
       if (filter === 'media') {
-        if (!media) return false;
-      } else if (media && !needle) {
+        if (!m.isMedia) return false;
+      } else if (m.isMedia && !needle) {
         return false;
       }
       if (needle) {
-        const hay = `${m.displayName} ${m.developerId} ${m.upstreamModelId}`.toLowerCase();
+        const hay = `${m.displayName} ${m.providerLabel} ${m.providerId} ${m.modelId}`.toLowerCase();
         if (!hay.includes(needle)) return false;
       }
-      if (filter === 'free') return m.pricing.verifiedFree || m.access.tier === 'free';
-      if (filter === 'reasoning') return Boolean(m.capabilities.reasoning);
-      if (filter === 'vision') return Boolean(m.capabilities.vision);
-      if (filter === 'tools') return Boolean(m.capabilities.tools);
-      if (filter === 'favorites') return Boolean(m.favorite);
+      if (filter === 'free') return m.isFree;
+      if (filter === 'reasoning') return m.reasoning;
+      if (filter === 'vision') return m.vision;
+      if (filter === 'tools') return m.tools;
+      if (filter === 'favorites') return m.favorite;
       return true;
     },
     [filter, query],
   );
 
-  const filteredLocalModels = React.useMemo(
-    () => localModels.filter(matchesFilter),
-    [localModels, matchesFilter],
+  const providerGroups = React.useMemo(
+    () => groupModelsByProvider(allModels.filter(matchesFilter)),
+    [allModels, matchesFilter],
   );
 
-  const totalVisibleModels = React.useMemo(() => {
-    let count = filteredLocalModels.length;
-    for (const section of TIER_SECTIONS) {
-      count += (groups[section.key] ?? []).filter(matchesFilter).length;
-    }
-    return count;
-  }, [filteredLocalModels, groups, matchesFilter]);
+  const totalVisibleModels = React.useMemo(
+    () => providerGroups.reduce((sum, g) => sum + g.models.length, 0),
+    [providerGroups],
+  );
 
-  const selectModel = (model: HostedModelDefinition, blocked: boolean) => {
+  const selectModel = (model: UnifiedModelEntry, blocked: boolean) => {
     if (blocked) return;
     setSelectedModelId(model.id);
-    if (providers.some((p) => p.id === model.developerId)) {
-      setProvider(model.developerId);
-      setModel(model.upstreamModelId);
+    if (providers.some((p) => p.id === model.providerId)) {
+      setProvider(model.providerId);
+      setModel(model.modelId);
     }
     setOpen(false);
   };
@@ -166,11 +101,15 @@ export const ModelProviderBrowser: React.FC = () => {
     setActiveSpace('integrations');
   };
 
+  const toggleProviderCollapse = (providerId: string) => {
+    setCollapsedProviders((prev) => ({ ...prev, [providerId]: !prev[providerId] }));
+  };
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
         data-testid="model-provider-browser"
-        className="flex max-h-[84vh] w-full max-w-3xl flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-[var(--surface-elevated)] p-0"
+        className="flex max-h-[86vh] w-full max-w-3xl flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-[var(--surface-elevated)] p-0"
       >
         <DialogHeader className="border-b border-border px-4 py-3">
           <div className="flex items-center justify-between gap-3 pe-6">
@@ -203,6 +142,8 @@ export const ModelProviderBrowser: React.FC = () => {
             </div>
           </div>
         </DialogHeader>
+
+        <OrchestratorModelBar />
 
         <div className="flex flex-wrap items-center gap-2 border-b border-border bg-[var(--surface-background)] px-4 py-2.5">
           <div className="relative min-w-[200px] flex-1">
@@ -243,7 +184,7 @@ export const ModelProviderBrowser: React.FC = () => {
           </div>
         </div>
 
-        <div className="min-h-[220px] flex-1 overflow-y-auto px-4 py-3 space-y-4">
+        <div className="min-h-[220px] flex-1 overflow-y-auto px-4 py-3 space-y-3">
           {totalVisibleModels === 0 ? (
             <div className="flex min-h-[190px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-[var(--surface-background)] px-6 py-8 text-center">
               {busy ? (
@@ -280,7 +221,7 @@ export const ModelProviderBrowser: React.FC = () => {
                       onClick={() => void syncHostedCatalog()}
                       className="rounded-xl bg-primary px-3 py-1.5 typography-micro font-medium text-primary-foreground hover:opacity-90"
                     >
-                      Sync Free Catalog
+                      Sync Catalog
                     </button>
                     <button
                       type="button"
@@ -295,133 +236,108 @@ export const ModelProviderBrowser: React.FC = () => {
             </div>
           ) : null}
 
-          {filteredLocalModels.length > 0 ? (
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between px-1">
-                <h3 className="typography-micro font-medium text-foreground">Connected &amp; Local Providers</h3>
-                <span className="tabular-nums typography-micro text-muted-foreground">
-                  {filteredLocalModels.length}
-                </span>
-              </div>
-              <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-[var(--surface-background)]">
-                {filteredLocalModels.slice(0, 30).map((model) => {
-                  const isSelected = selectedModelId === model.id;
-                  const providerLabel = resolveProviderKey(model.developerId, model.displayName, KNOWN_PROVIDER_KEYS);
-                  return (
-                    <button
-                      key={model.id}
-                      type="button"
-                      onClick={() => selectModel(model, false)}
-                      className={cn(
-                        'flex w-full items-center gap-2.5 px-3 py-2.5 text-start transition-colors',
-                        isSelected ? 'bg-[var(--interactive-selection)]' : 'hover:bg-[var(--surface-subtle)]',
-                      )}
-                    >
-                      <ProviderIcon developerId={model.developerId} modelName={model.displayName} size={16} />
-                      <span className="min-w-0 flex-1 truncate typography-ui-label font-medium text-foreground">
-                        {model.displayName}
-                      </span>
-                      <span className="rounded-md bg-[var(--status-success-background)] px-1.5 py-px text-[10px] font-medium text-[var(--status-success)]">
-                        Ready
-                      </span>
-                      <span className="typography-micro text-muted-foreground">
-                        {providerLabel === 'unknown' ? model.developerId : providerLabel}
-                      </span>
-                      <span className="tabular-nums typography-micro text-muted-foreground">
-                        {formatContextWindow(model.contextWindow)}
-                      </span>
-                      {isSelected ? <IdeIcon name="check" size={15} className="text-primary" /> : null}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ) : null}
-
-          {TIER_SECTIONS.map((section) => {
-            const items = (groups[section.key] ?? []).filter(matchesFilter);
-            if (items.length === 0) return null;
+          {providerGroups.map((group) => {
+            const collapsed = Boolean(collapsedProviders[group.providerId]);
             return (
-              <div key={section.key} className="space-y-1.5">
-                <div className="flex items-center justify-between px-1">
-                  <h3 className="typography-micro font-medium text-muted-foreground">{section.label}</h3>
-                  <span className="tabular-nums typography-micro text-muted-foreground">{items.length}</span>
-                </div>
-                <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-[var(--surface-background)]">
-                  {items.map((model) => {
-                    const isSelected = selectedModelId === model.id;
-                    const isFree = model.pricing.verifiedFree || model.access.tier === 'free';
-                    const blockedByZeroSpend = routing.strictZeroSpend && !isFree;
-                    const blockedByAuth = !model.access.available;
-                    const blocked = blockedByZeroSpend || blockedByAuth;
-                    const resolvedDev = resolveProviderKey(model.developerId, model.displayName, KNOWN_PROVIDER_KEYS);
-                    return (
-                      <div
-                        key={model.id}
-                        className={cn(
-                          'flex items-center gap-3 px-3 py-2.5 transition-colors',
-                          isSelected ? 'bg-[var(--interactive-selection)]' : 'hover:bg-[var(--surface-subtle)]',
-                          blocked && 'opacity-65',
-                        )}
-                      >
-                        <button
-                          type="button"
-                          disabled={blocked}
-                          onClick={() => selectModel(model, blocked)}
-                          className="flex min-w-0 flex-1 items-center gap-2.5 text-start disabled:cursor-not-allowed"
-                        >
-                          <ProviderIcon developerId={model.developerId} modelName={model.displayName} size={16} />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="truncate typography-ui-label font-medium text-foreground">
-                                {model.displayName}
-                              </span>
-                              <span className="typography-micro text-muted-foreground">
-                                {resolvedDev === 'unknown' ? model.developerId : resolvedDev}
-                              </span>
-                              {isFree ? (
-                                <span className="rounded-md bg-[var(--status-success-background)] px-1.5 py-px text-[10px] font-medium text-[var(--status-success)]">
-                                  Free
-                                </span>
-                              ) : (
-                                <span className="rounded-md bg-[var(--status-warning-background)] px-1.5 py-px text-[10px] font-medium text-[var(--status-warning)]">
-                                  {blockedByZeroSpend ? 'Blocked ($0 mode)' : 'Paid'}
-                                </span>
-                              )}
-                            </div>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-2 typography-micro text-muted-foreground tabular-nums">
-                              <span>{formatContextWindow(model.contextWindow)}</span>
-                              {model.capabilities.reasoning ? <span>CoT</span> : null}
-                              {model.capabilities.vision ? <span>Vision</span> : null}
-                              {model.capabilities.tools ? <span>Tools</span> : null}
-                            </div>
-                          </div>
-                        </button>
-                        {blockedByAuth ? (
-                          <button
-                            type="button"
-                            onClick={openIntegrations}
-                            className="rounded-lg border border-border px-2 py-0.5 typography-micro text-primary hover:bg-[var(--surface-subtle)]"
-                          >
-                            Auth
-                          </button>
-                        ) : null}
-                        <button
-                          type="button"
-                          aria-label={model.favorite ? 'Remove favorite' : 'Favorite model'}
-                          onClick={() => void toggleModelFavorite(model.id, !model.favorite)}
+              <div key={group.providerId} className="overflow-hidden rounded-xl border border-border bg-[var(--surface-background)]">
+                <button
+                  type="button"
+                  onClick={() => toggleProviderCollapse(group.providerId)}
+                  className="flex w-full items-center justify-between gap-2 bg-[var(--surface-muted)] px-3.5 py-2 text-start hover:bg-[var(--surface-subtle)]"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <IdeIcon name={collapsed ? 'chevron-right' : 'chevron-down'} size={13} className="text-muted-foreground" />
+                    <ProviderIcon developerId={group.providerId} modelName={group.providerLabel} size={16} />
+                    <span className="truncate typography-ui-label font-semibold text-foreground">
+                      {group.providerLabel}
+                    </span>
+                    {group.freeCount > 0 ? (
+                      <span className="rounded-md bg-[var(--status-success-background)] px-1.5 py-px text-[10px] font-medium text-[var(--status-success)]">
+                        {group.freeCount} free
+                      </span>
+                    ) : null}
+                  </div>
+                  <span className="tabular-nums typography-micro text-muted-foreground">
+                    {group.models.length}
+                  </span>
+                </button>
+
+                {!collapsed ? (
+                  <div className="divide-y divide-border">
+                    {group.models.map((model) => {
+                      const isSelected = selectedModelId === model.id;
+                      const blockedByZeroSpend = routing.strictZeroSpend && !model.isFree;
+                      const blockedByAuth = !model.isAvailable;
+                      const blocked = blockedByZeroSpend || blockedByAuth;
+                      return (
+                        <div
+                          key={model.id}
                           className={cn(
-                            'rounded-lg p-1 hover:bg-[var(--surface-subtle)]',
-                            model.favorite ? 'text-[var(--status-warning)]' : 'text-muted-foreground',
+                            'flex items-center gap-3 px-3.5 py-2 transition-colors',
+                            isSelected ? 'bg-[var(--interactive-selection)]' : 'hover:bg-[var(--surface-subtle)]',
+                            blocked && 'opacity-65',
                           )}
                         >
-                          <IdeIcon name="star" size={14} active={Boolean(model.favorite)} />
-                        </button>
-                        {isSelected ? <IdeIcon name="check" size={15} className="text-primary" /> : null}
-                      </div>
-                    );
-                  })}
-                </div>
+                          <button
+                            type="button"
+                            disabled={blocked}
+                            onClick={() => selectModel(model, blocked)}
+                            className="flex min-w-0 flex-1 items-center gap-2.5 text-start disabled:cursor-not-allowed"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="truncate typography-ui-label font-medium text-foreground">
+                                  {model.displayName}
+                                </span>
+                                {model.isFree ? (
+                                  <span className="rounded-md bg-[var(--status-success-background)] px-1.5 py-px text-[10px] font-medium text-[var(--status-success)]">
+                                    Free
+                                  </span>
+                                ) : (
+                                  <span className="rounded-md bg-[var(--status-warning-background)] px-1.5 py-px text-[10px] font-medium text-[var(--status-warning)]">
+                                    {blockedByZeroSpend ? '$0 Guard' : 'Paid'}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="mt-0.5 flex flex-wrap items-center gap-2 typography-micro text-muted-foreground tabular-nums">
+                                <span>{formatContextWindow(model.contextWindow)}</span>
+                                {model.reasoning ? <span>Reasoning</span> : null}
+                                {model.vision ? <span>Vision</span> : null}
+                                {model.tools ? <span>Tools</span> : null}
+                              </div>
+                            </div>
+                          </button>
+
+                          {blockedByAuth ? (
+                            <button
+                              type="button"
+                              onClick={openIntegrations}
+                              className="rounded-lg border border-border px-2 py-0.5 typography-micro text-primary hover:bg-[var(--surface-subtle)]"
+                            >
+                              Connect
+                            </button>
+                          ) : null}
+
+                          {!model.isLocalProvider ? (
+                            <button
+                              type="button"
+                              aria-label={model.favorite ? 'Remove favorite' : 'Favorite model'}
+                              onClick={() => void toggleModelFavorite(model.id, !model.favorite)}
+                              className={cn(
+                                'rounded-lg p-1 hover:bg-[var(--surface-subtle)]',
+                                model.favorite ? 'text-[var(--status-warning)]' : 'text-muted-foreground',
+                              )}
+                            >
+                              <IdeIcon name="star" size={14} active={model.favorite} />
+                            </button>
+                          ) : null}
+
+                          {isSelected ? <IdeIcon name="check" size={15} className="text-primary" /> : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
               </div>
             );
           })}

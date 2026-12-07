@@ -13,6 +13,8 @@ interface MissionRunRecord {
   stepsUsed: number;
   maxSteps: number;
   stopReason: string | null;
+  createdAt?: number;
+  updatedAt?: number;
 }
 
 interface MissionInboxItem {
@@ -58,16 +60,18 @@ interface MissionHubState {
   artifacts: MissionArtifact[];
   researchSessions: ResearchSessionSummary[];
   activeReportMarkdown: string | null;
+  pendingResearchQuery: string | null;
   runners: BotRunnerSummary[];
   botStopReason: string | null;
   setOpen: (open: boolean, tab?: MissionHubTab) => void;
   setActiveTab: (tab: MissionHubTab) => void;
+  setPendingResearchQuery: (query: string | null) => void;
   refreshAll: () => Promise<void>;
   startWorkflow: (title: string) => Promise<void>;
   advanceWorkflow: (runId: string) => Promise<void>;
   stopWorkflow: (runId: string) => Promise<void>;
   resolveInbox: (itemId: string, decision: 'approve' | 'reject') => Promise<void>;
-  startResearch: (query: string) => Promise<void>;
+  startResearch: (query: string) => Promise<{ id: string; query: string; createdAt: number }>;
   loadResearchReport: (sessionId: string) => Promise<void>;
   emergencyStopRunners: () => Promise<void>;
   resumeRunners: () => Promise<void>;
@@ -99,6 +103,7 @@ export const useMissionHubStore = create<MissionHubState>((set, get) => ({
   artifacts: [],
   researchSessions: [],
   activeReportMarkdown: null,
+  pendingResearchQuery: null,
   runners: [],
   botStopReason: null,
 
@@ -118,6 +123,7 @@ export const useMissionHubStore = create<MissionHubState>((set, get) => ({
   },
 
   setActiveTab: (activeTab) => set({ activeTab }),
+  setPendingResearchQuery: (pendingResearchQuery) => set({ pendingResearchQuery }),
 
   refreshAll: async () => {
     set({ loading: true, error: null });
@@ -176,8 +182,12 @@ export const useMissionHubStore = create<MissionHubState>((set, get) => ({
   },
 
   startResearch: async (query) => {
-    await apiJson('/api/deep-research/sessions', { method: 'POST', body: JSON.stringify({ query }) });
+    const created = await apiJson<{ id: string; query: string; createdAt: number }>('/api/deep-research/sessions', {
+      method: 'POST',
+      body: JSON.stringify({ query }),
+    });
     await get().refreshAll();
+    return created;
   },
 
   loadResearchReport: async (sessionId) => {

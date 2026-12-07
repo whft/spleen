@@ -6,6 +6,7 @@ import { ScrollableOverlay } from '@/components/ui/ScrollableOverlay';
 import { Icon } from '@/components/icon/Icon';
 import { ProviderIcon } from '@/components/icons/spleen';
 import {
+  clearHostedCooldowns,
   refreshHostedPlatform,
   updateHostedRouting,
   useHostedPlatformStore,
@@ -80,10 +81,17 @@ export const QuotaDrawer: React.FC = () => {
                 Active model: {selectedModelId} · Independent provider clocks, exact integer hour ledger, and free failover policy.
               </DialogDescription>
             </div>
-            <Button variant="outline" size="sm" disabled={busy} onClick={() => void refreshHostedPlatform()} className="gap-1.5">
-              <Icon name="refresh" className="size-3.5" />
-              <span>Refresh</span>
-            </Button>
+            <div className="flex items-center gap-2">
+              {cooldowns.length > 0 ? (
+                <Button variant="outline" size="sm" disabled={busy} onClick={() => void clearHostedCooldowns()}>
+                  Reset Cooldowns
+                </Button>
+              ) : null}
+              <Button variant="outline" size="sm" disabled={busy} onClick={() => void refreshHostedPlatform()} className="gap-1.5">
+                <Icon name="refresh" className="size-3.5" />
+                <span>Refresh</span>
+              </Button>
+            </div>
           </div>
         </DialogHeader>
 

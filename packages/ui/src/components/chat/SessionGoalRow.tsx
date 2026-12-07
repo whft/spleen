@@ -3,8 +3,10 @@ import { Icon } from '@/components/icon/Icon';
 import { useSessionStatus } from '@/sync/sync-context';
 import { useGoalObjectiveContent, useSessionGoal } from '@/hooks/useSessionGoal';
 import { formatGoalTokens } from '@/lib/sessionGoalMetadata';
-import { sessionGoalStatusColor, sessionGoalStatusLabelKey } from '@/lib/sessionGoalPresentation';
+import { sessionGoalStatusColor } from '@/lib/sessionGoalPresentation';
 import { setSessionGoalStatus } from '@/lib/sessionGoalActions';
+import { GoalElapsedTimer } from './GoalElapsedTimer';
+import { IdeIcon } from '@/components/ide/IdeIcon';
 import { toast } from '@/components/ui';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -29,7 +31,7 @@ export const SessionGoalRow: React.FC<SessionGoalRowProps> = React.memo(({ sessi
   const waitingForQuota = Boolean(sessionId && enabled && goal?.status === 'active' && goal?.statusReason === 'waiting for provider limit reset');
   const evaluating = Boolean(sessionId && enabled && goal?.status === 'active' && !waitingForQuota && (!sessionStatus || sessionStatus.type === 'idle'));
 
-  const handleToggleStatus = React.useCallback(async (nextStatus: 'active' | 'paused') => {
+  const handleToggleStatus = React.useCallback(async (nextStatus: 'active' | 'paused' | 'complete') => {
     if (!sessionId || busy) return;
     setBusy(true);
     try {
@@ -71,6 +73,7 @@ export const SessionGoalRow: React.FC<SessionGoalRowProps> = React.memo(({ sessi
       <span dir="auto" className="min-w-0 flex-1 truncate oc-ui-start-align text-sm text-foreground" title={objectiveContent ?? undefined}>
         {objectiveContent || t('chat.goal.dialog.titleManage')}
       </span>
+      <GoalElapsedTimer createdAt={goal.createdAt} updatedAt={goal.updatedAt} status={goal.status} />
       {waitingForQuota ? (
         <span className="flex-shrink-0 typography-meta text-muted-foreground">
           Waiting for quota reset
@@ -80,15 +83,32 @@ export const SessionGoalRow: React.FC<SessionGoalRowProps> = React.memo(({ sessi
           <Spinner className="h-3 w-3" aria-hidden="true" />
           {t('chat.goal.status.evaluating')}
         </span>
-      ) : (
-        <span className="flex-shrink-0 typography-meta text-muted-foreground">
-          {t(sessionGoalStatusLabelKey[goal.status] as never)}
-        </span>
-      )}
+      ) : null}
       {usage ? (
         <span className="flex-shrink-0 typography-meta tabular-nums text-muted-foreground">
           {usage}
         </span>
+      ) : null}
+      {goal.status !== 'complete' ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex shrink-0">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => void handleToggleStatus('complete')}
+                onMouseDown={(event) => event.preventDefault()}
+                disabled={busy}
+                className="shrink-0 text-muted-foreground hover:bg-transparent hover:text-[var(--status-success)]"
+              >
+                <IdeIcon name="check-circle" size={12} />
+                <span>Done</span>
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="top" sideOffset={6}>Mark goal complete</TooltipContent>
+        </Tooltip>
       ) : null}
       {pauseResume ? (
         <Tooltip>

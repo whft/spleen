@@ -13,21 +13,24 @@ No Electron runtime is shipped. The Windows desktop application bundles a native
 </picture>
 
 <details>
-<summary><strong>Screenshots Gallery — Computer Use, Guided Setup, Interactive Tour, Settings & Light Theme</strong></summary>
+<summary><strong>Screenshots Gallery — Spleen Bot, Agent Swarms, Deep Research, Orchestrator &amp; Light Theme</strong></summary>
 
 <br />
 
-#### Computer Use Control Plane
-<img src="docs/references/computer_use.png" alt="Spleen Computer Use control plane" />
+#### Spleen Bot &amp; Dedicated Computer
+<img src="docs/references/spleen_bot.png" alt="Spleen Bot with model selector and dedicated computer" />
 
-#### Live-Validated Guided Setup
-<img src="docs/references/guided_setup.png" alt="Spleen Live-Validated Guided Setup" />
+#### Agent Swarms (`/swarm`) with Pixel Bee Sprites
+<img src="docs/references/agent_swarm.png" alt="Spleen Agent Swarms with Pixel Bee Sprites and shared board" />
 
-#### Interactive Contextual Tour
-<img src="docs/references/interactive_tour.png" alt="Spleen Interactive Contextual Tour" />
+#### Deep Research Interactive Plan Card
+<img src="docs/references/deep_research.png" alt="Spleen Deep Research editable plan card" />
 
-#### Settings & Tutorial Launchers
-<img src="docs/references/settings_general.png" alt="Spleen Settings General" />
+#### Orchestrator + Executor Dual-Model Picker &amp; OpenCode Zen
+<img src="docs/references/models_orchestrator.png" alt="Spleen Orchestrator and Executor model picker grouped by provider" />
+
+#### Plugins, Readers &amp; Capabilities
+<img src="docs/references/plugins_workspace.png" alt="Spleen Plugins, Readers and Capabilities" />
 
 #### Light Theme (`spleen-carbon-light`)
 <img src="docs/references/desktop_light.png" alt="Spleen Light Theme workspace" />

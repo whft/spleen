@@ -15,6 +15,7 @@ import {
 import { useMissionHubStore } from '@/hooks/useMissionHub';
 import { useEffectiveDirectory } from '@/hooks/useEffectiveDirectory';
 import { ScheduledTasksView } from '@/components/session/ScheduledTasksDialog';
+import { GoalElapsedTimer } from '@/components/chat/GoalElapsedTimer';
 
 const TABS: ReadonlyArray<{ id: PlansTabId; label: string }> = [
   { id: 'plans', label: 'Visual Plans' },
@@ -40,6 +41,7 @@ export const PlansAutomationsSpace: React.FC = () => {
 
   const [goalInput, setGoalInput] = React.useState('');
   const [creating, setCreating] = React.useState(false);
+  const runStartTimesRef = React.useRef<Map<string, number>>(new Map());
 
   useIdeSpaceMount(() => {
     void refreshHostedPlatform();
@@ -240,36 +242,49 @@ export const PlansAutomationsSpace: React.FC = () => {
                 </div>
               ) : (
                 <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-[var(--surface-elevated)]">
-                  {runs.map((run) => (
-                    <div key={run.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                      <div>
-                        <div className="typography-ui-label font-medium text-foreground">{run.title}</div>
-                        <div className="flex flex-wrap items-center gap-2 tabular-nums typography-micro text-muted-foreground">
-                          <span className="rounded-md bg-[var(--surface-background)] px-1.5 py-0.5 text-foreground">{run.currentStage}</span>
-                          <span>{run.status}</span>
-                          <span>{run.stepsUsed}/{run.maxSteps} steps</span>
+                  {runs.map((run) => {
+                    const isDone = run.status === 'completed' || run.status === 'done' || run.currentStage === 'done';
+                    const isStopped = run.status === 'stopped' || run.status === 'cancelled';
+                    const timerStatus = isDone ? 'complete' : isStopped ? 'paused' : 'active';
+                    let startedAt = run.createdAt ?? runStartTimesRef.current.get(run.id);
+                    if (!startedAt) {
+                      startedAt = Date.now();
+                      runStartTimesRef.current.set(run.id, startedAt);
+                    }
+                    return (
+                      <div key={run.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="typography-ui-label font-medium text-foreground">{run.title}</span>
+                            <GoalElapsedTimer createdAt={startedAt} updatedAt={run.updatedAt} status={timerStatus} compact />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 tabular-nums typography-micro text-muted-foreground">
+                            <span className="rounded-md bg-[var(--surface-background)] px-1.5 py-0.5 text-foreground">{run.currentStage}</span>
+                            <span>{run.status}</span>
+                            <span>{run.stepsUsed}/{run.maxSteps} steps</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => void advanceWorkflow(run.id)}
+                            className="inline-flex items-center gap-1 rounded-xl border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
+                          >
+                            <IdeIcon name="play" size={12} />
+                            <span>Advance</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void stopWorkflow(run.id)}
+                            className="inline-flex items-center gap-1 rounded-xl border border-[var(--status-error-border)] bg-[var(--status-error-background)] px-2.5 py-1 typography-micro text-[var(--status-error)]"
+                          >
+                            <IdeIcon name="stop" size={12} />
+                            <span>Stop</span>
+                          </button>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => void advanceWorkflow(run.id)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-border bg-[var(--surface-background)] px-2.5 py-1 typography-micro text-foreground hover:bg-[var(--surface-subtle)]"
-                        >
-                          <IdeIcon name="play" size={12} />
-                          <span>Advance</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void stopWorkflow(run.id)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[var(--status-error-border)] bg-[var(--status-error-background)] px-2.5 py-1 typography-micro text-[var(--status-error)]"
-                        >
-                          <IdeIcon name="stop" size={12} />
-                          <span>Stop</span>
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

@@ -8,6 +8,7 @@ import { useProjectsStore } from '@/stores/useProjectsStore';
 import { useDirectoryStore } from '@/stores/useDirectoryStore';
 import { useEffectiveDirectory } from '@/hooks/useEffectiveDirectory';
 import { isChatDirectoryForHome } from '@/lib/chatDirectories';
+import { filterVisibleProjects } from '@/lib/ide/visibleProjects';
 import { sessionEvents } from '@/lib/sessionEvents';
 
 const FilesView = React.lazy(() => import('@/components/views/FilesView').then((m) => ({ default: m.FilesView })));
@@ -25,11 +26,16 @@ const TABS: ReadonlyArray<{ id: ProjectsTabId; label: string; icon: IdeIconName 
 export const ProjectsSpace: React.FC = () => {
   const activeTab = useIdeStore((s) => s.projectsTab);
   const setActiveTab = useIdeStore((s) => s.setProjectsTab);
-  const projects = useProjectsStore((s) => s.projects);
+  const rawProjects = useProjectsStore((s) => s.projects);
   const activeProjectId = useProjectsStore((s) => s.activeProjectId);
   const setActiveProject = useProjectsStore((s) => s.setActiveProject);
   const homeDirectory = useDirectoryStore((s) => s.homeDirectory);
   const directory = useEffectiveDirectory();
+
+  const projects = React.useMemo(
+    () => filterVisibleProjects(rawProjects, homeDirectory),
+    [rawProjects, homeDirectory],
+  );
 
   const visibleDirectory = React.useMemo(() => {
     if (!directory) return null;
@@ -48,7 +54,7 @@ export const ProjectsSpace: React.FC = () => {
               onClick={() => sessionEvents.requestDirectoryDialog()}
               className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-[var(--surface-elevated)] px-2.5 py-1 typography-micro font-medium text-foreground transition-colors hover:border-[var(--interactive-border-hover)] hover:bg-[var(--surface-subtle)]"
             >
-              <IdeIcon name="new-chat" size={13} className="text-primary" />
+              <IdeIcon name="plus" size={13} className="text-primary" />
               <span>Open folder</span>
             </button>
           ) : (
@@ -74,7 +80,7 @@ export const ProjectsSpace: React.FC = () => {
                 title="Add project folder"
                 className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-[var(--surface-elevated)] px-2 typography-micro text-muted-foreground transition-colors hover:border-[var(--interactive-border-hover)] hover:text-foreground"
               >
-                <IdeIcon name="new-chat" size={12} />
+                <IdeIcon name="plus" size={12} />
                 <span>Add</span>
               </button>
             </>

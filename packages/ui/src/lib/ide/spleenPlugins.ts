@@ -56,7 +56,7 @@ export const SPLEEN_BUILTIN_PLUGINS: readonly SpleenPluginDefinition[] = [
     capabilities: ['Interactive', 'Read', 'Write'],
     icon: 'computer',
     defaultPrompt: 'Build the app, launch the window, and verify each tab.',
-    openTarget: { kind: 'space', space: 'computer' },
+    openTarget: { kind: 'space', space: 'bot' },
   },
   {
     id: 'browser',
@@ -140,6 +140,6 @@ export const SPLEEN_BUILTIN_PLUGINS: readonly SpleenPluginDefinition[] = [
     capabilities: ['Interactive', 'Read', 'Write'],
     icon: 'bots',
     defaultPrompt: 'Check remote device pairing and tunnel connectivity.',
-    openTarget: { kind: 'integrations', tab: 'mcp' },
+    openTarget: { kind: 'space', space: 'bot' },
   },
 ];

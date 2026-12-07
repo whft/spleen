@@ -1,4 +1,5 @@
 import React from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Icon } from '@/components/icon/Icon';
 import { IdeIcon } from '@/components/ide/IdeIcon';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -14,7 +15,8 @@ const getSpaceHeaderTitle = (space: IdeSpaceId): string => {
     case 'agents': return 'Agent Studio';
     case 'plans': return 'Automations';
     case 'research': return 'Deep Research';
-    case 'computer': return 'Computer Use';
+    case 'bot': return 'Spleen Bot';
+    case 'computer': return 'Spleen Bot · Computer';
     case 'integrations': return 'Plugins';
     case 'instructions': return 'Instructions';
     case 'settings': return 'Settings';
@@ -39,7 +41,7 @@ export const HeaderHistoryNav: React.FC<{ buttonClassName: string }> = ({ button
             aria-label="Back"
             className={buttonClassName}
           >
-            <Icon name="arrow-left" className="size-3.5" />
+            <ArrowLeft className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="bottom">Back</TooltipContent>
@@ -53,7 +55,7 @@ export const HeaderHistoryNav: React.FC<{ buttonClassName: string }> = ({ button
             aria-label="Forward"
             className={buttonClassName}
           >
-            <Icon name="arrow-right" className="size-3.5" />
+            <ArrowRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="bottom">Forward</TooltipContent>

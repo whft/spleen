@@ -79,6 +79,16 @@ export function registerDeepResearchRoutes(app, { requireAuthorized = null, now 
   );
 
   app.get(
+    '/api/deep-research/sessions/:id/sources',
+    handle((req) => ({ sources: requireSession(req.params.id).session.synthesizeReport().sources })),
+  );
+
+  app.get(
+    '/api/deep-research/sessions/:id/findings',
+    handle((req) => ({ findings: requireSession(req.params.id).session.synthesizeReport().findings })),
+  );
+
+  app.get(
     '/api/deep-research/sessions/:id/report',
     handle((req) => requireSession(req.params.id).session.synthesizeReport()),
   );

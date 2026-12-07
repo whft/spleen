@@ -117,9 +117,24 @@ html.dark .spleen-surface-card {
   animation: spleenBrandComplete 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes spleenBeeFlutter {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+.spleen-bee-active {
+  animation: spleenBeeFlutter 650ms ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spleen-brand-startup,
-  .spleen-brand-complete {
+  .spleen-brand-complete,
+  .spleen-bee-active {
     animation: none;
   }
 }

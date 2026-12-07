@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 export type IdeSpaceId =
   | 'home'
+  | 'bot'
   | 'conversations'
   | 'projects'
   | 'agents'
@@ -31,6 +32,7 @@ const DISABLED_PLUGINS_STORAGE_KEY = 'spleen.ide.disabledPlugins';
 
 const VALID_SPACES: readonly IdeSpaceId[] = [
   'home',
+  'bot',
   'conversations',
   'projects',
   'agents',

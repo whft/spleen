@@ -6,6 +6,9 @@ import { ProviderIcon } from '@/components/icons/spleen';
 import { cn } from '@/lib/utils';
 import { useIdeStore } from '@/stores/useIdeStore';
 import { useProjectsStore } from '@/stores/useProjectsStore';
+import { useDirectoryStore } from '@/stores/useDirectoryStore';
+import { filterVisibleProjects } from '@/lib/ide/visibleProjects';
+import { isChatDirectoryForHome } from '@/lib/chatDirectories';
 import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';
 import { useSessionUIStore } from '@/sync/session-ui-store';
 import { useInputStore } from '@/sync/input-store';
@@ -36,15 +39,22 @@ export const HomeSpace: React.FC = () => {
   const setModelBrowserOpen = useIdeStore((s) => s.setModelBrowserOpen);
   const directory = useEffectiveDirectory() || '';
 
-  const projects = useProjectsStore((s) => s.projects);
-  const activeProject = useProjectsStore((s) => s.getActiveProject());
+  const rawProjects = useProjectsStore((s) => s.projects);
+  const rawActiveProject = useProjectsStore((s) => s.getActiveProject());
+  const homeDirectory = useDirectoryStore((s) => s.homeDirectory);
+  const projects = React.useMemo(
+    () => filterVisibleProjects(rawProjects, homeDirectory),
+    [rawProjects, homeDirectory],
+  );
+  const activeProject = rawActiveProject && !isChatDirectoryForHome(rawActiveProject.path, homeDirectory)
+    ? rawActiveProject
+    : null;
   const activeSessions = useGlobalSessionsStore((s) => s.activeSessions);
 
   const selectedModelId = useHostedPlatformStore((s) => s.selectedModelId);
   const hourLedger = useHostedPlatformStore((s) => s.hourLedger);
   const activeSwarm = useSwarmWorkspaceStore((s) => s.activeSwarm);
   const inbox = useMissionHubStore((s) => s.inbox);
-  const startResearch = useMissionHubStore((s) => s.startResearch);
 
   const [mode, setMode] = React.useState<LaunchMode>('chat');
   const [prompt, setPrompt] = React.useState('');
@@ -90,8 +100,8 @@ export const HomeSpace: React.FC = () => {
         setActiveSpace('plans');
         await createOrchestratorPlan(text, directory || undefined);
       } else {
+        useMissionHubStore.getState().setPendingResearchQuery(text);
         setActiveSpace('research');
-        await startResearch(text);
       }
       setPrompt('');
     } finally {

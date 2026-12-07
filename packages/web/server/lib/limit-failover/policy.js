@@ -21,7 +21,7 @@ const LIMIT_TYPE_RE = /rate.?limit|quota|budget|usage.?limit|overloaded|resource
 const LIMIT_TEXT_RE = /rate.?limit|usage.?limit|usage\s+exceeded|quota\s*(?:exceeded|reached|exhausted)|(?:daily|weekly|monthly|hourly|free|credit|spending|workspace|session)\s+(?:usage\s+)?limit|limit\s+(?:reached|exceeded|exhausted|resets)|out of credits|insufficient\s+credits|too many requests|\b429\b|capacity|overloaded|try again (?:in|at|after)/i;
 const AUTH_ERROR_RE = /invalid.?api.?key|authentication|unauthorized/i;
 
-export const DEFAULT_AUTO_CONTINUE_PROVIDERS = Object.freeze(['opencode', 'opencode-zen', 'opencode-go']);
+export const DEFAULT_AUTO_CONTINUE_PROVIDERS = Object.freeze(['opencode', 'opencode-zen', 'opencode-go', 'kilo']);
 
 const NON_ZEN_PROVIDER_TEXT_RE = /\b(anthropic|claude\s+(?:pro|max|api)|openai|chatgpt|google\s+ai|gemini|openrouter|github\s+copilot|xai|grok|deepseek|mistral|cohere)\b/i;
 const ZEN_PROVIDER_TEXT_RE = /\b(opencode(?:\s+(?:zen|go))?|zen\s+(?:usage|free|limit|quota))\b/i;

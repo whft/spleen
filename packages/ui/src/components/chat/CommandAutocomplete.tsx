@@ -19,6 +19,7 @@ import { useHeightMorph } from '@/lib/motion/useSizeMorph';
 import { toast } from '@/components/ui/toast';
 import { commandAvailability, SPLEEN_COMMANDS, type CommandContext } from '@/lib/commands/registry';
 import { commandDescription } from '@/lib/commands/present';
+import { PixelBeeSprite } from '@/components/swarm/PixelBeeSprite';
 
 // Skills are not here: they have their own `$` picker.
 type CommandSource = 'spleen' | 'opencode' | 'extension';
@@ -293,12 +294,24 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
                     setSelectedIndex(index);
                   }}
                 >
-                  <span className="max-w-[60%] shrink-0 truncate font-medium">/{command.name}</span>
-                  <AutocompleteRowDetail
-                    scope={command.isSpleen ? 'spleen' : command.isBuiltIn ? 'opencode' : command.scope === 'project' ? 'project' : command.scope ? 'user' : null}
-                    extension={command.extensionName}
-                    description={command.unavailableReason ?? command.description}
-                  />
+                  {command.name === 'swarm' ? (
+                    <>
+                      <PixelBeeSprite state="coding" size={18} className="shrink-0" />
+                      <span className="shrink-0 font-semibold text-[#58a6ff]">swarm</span>
+                      <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                        {command.unavailableReason ?? command.description}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="max-w-[60%] shrink-0 truncate font-medium">/{command.name}</span>
+                      <AutocompleteRowDetail
+                        scope={command.isSpleen ? 'spleen' : command.isBuiltIn ? 'opencode' : command.scope === 'project' ? 'project' : command.scope ? 'user' : null}
+                        extension={command.extensionName}
+                        description={command.unavailableReason ?? command.description}
+                      />
+                    </>
+                  )}
                 </div>
               );
             })}

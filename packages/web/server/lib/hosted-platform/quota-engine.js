@@ -450,6 +450,26 @@ export const createQuotaEngine = ({
     return null;
   };
 
+  const clearCooldowns = ({ gatewayId = null, resetIpBuckets = true } = {}) => {
+    const ts = now();
+    const gw = asNonEmptyString(gatewayId);
+    const cleared = gw
+      ? db.prepare('DELETE FROM provider_cooldowns WHERE gateway_id = ?').run(gw).changes
+      : db.prepare('DELETE FROM provider_cooldowns').run().changes;
+    let resetBuckets = 0;
+    if (resetIpBuckets) {
+      const ipBuckets = db.prepare("SELECT bucket_key, reset_policy FROM quota_buckets WHERE account_scope = 'ip_free_tier'").all();
+      for (const b of ipBuckets) {
+        if (gw && !b.bucket_key.startsWith(`${gw}:`)) continue;
+        const next = computeNextResetAt(b.reset_policy, ts, { timeZone: localTimeZone });
+        db.prepare('UPDATE quota_buckets SET consumed = 0, reserved = 0, reset_at = ?, last_sync_at = ? WHERE bucket_key = ?')
+          .run(next, ts, b.bucket_key);
+        resetBuckets += 1;
+      }
+    }
+    return { cleared, resetBuckets };
+  };
+
   const getHourLedger = () => {
     reconcileResets();
     const row = db.prepare('SELECT * FROM hour_ledger WHERE id = 1').get();
@@ -515,6 +535,7 @@ export const createQuotaEngine = ({
     setModelDailyCap,
     recordCooldown,
     isOnCooldown,
+    clearCooldowns,
     getHourLedger,
     getSnapshot,
     close: () => db.close(),

@@ -20,6 +20,7 @@ import { useSessionImportStore, type ImportProvider } from '@/hooks/useSessionIm
 import { createNewSwarm, useSwarmWorkspaceStore } from '@/hooks/useSwarmWorkspace';
 import { createOrchestratorPlan, useHostedPlatformStore } from '@/hooks/useHostedPlatform';
 import { useMissionHubStore } from '@/hooks/useMissionHub';
+import { setSessionGoal } from '@/lib/sessionGoalActions';
 import { useIdeStore } from '@/stores/useIdeStore';
 import { runForkCommand } from '../../composer/submit/forkCommand';
 import type { ChatInputProps } from './chatInputProps';
@@ -123,6 +124,17 @@ export async function runComposerActionCommand({
             }
             if (actionName === 'goal') {
                 const goalArg = commandPlan.command.argument.trim();
+                if (goalArg && currentSessionId) {
+                    await setSessionGoal(
+                        currentSessionId,
+                        currentDirectory || undefined,
+                        { objective: goalArg, tokenBudget: null },
+                        null,
+                    );
+                    void useMissionHubStore.getState().startWorkflow(goalArg).catch(() => undefined);
+                    toast.success('Goal started — running timer active');
+                    return;
+                }
                 useIdeStore.getState().setPlansTab('workflows');
                 useIdeStore.getState().setActiveSpace('plans');
                 if (goalArg) {
@@ -161,14 +173,14 @@ export async function runComposerActionCommand({
             }
             if (actionName === 'research') {
                 const topicArg = commandPlan.command.argument.trim();
-                useIdeStore.getState().setActiveSpace('research');
                 if (topicArg) {
-                    await useMissionHubStore.getState().startResearch(topicArg);
+                    useMissionHubStore.getState().setPendingResearchQuery(topicArg);
                 }
+                useIdeStore.getState().setActiveSpace('research');
                 return;
             }
             if (actionName === 'computer') {
-                useIdeStore.getState().setActiveSpace('computer');
+                useIdeStore.getState().setActiveSpace('bot');
                 return;
             }
             if (actionName === 'undo') {

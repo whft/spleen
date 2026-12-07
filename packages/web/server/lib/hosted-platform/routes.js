@@ -46,6 +46,15 @@ export const registerHostedPlatformRoutes = (app, {
     res.json({ ok: true, ...quotaEngine.getSnapshot(), routing: router.getConfig() });
   });
 
+  app.post('/api/hosted-platform/quota/cooldowns/clear', express.json({ limit: '64kb' }), async (req, res) => {
+    if (!(await guard(req, res))) return;
+    const result = quotaEngine.clearCooldowns({
+      gatewayId: req.body?.gatewayId ? String(req.body.gatewayId) : null,
+      resetIpBuckets: req.body?.resetIpBuckets !== false,
+    });
+    res.json({ ok: true, ...result, ...quotaEngine.getSnapshot() });
+  });
+
   app.post('/api/hosted-platform/quota/policy', express.json({ limit: '64kb' }), async (req, res) => {
     if (!(await guard(req, res))) return;
     const ledger = quotaEngine.configureHourPolicy(req.body || {});
